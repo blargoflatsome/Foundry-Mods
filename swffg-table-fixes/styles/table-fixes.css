@@ -1,3 +1,8 @@
 .swtf-sort { margin-left: 4px; cursor: pointer; opacity: .7; font-size: .9em; }
 .swtf-sort:hover { opacity: 1; }
 .swtf-sort .swtf-label { font-size: .75em; margin-left: 2px; }
+
+.swtf-force { font-size: .75em; opacity: .8; margin-left: 4px; }
+
+
+.swtf-group-head { list-style: none; padding: 2px 6px; margin-top: 4px; font-weight: bold; font-size: .85em; text-transform: uppercase; opacity: .8; border-bottom: 1px solid currentColor; }

@@ -48,10 +48,38 @@ function sortedItems(actor) {
   return out;
 }
 
+// Active (Out) > Active (Maneuver) > Active (Incidental) > Active > Passive
+function actRank(t) {
+  const a = String(t.activation ?? "");
+  if (a.includes("Active")) return a.includes("Out") ? 0 : a.includes("Maneuver") ? 1 : a.includes("Incidental") ? 2 : 3;
+  return a.includes("Passive") ? 4 : 5;
+}
+// specialization talents carry isForceTalent; loose talent items are looked up on the item
+function isForce(actor, t) {
+  return (t.isForceTalent ?? actor.items.get(t.itemId)?.system?.isForceTalent) ? 1 : 0;
+}
+function isConflict(actor, t) {
+  return (t.isConflictTalent ?? actor.items.get(t.itemId)?.system?.isConflictTalent) ? 1 : 0;
+}
+// Group order: Force Talent first, then Conflict Talent, then everything else
+function typeRank(actor, t) { return isForce(actor, t) ? 0 : isConflict(actor, t) ? 1 : 2; }
+const typeLabel = (actor, t) => ["Force Talent", "Conflict Talent", "Talent"][typeRank(actor, t)];
+
+const grouped = (actor) => modeOf(actor, "talentGroup", "off") === "on";
+
 function sortedTalents(actor, list) {
+  const out = sortedTalentsFlat(actor, list);
+  // group by type: stable sort keeps the chosen order inside each group
+  if (!grouped(actor)) return out;
+  return out.slice().sort((a, b) => typeRank(actor, a) - typeRank(actor, b));
+}
+
+function sortedTalentsFlat(actor, list) {
   const mode = modeOf(actor, "talent", "system");
   if (mode === "name") return list.slice().sort(byName);
   if (mode === "namedesc") return list.slice().sort(byNameDesc);
+  if (mode === "activationdesc") return list.slice().sort((a, b) => (actRank(b) - actRank(a)) || byName(a, b));
+  if (mode === "activation") return list.slice().sort((a, b) => (actRank(a) - actRank(b)) || byName(a, b));
   if (mode === "manual") {
     const order = actor.getFlag(ID, "talentOrder") ?? [];
     const idx = (t) => { const i = order.indexOf(t.name); return i < 0 ? Infinity : i; };
@@ -77,16 +105,16 @@ function patchSheet(Sheet) {
     const targetEl = event.target.closest("[data-item-id]");
     const target = targetEl && this.actor.items.get(targetEl.dataset.itemId);
     if (!source || !target || source.id === target.id || source.type !== target.type) return origSort.call(this, event, itemData);
-    if (isName(modeOf(this.actor, source.type))) {
-      ui.notifications.info("This list is sorted by name. Switch it to Manual to drag items.");
-      return;
-    }
-    const list = this.actor.items.filter((i) => i.type === source.type).sort(bySort);
+    // dragging in an A-Z/Z-A list starts from the order on screen, then switches the list to Manual
+    const mode = modeOf(this.actor, source.type);
+    const cmp = mode === "name" ? byName : mode === "namedesc" ? byNameDesc : bySort;
+    const list = this.actor.items.filter((i) => i.type === source.type).sort(cmp);
     const from = list.findIndex((i) => i.id === source.id);
     const to = list.findIndex((i) => i.id === target.id);
     list.splice(from, 1);
     list.splice(to, 0, source); // moving down lands after target, moving up lands before it
     const updates = list.map((it, i) => ({ _id: it.id, sort: (i + 1) * 100000 })).filter((u) => this.actor.items.get(u._id).sort !== u.sort);
+    if (isName(mode)) await setMode(this.actor, source.type, "manual");
     return this.actor.updateEmbeddedDocuments("Item", updates);
   };
 
@@ -97,35 +125,56 @@ function patchSheet(Sheet) {
     root.querySelectorAll("li.items-header").forEach((hdr) => {
       const add = hdr.querySelector(".item-add");
       const type = add && [...add.classList].find((c) => c !== "item-add");
-      if (type) addButton(sheet, hdr, type, ["manual", "name", "namedesc"]);
+      if (type) addButton(sheet, hdr.querySelector(".header-name") ?? hdr, type, ["manual", "name", "namedesc"], { icons: { manual: "fa-hand", name: "fa-arrow-down-a-z", namedesc: "fa-arrow-down-z-a" } });
     });
     enableItemDrag(sheet, root);
     const th = root.querySelector("li.talents-header");
     if (th) {
-      addButton(sheet, th, "talent", ["system", "name", "namedesc", "manual"]);
-      if (modeOf(sheet.actor, "talent", "system") === "manual") enableTalentDrag(sheet, root);
+      // one sort is active at a time; each header column owns its own icon
+      const cols = th.children; // [name, activation, rank, ...]
+      addButton(sheet, cols[0], "talent", ["system", "name", "namedesc", "manual"], { enter: "name", icons: { name: "fa-arrow-down-a-z", namedesc: "fa-arrow-down-z-a", manual: "fa-hand" } });
+      if (cols[1]) addButton(sheet, cols[1], "talent", ["activation", "activationdesc", "system"], { icons: { activation: "fa-arrow-down-wide-short", activationdesc: "fa-arrow-up-wide-short" }, plain: true });
+      addGroupToggle(sheet, cols[0]);
+      if (grouped(sheet.actor)) addGroupHeaders(sheet, root);
+      enableTalentDrag(sheet, root); // works in any mode; a drop switches the list to Manual
     }
   });
 }
 
-const LABELS = { manual: "Manual (drag)", name: "A-Z (ascending)", namedesc: "Z-A (descending)", system: "System default" };
+async function setMode(actor, key, mode) {
+  const all = foundry.utils.deepClone(actor.getFlag(ID, "listSort") ?? {});
+  all[key] = mode;
+  await actor.setFlag(ID, "listSort", all);
+}
 
-function addButton(sheet, hdr, key, modes) {
-  const mode = modeOf(sheet.actor, key, modes[0]);
+const LABELS = { manual: "Manual (drag)", name: "A-Z (ascending)", namedesc: "Z-A (descending)", activation: "By activation (Active first, Passive last)", activationdesc: "By activation (Passive first)", system: "System default" };
+
+function addButton(sheet, target, key, modes, opts = {}) {
+  const dflt = opts.plain ? "system" : modes[0];
+  const cur0 = modeOf(sheet.actor, key, dflt);
+  const active = modes.includes(cur0) && !(opts.plain && cur0 === "system");
+  const icons = opts.icons ?? { name: "fa-arrow-down-a-z", namedesc: "fa-arrow-down-z-a" };
   const a = document.createElement("a");
   a.className = "swtf-sort";
-  a.title = `Sort: ${LABELS[mode]} (click to change)`;
-  a.innerHTML = `<i class="fas ${mode === "name" ? "fa-arrow-down-a-z" : mode === "namedesc" ? "fa-arrow-down-z-a" : "fa-sort"}"></i><span class="swtf-label">${mode === "name" ? "A-Z" : mode === "namedesc" ? "Z-A" : ""}</span>`;
+  const nextOf = (cur) => {
+    const idx = modes.indexOf(cur);
+    if (idx < 0) return opts.enter ?? modes[0];
+    return modes[(idx + 1) % modes.length];
+  };
+  a.title = `Sort: ${LABELS[active ? cur0 : opts.plain ? "system" : cur0]} (click: ${LABELS[nextOf(cur0)]})`;
+  a.innerHTML = `<i class="fas ${icons[cur0] && active ? icons[cur0] : "fa-sort"}"></i>`;
+  if (active && opts.plain) a.style.opacity = 1;
   a.addEventListener("click", async (ev) => {
     ev.preventDefault(); ev.stopPropagation();
-    const cur = modeOf(sheet.actor, key, modes[0]);
-    const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+    const cur = modeOf(sheet.actor, key, dflt);
     const all = foundry.utils.deepClone(sheet.actor.getFlag(ID, "listSort") ?? {});
-    all[key] = next;
+    all[key] = nextOf(cur);
     await sheet.actor.setFlag(ID, "listSort", all);
   });
-  (hdr.querySelector(".header-name") ?? hdr).appendChild(a);
+  target.appendChild(a);
 }
+
+const rowKey = (r) => r.querySelector(".item-name")?.textContent.trim() ?? "";
 
 function enableTalentDrag(sheet, root) {
   const rows = [...root.querySelectorAll("li.specialization-talent-item")];
@@ -133,20 +182,20 @@ function enableTalentDrag(sheet, root) {
     row.draggable = true;
     row.addEventListener("dragstart", (ev) => {
       ev.stopPropagation();
-      ev.dataTransfer.setData("text/swtf-talent", row.dataset.itemId);
+      ev.dataTransfer.setData("text/swtf-talent", rowKey(row)); // spec-tree talents have no itemId, so key by name
     });
     row.addEventListener("dragover", (ev) => { if (ev.dataTransfer.types.includes("text/swtf-talent")) ev.preventDefault(); });
     row.addEventListener("drop", async (ev) => {
       const srcId = ev.dataTransfer.getData("text/swtf-talent");
       if (!srcId) return;
       ev.preventDefault(); ev.stopPropagation();
-      const names = rows.map((r) => r.querySelector(".item-name")?.textContent.trim());
-      const ids = rows.map((r) => r.dataset.itemId);
-      const from = ids.indexOf(srcId), to = ids.indexOf(row.dataset.itemId);
+      const names = rows.map(rowKey);
+      const from = names.indexOf(srcId), to = names.indexOf(rowKey(row));
       if (from < 0 || to < 0 || from === to) return;
       const [moved] = names.splice(from, 1);
       names.splice(to, 0, moved);
       await sheet.actor.setFlag(ID, "talentOrder", names);
+      await setMode(sheet.actor, "talent", "manual");
     });
   });
 }
@@ -174,5 +223,36 @@ function enableItemDrag(sheet, root) {
       const src = sheet.actor.items.get(id);
       if (src) await sheet._onSortItem({ target: row }, src.toObject());
     });
+  });
+}
+
+// Toggle: show talents under Force / Conflict / Talent headings
+function addGroupToggle(sheet, target) {
+  const on = grouped(sheet.actor);
+  const a = document.createElement("a");
+  a.className = "swtf-sort";
+  a.style.opacity = on ? 1 : "";
+  a.title = on ? "Grouped by type (click: one list)" : "One list (click: group by type)";
+  a.innerHTML = `<i class="fas fa-layer-group"></i>`;
+  a.addEventListener("click", async (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    await setMode(sheet.actor, "talentGroup", on ? "off" : "on");
+  });
+  target.appendChild(a);
+}
+
+function addGroupHeaders(sheet, root) {
+  const seen = new Set();
+  const byName = new Map((sheet.actor.talentList ?? []).map((t) => [t.name, t]));
+  root.querySelectorAll("li.specialization-talent-item").forEach((row) => {
+    const t = byName.get(rowKey(row));
+    if (!t) return;
+    const label = typeLabel(sheet.actor, t);
+    if (seen.has(label)) return;
+    seen.add(label);
+    const h = document.createElement("li");
+    h.className = "swtf-group-head";
+    h.textContent = label === "Talent" ? "Other Talents" : label + "s";
+    row.before(h);
   });
 }
