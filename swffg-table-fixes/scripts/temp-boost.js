@@ -60,7 +60,7 @@ export function registerTempBoost() {
       const sign = temp > 0 ? `+${temp}` : `${temp}`;
       row.innerHTML = `
         <button type="button" class="swtf-temp-btn" data-step="-1" aria-label="Lower temporary ${label}"><i class="fas fa-minus"></i></button>
-        <span class="swtf-temp-val" title="Temporary boost to ${label}">${temp ? `Temp ${sign}` : "Temp"}</span>
+        <span class="swtf-temp-val" title="Temporary boost to ${label}">${temp ? sign : "Temp"}</span>
         <button type="button" class="swtf-temp-btn" data-step="1" aria-label="Raise temporary ${label}"><i class="fas fa-plus"></i></button>`;
       box.append(row);
       if (temp) {
