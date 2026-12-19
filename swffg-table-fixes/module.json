@@ -1,7 +1,7 @@
 {
   "id": "swffg-table-fixes",
   "title": "SW FFG Table Fixes",
-  "description": "Fixes initiative rolling the full skill pool and adds sortable item/talent lists for Star Wars FFG 1.9xx.",
+  "description": "Fixes initiative rolling the full skill pool and adds sortable item/talent lists and dice pool macros for Star Wars FFG 1.9xx.",
   "version": "0.1.0",
   "compatibility": { "minimum": "12", "verified": "12" },
   "authors": [{ "name": "Jordan" }],

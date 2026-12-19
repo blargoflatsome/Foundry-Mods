@@ -1,4 +1,5 @@
 import { makeCombatClass } from "./initiative.js";
+import { registerDiceMacro } from "./dice-macro.js";
 
 const ID = "swffg-table-fixes";
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.906-1.910
@@ -7,6 +8,7 @@ let enabled = false;
 Hooks.once("init", () => {
   game.settings.register(ID, "initiative", { name: "Fix initiative pool", hint: "Tracker initiative rolls the same full dice pool as the sheet skill roll.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "crewRole", { name: "Vehicle initiative uses the configured crew role", hint: "Instead of always looking for a crew member called \"Pilot\".", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(ID, "diceMacro", { name: "Dice pool macros", hint: "Adds a Macro handle to the dice pool window: drag it to the macro bar to reopen the same pool later.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "sorting", { name: "Sortable item and talent lists", hint: "Adds a sort button to each sheet list (manual drag order or A-Z).", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
 
   const v = game.system.version;
@@ -19,6 +21,7 @@ Hooks.once("init", () => {
   if (game.settings.get(ID, "initiative")) {
     CONFIG.Combat.documentClass = makeCombatClass(CONFIG.Combat.documentClass);
   }
+  if (game.settings.get(ID, "diceMacro")) registerDiceMacro();
 });
 
 Hooks.once("ready", async () => {
