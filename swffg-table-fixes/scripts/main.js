@@ -1,5 +1,6 @@
 import { makeCombatClass } from "./initiative.js";
 import { registerDiceMacro } from "./dice-macro.js";
+import { registerTalentFilter, refreshGroupHeads } from "./talent-filter.js";
 
 const ID = "swffg-table-fixes";
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.906-1.910
@@ -10,6 +11,7 @@ Hooks.once("init", () => {
   game.settings.register(ID, "crewRole", { name: "Vehicle initiative uses the configured crew role", hint: "Instead of always looking for a crew member called \"Pilot\".", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ID, "diceMacro", { name: "Dice pool macros", hint: "Adds a Macro handle to the dice pool window: drag it to the macro bar to reopen the same pool later.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "sorting", { name: "Sortable item and talent lists", hint: "Adds a sort button to each sheet list (manual drag order or A-Z).", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
+  game.settings.register(ID, "talentFilter", { name: "Talent filter", hint: "Adds an Affects dropdown above the Talents list to show only talents that affect a kind of check or a skill.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
 
   const v = game.system.version;
   if (game.system.id !== "starwarsffg" || !SYSTEM_OK.test(v)) {
@@ -22,6 +24,7 @@ Hooks.once("init", () => {
     CONFIG.Combat.documentClass = makeCombatClass(CONFIG.Combat.documentClass);
   }
   if (game.settings.get(ID, "diceMacro")) registerDiceMacro();
+  if (game.settings.get(ID, "talentFilter")) registerTalentFilter();
 });
 
 Hooks.once("ready", async () => {
@@ -262,19 +265,12 @@ function addGroupHeaders(sheet, root) {
   });
 }
 
-// Live search: hides rows with display:none (no re-render), so sort/drag/grouping keep working.
+// Live search: hides rows with a class (no re-render), so sort/drag/grouping keep working.
 const searchText = new Map(); // actor id + list key -> text, survives re-renders
 function applySearch(scope, sel, q) {
   q = q.trim().toLowerCase();
-  scope.querySelectorAll(sel).forEach((r) => { r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
-  scope.querySelectorAll("li.swtf-group-head").forEach((h) => {
-    let n = h.nextElementSibling, any = false;
-    while (n && !n.classList.contains("swtf-group-head") && n.matches(sel)) {
-      if (n.style.display !== "none") any = true;
-      n = n.nextElementSibling;
-    }
-    h.style.display = any ? "" : "none";
-  });
+  scope.querySelectorAll(sel).forEach((r) => r.classList.toggle("swtf-hide-search", !!q && !r.textContent.toLowerCase().includes(q)));
+  refreshGroupHeads(scope);
 }
 function addSearch(sheet, scope, target, sel, key) {
   const k = `${sheet.actor.id}|${key}`;

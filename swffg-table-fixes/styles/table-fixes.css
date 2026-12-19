@@ -13,3 +13,13 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 #hotbar li.swtf-pool-slot img.macro-icon { display: none; }
 #hotbar li.swtf-pool-slot { display: flex; align-items: center; justify-content: center; }
 #hotbar .swtf-pool-label { padding: 2px; font-size: 10px; line-height: 1.1; text-align: center; color: #fff; overflow: hidden; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; pointer-events: none; }
+.swtf-hide-search, .swtf-hide-filter { display: none !important; }
+.swtf-filter-row { list-style: none; padding: 2px 6px 4px; }
+.swtf-filter-row label { display: flex; align-items: center; gap: 6px; font-size: .85em; }
+.swtf-filter { flex: 0 1 220px; min-height: 24px; color: #fff; background: rgba(0,0,0,.4); }
+.swtf-filter option, .swtf-filter optgroup { color: #fff; background: #222; }
+.swtf-filter-empty { list-style: none; padding: 4px 6px; font-style: italic; opacity: .8; }
+.swtf-tag { opacity: .6; }
+.swtf-tag-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 8px; }
+.swtf-tag-opt { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.swtf-tag-form fieldset { margin: 6px 0; }
