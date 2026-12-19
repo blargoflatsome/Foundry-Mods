@@ -31,7 +31,7 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Sort choices and manual order are saved on each actor.
 
 ### Talent filter (setting: *Talent filter*)
-- An **Affects** dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
+- A dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
 - Talents are tagged automatically from their modifiers and description text: skill names, "combat check", "ranged" or "melee", "social", crafting words (construct, modify, attachment, repair), "Agility-based" and the like, and "any check".
 - Melee Combat covers Brawl, Melee and Lightsaber. Ranged Combat covers Ranged (Light), Ranged (Heavy) and Gunnery. Social Actions covers Charm, Coercion, Deception, Leadership and Negotiation, plus Cool or Discipline when they resist a social check. Crafting Actions covers Mechanics, Computers, Medicine and Survival, the skills the Crafting Module uses.
 - Picking a skill also shows talents tagged for a group that includes it, or for any check.

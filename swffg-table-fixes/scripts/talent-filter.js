@@ -63,7 +63,6 @@ function addFilter(sheet, root, th) {
   const li = document.createElement("li");
   li.className = "swtf-filter-row flexrow";
   const label = document.createElement("label");
-  label.textContent = "Affects";
   const select = document.createElement("select");
   select.className = "swtf-filter";
   select.setAttribute("aria-label", "Show talents that affect");
