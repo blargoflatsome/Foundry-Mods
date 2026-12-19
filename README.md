@@ -37,6 +37,12 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Ammo has its own sort button, search box and drag order, separate from Weapons.
 - At 0 the row is greyed and struck through but stays on the sheet, so you can add more when you craft them.
 
+### Carried toggle (setting: *Carried toggle*)
+- Weapons, Armour, Gear and Ammo rows get a Carried column (suitcase icon). Click it to leave an item behind; its name greys out.
+- Items not carried don't count toward encumbrance (needs the system's derived soak/encumbrance setting on).
+- Equipping an item marks it carried; leaving an item behind unequips it.
+- The layers icon on each of those headers groups every list into Carried / Not Carried, keeping the chosen sort inside each group. One setting per actor.
+
 ### Temporary characteristic boosts (setting: *Temporary characteristic boosts*)
 - Each characteristic on character, rival and nemesis sheets gets a Temp − / + control, for talents and Force powers that raise a characteristic for a while.
 - The boost is added on top of the characteristic, so every roll uses it (skill rolls, initiative, dice pool previews). The number you typed is never changed.
