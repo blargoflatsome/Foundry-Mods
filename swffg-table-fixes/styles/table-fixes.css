@@ -6,6 +6,6 @@
 
 
 .swtf-group-head { list-style: none; padding: 2px 6px; margin-top: 4px; font-weight: bold; font-size: .85em; text-transform: uppercase; opacity: .8; border-bottom: 1px solid currentColor; }
-.swtf-search { display: inline-block !important; width: 90px !important; flex: 0 0 auto; height: 18px !important; margin-left: 0; font-size: .8em; padding: 0 4px; vertical-align: middle; color: #fff !important; }
-li.talents-header .swtf-sort { margin-right: 5px; }
+.swtf-search { display: inline-block !important; width: 90px !important; flex: 0 0 auto; height: 18px !important; margin-left: 4px !important; font-size: .8em; padding: 0 4px; vertical-align: middle; color: #fff !important; }
+li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-search::placeholder { color: rgba(255,255,255,.6) !important; }

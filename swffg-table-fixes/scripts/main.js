@@ -126,6 +126,7 @@ function patchSheet(Sheet) {
       const add = hdr.querySelector(".item-add");
       const type = add && [...add.classList].find((c) => c !== "item-add");
       if (type) addButton(sheet, hdr.querySelector(".header-name") ?? hdr, type, ["manual", "name", "namedesc"], { icons: { manual: "fa-hand", name: "fa-arrow-down-a-z", namedesc: "fa-arrow-down-z-a" } });
+      if (type) addSearch(sheet, hdr.parentElement, hdr.querySelector(".header-name") ?? hdr, ".item[data-item-id]", type);
     });
     enableItemDrag(sheet, root);
     const th = root.querySelector("li.talents-header");
@@ -136,7 +137,7 @@ function patchSheet(Sheet) {
       if (cols[1]) addButton(sheet, cols[1], "talent", ["activation", "activationdesc", "system"], { icons: { activation: "fa-arrow-down-wide-short", activationdesc: "fa-arrow-up-wide-short" }, plain: true });
       addGroupToggle(sheet, cols[0]);
       if (grouped(sheet.actor)) addGroupHeaders(sheet, root);
-      addSearch(sheet, root, cols[0]);
+      addSearch(sheet, root, cols[0], "li.specialization-talent-item", "talent");
       enableTalentDrag(sheet, root); // works in any mode; a drop switches the list to Manual
     }
   });
@@ -258,30 +259,30 @@ function addGroupHeaders(sheet, root) {
   });
 }
 
-// Live talent search: hides rows with display:none (no re-render), so sort/drag/grouping keep working.
-const searchText = new Map(); // actor id -> text, survives re-renders
-function applySearch(root, q) {
+// Live search: hides rows with display:none (no re-render), so sort/drag/grouping keep working.
+const searchText = new Map(); // actor id + list key -> text, survives re-renders
+function applySearch(scope, sel, q) {
   q = q.trim().toLowerCase();
-  const rows = [...root.querySelectorAll("li.specialization-talent-item")];
-  rows.forEach((r) => { r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
-  root.querySelectorAll("li.swtf-group-head").forEach((h) => {
+  scope.querySelectorAll(sel).forEach((r) => { r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
+  scope.querySelectorAll("li.swtf-group-head").forEach((h) => {
     let n = h.nextElementSibling, any = false;
-    while (n && !n.classList.contains("swtf-group-head") && n.classList.contains("specialization-talent-item")) {
+    while (n && !n.classList.contains("swtf-group-head") && n.matches(sel)) {
       if (n.style.display !== "none") any = true;
       n = n.nextElementSibling;
     }
     h.style.display = any ? "" : "none";
   });
 }
-function addSearch(sheet, root, target) {
+function addSearch(sheet, scope, target, sel, key) {
+  const k = `${sheet.actor.id}|${key}`;
   const input = document.createElement("input");
   input.type = "search";
   input.className = "swtf-search";
   input.placeholder = "Search";
-  input.title = "Filter talents by name or description";
-  input.value = searchText.get(sheet.actor.id) ?? "";
+  input.title = "Filter by name or description";
+  input.value = searchText.get(k) ?? "";
   for (const t of ["click", "keydown", "keyup", "mousedown", "dragstart"]) input.addEventListener(t, (ev) => ev.stopPropagation());
-  input.addEventListener("input", () => { searchText.set(sheet.actor.id, input.value); applySearch(root, input.value); });
+  input.addEventListener("input", () => { searchText.set(k, input.value); applySearch(scope, sel, input.value); });
   target.appendChild(input);
-  applySearch(root, input.value);
+  applySearch(scope, sel, input.value);
 }
