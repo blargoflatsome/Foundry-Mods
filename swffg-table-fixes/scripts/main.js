@@ -1,11 +1,12 @@
 import { makeCombatClass } from "./initiative.js";
 import { registerDiceMacro } from "./dice-macro.js";
-import { registerAmmo } from "./ammo.js";
+import { registerAmmo, isConsumable } from "./ammo.js";
 import { registerTalentFilter, refreshGroupHeads } from "./talent-filter.js";
 
 const ID = "swffg-table-fixes";
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.906-1.910
 let enabled = false;
+let ammoOn = false;
 
 Hooks.once("init", () => {
   game.settings.register(ID, "initiative", { name: "Fix initiative pool", hint: "Tracker initiative rolls the same full dice pool as the sheet skill roll.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
@@ -32,6 +33,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", async () => {
   if (!enabled || !game.settings.get(ID, "sorting")) return;
+  ammoOn = game.settings.get(ID, "ammo");
   const { ActorSheetFFG } = await import("/systems/starwarsffg/modules/actors/actor-sheet-ffg.js");
   patchSheet(ActorSheetFFG);
 });
@@ -42,11 +44,15 @@ const byNameDesc = (a, b) => byName(b, a);
 const isName = (m) => m === "name" || m === "namedesc";
 const bySort = (a, b) => (a.sort - b.sort) || byName(a, b);
 
+// Ammo rows are weapons too, but get their own sort mode and order so the two lists sort independently.
+const groupOf = (it) => (ammoOn && isConsumable(it) ? "ammo" : it.type);
+
 function sortedItems(actor) {
   const groups = new Map();
   for (const it of actor.items) {
-    if (!groups.has(it.type)) groups.set(it.type, []);
-    groups.get(it.type).push(it);
+    const g = groupOf(it);
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(it);
   }
   const out = [];
   for (const [type, list] of groups) {
@@ -113,17 +119,18 @@ function patchSheet(Sheet) {
     const source = this.actor.items.get(itemData._id);
     const targetEl = event.target.closest("[data-item-id]");
     const target = targetEl && this.actor.items.get(targetEl.dataset.itemId);
-    if (!source || !target || source.id === target.id || source.type !== target.type) return origSort.call(this, event, itemData);
+    if (!source || !target || source.id === target.id || groupOf(source) !== groupOf(target)) return origSort.call(this, event, itemData);
+    const group = groupOf(source);
     // dragging in an A-Z/Z-A list starts from the order on screen, then switches the list to Manual
-    const mode = modeOf(this.actor, source.type);
+    const mode = modeOf(this.actor, group);
     const cmp = mode === "name" ? byName : mode === "namedesc" ? byNameDesc : bySort;
-    const list = this.actor.items.filter((i) => i.type === source.type).sort(cmp);
+    const list = this.actor.items.filter((i) => groupOf(i) === group).sort(cmp);
     const from = list.findIndex((i) => i.id === source.id);
     const to = list.findIndex((i) => i.id === target.id);
     list.splice(from, 1);
     list.splice(to, 0, source); // moving down lands after target, moving up lands before it
     const updates = list.map((it, i) => ({ _id: it.id, sort: (i + 1) * 100000 })).filter((u) => this.actor.items.get(u._id).sort !== u.sort);
-    if (isName(mode)) await setMode(this.actor, source.type, "manual");
+    if (isName(mode)) await setMode(this.actor, group, "manual");
     return this.actor.updateEmbeddedDocuments("Item", updates);
   };
 
@@ -133,7 +140,7 @@ function patchSheet(Sheet) {
     // item lists: header contains .item-add.<type>
     root.querySelectorAll("li.items-header").forEach((hdr) => {
       const add = hdr.querySelector(".item-add");
-      const type = add && [...add.classList].find((c) => c !== "item-add");
+      const type = hdr.classList.contains("swtf-ammo-header") ? "ammo" : add && [...add.classList].find((c) => c !== "item-add");
       if (type) addButton(sheet, hdr.querySelector(".header-name") ?? hdr, type, ["manual", "name", "namedesc"], { icons: { manual: "fa-hand", name: "fa-arrow-down-a-z", namedesc: "fa-arrow-down-z-a" } });
       if (type) addSearch(sheet, hdr.parentElement, hdr.querySelector(".header-name") ?? hdr, ".item[data-item-id]", type);
     });
