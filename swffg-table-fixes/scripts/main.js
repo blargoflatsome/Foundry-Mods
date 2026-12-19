@@ -136,6 +136,7 @@ function patchSheet(Sheet) {
       if (cols[1]) addButton(sheet, cols[1], "talent", ["activation", "activationdesc", "system"], { icons: { activation: "fa-arrow-down-wide-short", activationdesc: "fa-arrow-up-wide-short" }, plain: true });
       addGroupToggle(sheet, cols[0]);
       if (grouped(sheet.actor)) addGroupHeaders(sheet, root);
+      addSearch(sheet, root, cols[0]);
       enableTalentDrag(sheet, root); // works in any mode; a drop switches the list to Manual
     }
   });
@@ -255,4 +256,32 @@ function addGroupHeaders(sheet, root) {
     h.textContent = label === "Talent" ? "Other Talents" : label + "s";
     row.before(h);
   });
+}
+
+// Live talent search: hides rows with display:none (no re-render), so sort/drag/grouping keep working.
+const searchText = new Map(); // actor id -> text, survives re-renders
+function applySearch(root, q) {
+  q = q.trim().toLowerCase();
+  const rows = [...root.querySelectorAll("li.specialization-talent-item")];
+  rows.forEach((r) => { r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
+  root.querySelectorAll("li.swtf-group-head").forEach((h) => {
+    let n = h.nextElementSibling, any = false;
+    while (n && !n.classList.contains("swtf-group-head") && n.classList.contains("specialization-talent-item")) {
+      if (n.style.display !== "none") any = true;
+      n = n.nextElementSibling;
+    }
+    h.style.display = any ? "" : "none";
+  });
+}
+function addSearch(sheet, root, target) {
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "swtf-search";
+  input.placeholder = "Search";
+  input.title = "Filter talents by name or description";
+  input.value = searchText.get(sheet.actor.id) ?? "";
+  for (const t of ["click", "keydown", "keyup", "mousedown", "dragstart"]) input.addEventListener(t, (ev) => ev.stopPropagation());
+  input.addEventListener("input", () => { searchText.set(sheet.actor.id, input.value); applySearch(root, input.value); });
+  target.appendChild(input);
+  applySearch(root, input.value);
 }
