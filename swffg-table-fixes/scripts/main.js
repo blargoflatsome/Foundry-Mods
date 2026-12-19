@@ -2,6 +2,7 @@ import { makeCombatClass } from "./initiative.js";
 import { registerDiceMacro } from "./dice-macro.js";
 import { registerAmmo, isConsumable } from "./ammo.js";
 import { registerTalentFilter, refreshGroupHeads } from "./talent-filter.js";
+import { registerTempBoost } from "./temp-boost.js";
 
 const ID = "swffg-table-fixes";
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.906-1.910
@@ -14,6 +15,7 @@ Hooks.once("init", () => {
   game.settings.register(ID, "diceMacro", { name: "Dice pool macros", hint: "Adds a Macro handle to the dice pool window: drag it to the macro bar to reopen the same pool later.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "sorting", { name: "Sortable item and talent lists", hint: "Adds a sort button to each sheet list (manual drag order or A-Z).", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "ammo", { name: "Ammo list", hint: "Moves single-use weapons (Limited Ammo 1, such as grenades and micro-rockets) into their own Ammo list with a quantity counter. At 0 the row greys out but stays on the sheet.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
+  game.settings.register(ID, "tempBoost", { name: "Temporary characteristic boosts", hint: "Adds Temp −/+ under each characteristic for talents and Force powers that raise it for a while. Rolls use the boosted value and the sheet shows your natural value.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "talentFilter", { name: "Talent filter", hint: "Adds an Affects dropdown above the Talents list to show only talents that affect a kind of check or a skill.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
 
   const v = game.system.version;
@@ -29,6 +31,7 @@ Hooks.once("init", () => {
   if (game.settings.get(ID, "diceMacro")) registerDiceMacro();
   if (game.settings.get(ID, "talentFilter")) registerTalentFilter();
   if (game.settings.get(ID, "ammo")) registerAmmo();
+  if (game.settings.get(ID, "tempBoost")) registerTempBoost();
 });
 
 Hooks.once("ready", async () => {
