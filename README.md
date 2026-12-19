@@ -44,6 +44,9 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - A Brawn boost also raises Soak (Soak is Brawn + armour). Wound and Strain thresholds do not change.
 - All boosts sit in one Active Effect called "Temporary boosts" on the actor, which can also be disabled or deleted from the Effects list.
 
+### Roll flavor text
+- Flavor text added in the dice roll window shows as a larger, bold, dark red heading on the chat card.
+
 ### Talent filter (setting: *Talent filter*)
 - A dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
 - Talents are tagged automatically from their modifiers and description text: skill names, "combat check", "ranged" or "melee", "social", crafting words (construct, modify, attachment, repair), "Agility-based" and the like, and "any check".
