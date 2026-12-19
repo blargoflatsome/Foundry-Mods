@@ -4,7 +4,7 @@ Foundry VTT modules for our Star Wars FFG table. One folder per module.
 
 | Module | What it does |
 | --- | --- |
-| [swffg-table-fixes](swffg-table-fixes) | Initiative fixes, sortable and searchable sheet lists, and dice pool macros. Foundry v12, StarWarsFFG 1.906–1.910. |
+| [swffg-table-fixes](swffg-table-fixes) | Initiative fixes, sortable and searchable sheet lists, a talent filter, and dice pool macros. Foundry v12, StarWarsFFG 1.906–1.910. |
 
 ## Install
 Copy a module folder into your Foundry `Data/modules` directory, then enable it in the world's Manage Modules screen.
@@ -29,6 +29,13 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Group toggle puts talents under Force Talents, Conflict Talents and Other Talents headings; the chosen sort applies inside each group.
 - Live search box on the Talents list and on each item list. It filters by name or description without redrawing the sheet, and remembers your text while the sheet is open.
 - Sort choices and manual order are saved on each actor.
+
+### Talent filter (setting: *Talent filter*)
+- An **Affects** dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
+- Talents are tagged automatically from their modifiers and description text: skill names, "combat check", "ranged" or "melee", "social", crafting words (construct, modify, attachment, repair), "Agility-based" and the like, and "any check".
+- Melee Combat covers Brawl, Melee and Lightsaber. Ranged Combat covers Ranged (Light), Ranged (Heavy) and Gunnery. Social Actions covers Charm, Coercion, Deception, Leadership and Negotiation, plus Cool or Discipline when they resist a social check. Crafting Actions covers Mechanics, Computers, Medicine and Survival, the skills the Crafting Module uses.
+- Picking a skill also shows talents tagged for a group that includes it, or for any check.
+- The GM gets a tag icon on each talent row to set its tags by hand or reset them to automatic. A GM's tags apply to that talent on every sheet.
 
 ### Dice pool macros (setting: *Dice pool macros*)
 - The dice pool window has a **Macro** handle in its title bar. Drag it onto the macro bar to save the pool.
