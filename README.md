@@ -30,6 +30,12 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Live search box on the Talents list and on each item list. It filters by name or description without redrawing the sheet, and remembers your text while the sheet is open.
 - Sort choices and manual order are saved on each actor.
 
+- The Weapons list header stays at the top while you scroll through a long weapons list.
+
+### Ammo list (setting: *Ammo list*)
+- Single-use weapons (special includes Limited Ammo 1, such as grenades and micro-rockets) move out of Weapons into their own Ammo list below it, with a Quantity counter (− and +). They still roll and edit like any weapon, and the Ammo header stays in view while you scroll.
+- At 0 the row is greyed and struck through but stays on the sheet, so you can add more when you craft them.
+
 ### Talent filter (setting: *Talent filter*)
 - A dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
 - Talents are tagged automatically from their modifiers and description text: skill names, "combat check", "ranged" or "melee", "social", crafting words (construct, modify, attachment, repair), "Agility-based" and the like, and "any check".

@@ -23,3 +23,10 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-tag-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 8px; }
 .swtf-tag-opt { display: flex; align-items: center; gap: 4px; min-height: 24px; }
 .swtf-tag-form fieldset { margin: 6px 0; }
+
+/* Weapons header stays in view while the list scrolls; opaque so rows don't show through */
+.starwarsffg .items li.items-header:has(> .item-add.weapon), .starwarsffg .items li.swtf-ammo-header { position: sticky; top: 0; z-index: 2; background-color: rgb(73, 12, 11); }
+.swtf-qty-head, .swtf-qty { flex: 0 0 64px; text-align: center; }
+.swtf-qty .item-quantity { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.starwarsffg .swtf-qty .quantity { position: static; cursor: pointer; display: inline-flex; min-width: 24px; min-height: 24px; align-items: center; justify-content: center; }
+.items-list .item.swtf-out .item-name { opacity: .45; text-decoration: line-through; }
