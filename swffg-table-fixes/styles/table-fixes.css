@@ -9,3 +9,7 @@
 .swtf-search { display: inline-block !important; width: 90px !important; flex: 0 0 auto; height: 18px !important; margin-left: 4px !important; font-size: .8em; padding: 0 4px; vertical-align: middle; color: #fff !important; }
 li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-search::placeholder { color: rgba(255,255,255,.6) !important; }
+.swtf-pool-macro { cursor: grab; flex: 0 0 auto; margin-left: 8px; }
+#hotbar li.swtf-pool-slot img.macro-icon { display: none; }
+#hotbar li.swtf-pool-slot { display: flex; align-items: center; justify-content: center; }
+#hotbar .swtf-pool-label { padding: 2px; font-size: 10px; line-height: 1.1; text-align: center; color: #fff; overflow: hidden; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; pointer-events: none; }
