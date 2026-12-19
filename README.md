@@ -37,6 +37,13 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Ammo has its own sort button, search box and drag order, separate from Weapons.
 - At 0 the row is greyed and struck through but stays on the sheet, so you can add more when you craft them.
 
+### Temporary characteristic boosts (setting: *Temporary characteristic boosts*)
+- Each characteristic on character, rival and nemesis sheets gets a Temp − / + control, for talents and Force powers that raise a characteristic for a while.
+- The boost is added on top of the characteristic, so every roll uses it (skill rolls, initiative, dice pool previews). The number you typed is never changed.
+- While boosted, the box is outlined and shows "Natural N" under it, so you know what to drop back to. Lower Temp to 0 to end the boost.
+- A Brawn boost also raises Soak (Soak is Brawn + armour). Wound and Strain thresholds do not change.
+- All boosts sit in one Active Effect called "Temporary boosts" on the actor, which can also be disabled or deleted from the Effects list.
+
 ### Talent filter (setting: *Talent filter*)
 - A dropdown above the Talents list shows only talents that affect Melee Combat, Ranged Combat, Social Actions, Crafting Actions, or one chosen skill. It works together with the search box.
 - Talents are tagged automatically from their modifiers and description text: skill names, "combat check", "ranged" or "melee", "social", crafting words (construct, modify, attachment, repair), "Agility-based" and the like, and "any check".

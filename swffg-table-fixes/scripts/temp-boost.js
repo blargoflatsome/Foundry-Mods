@@ -1,0 +1,81 @@
+// Temporary characteristic boosts (talents, Force powers) live in one Active Effect on the actor.
+// The system applies Active Effects before any roll reads a characteristic, so every pool picks them up,
+// and the base value the player typed is never touched.
+const ID = "swffg-table-fixes";
+const NAME = "Temporary boosts";
+const PATH = (c) => `system.characteristics.${c}.value`;
+const SOAK = "system.stats.soak.value";
+const TYPES = ["character", "rival", "nemesis"];
+
+/** The actor's temporary-boost effect, if any. */
+const tempEffect = (actor) => actor.effects.find((e) => e.getFlag(ID, "temp"));
+
+/** Temporary bonus per characteristic, e.g. { Intellect: 2 }. Disabled effect counts as none. */
+export function tempBoosts(actor) {
+  const ae = tempEffect(actor);
+  const out = {};
+  if (!ae || ae.disabled) return out;
+  for (const ch of ae.changes) {
+    const m = ch.key.match(/^system\.characteristics\.(\w+)\.value$/);
+    if (m) out[m[1]] = (out[m[1]] ?? 0) + (Number(ch.value) || 0);
+  }
+  return out;
+}
+
+async function setBoost(actor, characteristic, amount) {
+  const boosts = { ...tempBoosts(actor), [characteristic]: amount };
+  const changes = [];
+  for (const [c, v] of Object.entries(boosts)) {
+    if (!v) continue;
+    changes.push({ key: PATH(c), mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(v) });
+    // Soak is Brawn + armour, so a Brawn boost raises soak too (same as the system's XP purchase). Thresholds stay put.
+    if (c === "Brawn") changes.push({ key: SOAK, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(v) });
+  }
+  const ae = tempEffect(actor);
+  if (!changes.length) return ae?.delete();
+  if (ae) return ae.update({ changes, disabled: false });
+  return actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: NAME,
+    img: "icons/svg/upgrade.svg",
+    changes,
+    flags: { [ID]: { temp: true } },
+  }]);
+}
+
+/** Adds a −/+ temporary boost control under each characteristic and a "Natural N" reminder while boosted. */
+export function registerTempBoost() {
+  Hooks.on("renderActorSheet", (sheet, html) => {
+    const actor = sheet.actor;
+    if (!actor || !TYPES.includes(actor.type)) return;
+    const root = html[0] ?? html;
+    const boosts = tempBoosts(actor);
+    for (const box of root.querySelectorAll(".characteristic-item[data-ability]")) {
+      const c = box.dataset.ability;
+      const label = Handlebars.escapeExpression(actor.system.characteristics[c]?.label ?? c);
+      const temp = boosts[c] ?? 0;
+      const total = Number(actor.system.characteristics[c]?.value) || 0;
+      const row = document.createElement("div");
+      row.className = "swtf-temp";
+      if (temp) box.classList.add("swtf-boosted");
+      const sign = temp > 0 ? `+${temp}` : `${temp}`;
+      row.innerHTML = `
+        <button type="button" class="swtf-temp-btn" data-step="-1" aria-label="Lower temporary ${label}"><i class="fas fa-minus"></i></button>
+        <span class="swtf-temp-val" title="Temporary boost to ${label}">${temp ? `Temp ${sign}` : "Temp"}</span>
+        <button type="button" class="swtf-temp-btn" data-step="1" aria-label="Raise temporary ${label}"><i class="fas fa-plus"></i></button>`;
+      box.append(row);
+      if (temp) {
+        const nat = document.createElement("div");
+        nat.className = "swtf-natural";
+        nat.textContent = `Natural ${total - temp}`;
+        box.append(nat);
+      }
+      if (!sheet.isEditable) { row.querySelectorAll("button").forEach((b) => b.remove()); continue; }
+      row.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".swtf-temp-btn");
+        if (!btn) return;
+        ev.preventDefault();
+        setBoost(actor, c, temp + Number(btn.dataset.step));
+      });
+    }
+  });
+}

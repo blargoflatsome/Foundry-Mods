@@ -30,3 +30,11 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-qty .item-quantity { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .starwarsffg .swtf-qty .quantity { position: static; cursor: pointer; display: inline-flex; min-width: 24px; min-height: 24px; align-items: center; justify-content: center; }
 .items-list .item.swtf-out .item-name { opacity: .45; text-decoration: line-through; }
+
+/* Temporary characteristic boosts */
+.swtf-temp { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 2px; font-size: .75em; }
+.swtf-temp-btn { flex: 0 0 24px; width: 24px; height: 24px; min-height: 24px; padding: 0; line-height: 22px; font-size: .9em; }
+.swtf-temp-val { min-width: 48px; text-align: center; }
+.swtf-boosted .swtf-temp-val { font-weight: bold; }
+.swtf-boosted .characteristic-value input { outline: 2px dashed currentColor; outline-offset: -4px; }
+.swtf-natural { font-size: .75em; font-style: italic; text-align: center; }
