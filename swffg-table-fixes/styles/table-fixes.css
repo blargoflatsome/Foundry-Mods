@@ -32,8 +32,8 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .items-list .item.swtf-out .item-name { opacity: .45; text-decoration: line-through; }
 
 /* Temporary characteristic boosts */
-.swtf-temp { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin: 2px 0 4px; padding: 0 2px; box-sizing: border-box; width: 100%; font-size: .75em; color: #fff; }
-.swtf-temp-btn { flex: 0 0 24px; width: 24px; height: 24px; min-height: 24px; padding: 0; line-height: 22px; font-size: .9em; }
+.swtf-temp { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin: 4px 0 4px; padding: 0 2px; box-sizing: border-box; width: 100%; font-size: .75em; color: #fff; }
+.swtf-temp-btn { flex: 0 0 24px; width: 24px; height: 24px; min-height: 24px; padding: 0; line-height: 22px; font-size: .9em; background: #fff; color: #222; border: 1px solid #222; border-radius: 3px; }
 .swtf-temp-val { flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; }
 .swtf-boosted .swtf-temp-val { font-weight: bold; }
 .swtf-boosted .characteristic-value input { outline: 2px dashed currentColor; outline-offset: -4px; }
