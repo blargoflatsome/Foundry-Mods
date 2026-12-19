@@ -34,6 +34,7 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 
 ### Ammo list (setting: *Ammo list*)
 - Single-use weapons (special includes Limited Ammo 1, such as grenades and micro-rockets) move out of Weapons into their own Ammo list below it, with a Quantity counter (− and +). They still roll and edit like any weapon, and the Ammo header stays in view while you scroll.
+- Ammo has its own sort button, search box and drag order, separate from Weapons.
 - At 0 the row is greyed and struck through but stays on the sheet, so you can add more when you craft them.
 
 ### Talent filter (setting: *Talent filter*)
