@@ -8,28 +8,46 @@ export function isConsumable(item) {
   return (item.system?.itemmodifier ?? []).some((q) => LIMITED_1.test(`${q.name ?? ""} ${q.system?.rank ?? ""}`));
 }
 
-/** Adds a Qty column with +/- to the weapons list; a count of 0 greys the row but keeps it for restocking. */
+/** Moves single-use weapons into an Ammo list under Weapons, with a count; at 0 the row greys but stays for restocking. */
 export function registerAmmo() {
   Hooks.on("renderActorSheet", (sheet, html) => {
     const root = html[0] ?? html;
-    const hdr = root.querySelector("li.items-header:has(> .item-add.weapon)");
-    if (!hdr || !sheet.actor) return;
-    const list = hdr.parentElement.querySelector(".items-list");
-    const rows = [...(list?.querySelectorAll(":scope > .item[data-item-id]") ?? [])];
-    const items = rows.map((r) => sheet.actor.items.get(r.dataset.itemId));
-    if (!items.some(isConsumable)) return;
+    const weaponHdr = root.querySelector("li.items-header:has(> .item-add.weapon)");
+    if (!weaponHdr || !sheet.actor) return;
+    const weapons = weaponHdr.parentElement;
+    const rows = [...weapons.querySelectorAll(":scope > .items-list > .item[data-item-id]")]
+      .filter((r) => isConsumable(sheet.actor.items.get(r.dataset.itemId)));
+    if (!rows.length) return;
 
-    const col = document.createElement("div");
-    col.className = "swtf-qty-head";
-    col.textContent = game.i18n.localize("SWFFG.ItemsQuantity");
-    hdr.querySelector(".item-add").before(col);
+    // Same columns as Weapons so the moved rows line up; moving the nodes keeps the system's roll and edit handlers.
+    const ul = document.createElement("ul");
+    ul.className = "items swtf-ammo";
+    const hdr = document.createElement("li");
+    hdr.className = "items-header flexrow swtf-ammo-header";
+    for (const c of weaponHdr.children) {
+      if (c.classList.contains("item-add")) continue;
+      const d = document.createElement("div");
+      d.className = c.className;
+      d.textContent = c.classList.contains("header-name") ? "Ammo" : c.textContent.trim();
+      hdr.append(d);
+    }
+    const q = document.createElement("div");
+    q.className = "swtf-qty-head";
+    q.textContent = game.i18n.localize("SWFFG.ItemsQuantity");
+    const pad = document.createElement("div");
+    pad.className = "swtf-ammo-pad"; // stands in for the add button column
+    hdr.append(q, pad);
+    const list = document.createElement("ul");
+    list.className = "items-list";
+    ul.append(hdr, list);
+    weapons.after(ul);
 
-    rows.forEach((row, i) => {
-      const item = items[i];
+    for (const row of rows) {
+      const item = sheet.actor.items.get(row.dataset.itemId);
+      list.append(row);
       const cell = document.createElement("div");
       cell.className = "swtf-qty";
       row.querySelector(".item-controls")?.before(cell);
-      if (!isConsumable(item)) return;
       const name = Handlebars.escapeExpression(item.name);
       const n = Number(item.system.quantity?.value) || 0;
       row.classList.toggle("swtf-out", n <= 0);
@@ -38,7 +56,7 @@ export function registerAmmo() {
         <span>${n}</span>
         <a class="quantity increase" role="button" aria-label="Add one ${name}"><i class="far fa-plus-square"></i></a>
       </div>`;
-      if (!sheet.isEditable) return cell.querySelectorAll("a").forEach((a) => a.remove());
+      if (!sheet.isEditable) { cell.querySelectorAll("a").forEach((a) => a.remove()); continue; }
       const step = (d) => async (ev) => {
         ev.preventDefault(); ev.stopPropagation();
         const cur = Number(item.system.quantity?.value) || 0;
@@ -46,6 +64,6 @@ export function registerAmmo() {
       };
       cell.querySelector(".increase").addEventListener("click", step(1));
       cell.querySelector(".decrease").addEventListener("click", step(-1));
-    });
+    }
   });
 }

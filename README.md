@@ -32,8 +32,8 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 
 - The Weapons list header stays at the top while you scroll through a long weapons list.
 
-### Explosive counts (setting: *Explosive counts*)
-- Single-use weapons (special includes Limited Ammo 1, such as grenades and micro-rockets) get a Quantity counter with − and + in the Weapons list.
+### Explosive counts (setting: *Ammo list*)
+- Single-use weapons (special includes Limited Ammo 1, such as grenades and micro-rockets) move out of Weapons into their own Ammo list below it, with a Quantity counter (− and +). They still roll and edit like any weapon, and the Ammo header stays in view while you scroll.
 - At 0 the row is greyed and struck through but stays on the sheet, so you can add more when you craft them.
 
 ### Talent filter (setting: *Talent filter*)
