@@ -98,10 +98,36 @@ export function naturalRank(actor, key) {
  */
 export const masteryChange = (key, rank) => ({ key: `system.skills.${key}.rank`, mode: MODES.CUSTOM, value: String(rank), priority: 45 });
 
-/** applyActiveEffect hook: a Mastery change raises the rank to the shared rank, never lowers it. */
+/**
+ * Automatic successes. CUSTOM, handled by applyMastery: several casters on one target don't stack, the
+ * target gets the most any one of them gives.
+ */
+export const successChange = (key, successes) => ({ key: `system.skills.${key}.success`, mode: MODES.CUSTOM, value: String(successes) });
+
+// Battle Meditation successes already added per field in the current preparation, keyed on the actor's system
+// object. Seeing an effect a second time on the same object means a new preparation: start over.
+const added = new WeakMap();
+function successAdded(actor, change) {
+  let rec = added.get(actor.system);
+  const seen = `${change.effect.id}|${change.key}`;
+  if (!rec || rec.seen.has(seen)) added.set(actor.system, rec = { seen: new Set(), best: new Map() });
+  rec.seen.add(seen);
+  return rec;
+}
+
+/**
+ * applyActiveEffect hook for Battle Meditation's CUSTOM changes: a Mastery change raises the rank to the shared
+ * rank, never lowers it; a success change adds only what goes past the most another caster already added.
+ */
 export function applyMastery(actor, change, current, delta) {
-  if (change.mode !== MODES.CUSTOM || !change.effect?.getFlag?.(ID, "source") || !/^system\.skills\..+\.rank$/.test(change.key)) return;
-  foundry.utils.setProperty(actor, change.key, Math.max(n(current), n(delta)));
+  if (change.mode !== MODES.CUSTOM || !change.effect?.getFlag?.(ID, "source")) return;
+  if (/^system\.skills\..+\.rank$/.test(change.key)) return foundry.utils.setProperty(actor, change.key, Math.max(n(current), n(delta)));
+  if (!/^system\.skills\..+\.success$/.test(change.key)) return;
+  const rec = successAdded(actor, change);
+  const prev = rec.best.get(change.key) ?? 0;
+  const best = Math.max(prev, n(delta));
+  rec.best.set(change.key, best);
+  foundry.utils.setProperty(actor, change.key, n(current) + best - prev);
 }
 
 /** Highest natural rank of a skill among actors, ignoring any Battle Meditation already on them. */

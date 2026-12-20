@@ -27,13 +27,13 @@ Needs a GM logged in when a player applies or ends it: changes to other actors a
 - **Mastery**: pick a skill; the shared rank starts at the highest rank among the targets and can be changed. Targets below their natural rank are raised to it; a rank another caster is sharing doesn't count as natural. The skill on their sheet gets a dashed outline and a **BM** badge (hover for the natural rank). Buying a rank with XP while shared costs from the natural rank.
 - **Battle Meld**: pick a Force talent from a searchable list (type part of a talent or a person's name). It lists Force talents from you and every ticked target, specialization-tree talents included, with the highest rank and who has it, and updates as you tick targets. Spends a light side Destiny point (flips it to dark). Targets that lack it, or have a lower rank, get a copy named "Talent (Battle Meld)" at the highest rank. Two casters sharing the same talent share one copy at the higher rank.
 - **Duration** commits 3 Force dice on your sheet. **Planetary Scale** makes you suffer 4 strain.
-- Spending dark pips shows a warning and is only reported in chat: each target's Willpower is 1 lower until the end of the encounter (stacks with other Battle Meditations), and with Mastery a target must pass an Easy Discipline check to refuse orders. Mastery still shares the skill but the chat card marks it.
+- Spending dark pips shows a warning and is only reported in chat: each target's Willpower is 1 lower until the end of the encounter (doesn't stack with other Battle Meditations), and with Mastery a target must pass an Easy Discipline check to refuse orders. Mastery still shares the skill but the chat card marks it.
 - Spending dark pips also adds a report-only line for your own dark side cost as a light side user: flip a Destiny point light to dark, suffer strain and gain Conflict equal to the dark pips spent. Nothing is applied to your sheet.
 - A chat card lists pips rolled and spent, upgrades, range, targets, successes, shared skill and talent, Destiny, strain and committed dice.
 
 ## Two casters at once
 - Several characters can run Battle Meditation at the same time, on the same targets.
-- Successes stack: two Battle Meditations give +2 (more with Strength).
+- Successes don't stack: the target gets the most any one Battle Meditation gives (+2 if either used Strength).
 - Mastery: the target uses the highest shared rank.
 - Ending one leaves the other's successes, rank and Battle Meld copy in place.
 

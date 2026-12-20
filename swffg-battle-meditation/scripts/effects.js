@@ -1,6 +1,6 @@
 // Document writes for Apply and End. They run on the GM's client (players reach it through the socket),
 // because targets are usually other players' actors and the Destiny pool is a world setting.
-import { ID, MELD, MELD_LABEL, limits, forceTalents, meldOptions, naturalRank, masteryChange } from "./rules.js";
+import { ID, MELD, MELD_LABEL, limits, forceTalents, meldOptions, naturalRank, masteryChange, successChange } from "./rules.js";
 
 const EFFECT_NAME = "Battle Meditation";
 const n = (v) => Number(v) || 0;
@@ -160,9 +160,7 @@ async function apply(data, user) {
   await caster.update({ [`flags.${ID}.active`]: { targets: targets.map((a) => a.uuid), committed: 0, summaryRows, startedBy: user.id } });
 
   for (const actor of targets) {
-    const changes = Object.keys(actor.system.skills ?? {}).map((key) => ({
-      key: `system.skills.${key}.success`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(successes),
-    }));
+    const changes = Object.keys(actor.system.skills ?? {}).map((key) => successChange(key, successes));
     const flag = { source: caster.uuid };
     const natural = data.skill ? naturalRank(actor, data.skill.key) : 0;
     if (data.skill && natural < data.skill.rank) {
