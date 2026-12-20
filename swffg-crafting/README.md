@@ -27,7 +27,7 @@ Phase 3 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 
 ## Schematics and special qualities
 - Buying a Schematic feature saves a schematic for that template on your character. Each one lowers its difficulty by 1 next time, to Simple at least. The Craft window shows the lowered check.
-- Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality. Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
+- Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality, on any item of the matching type (a grenade can take Glop). Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
 - The Schematics button in the Craft window lists what your character knows. The GM can add or remove schematics and qualities there, or give a schematic to another character (to share or sell it). Special qualities can't be given.
 
 ## Crafting log

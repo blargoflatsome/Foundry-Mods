@@ -64,13 +64,18 @@ export function schematicDifficulty(difficulty, schematics = 0) {
 }
 
 /**
- * The feature rows this crafter can buy. Special Quality rows need the quality to be known; Acquire Special Quality
+ * The feature rows this crafter can buy. specials: Special Quality rows of other tables for the same item type.
+ * Special Quality rows need the quality to be known; Acquire Special Quality
  * (General table) is offered when the dragged item carries a special quality of this table the crafter doesn't know yet.
  */
-export function featureList(rows, general, known = [], sourceName = "") {
+export function featureList(rows, general, known = [], sourceName = "", specials = []) {
   const knows = (n) => known.some((k) => k.toLowerCase() === n.toLowerCase());
-  const list = rows.filter((f) => f.side === "positive" && f.id !== "acquire-special-quality" && (!f.special || knows(f.special)));
-  const learnable = sourceSpecial(rows, sourceName);
+  const list = rows.filter((f) => f.side === "positive" && f.id !== "acquire-special-quality" && !f.special);
+  // Special qualities come from every table of the same item type (Glop is on Ordnance, grenades use Ranged).
+  for (const f of [...rows, ...specials]) {
+    if (f.special && knows(f.special) && !list.some((x) => x.id === f.id)) list.push(f);
+  }
+  const learnable = sourceSpecial([...rows, ...specials], sourceName);
   const acquire = general.find((f) => f.id === "acquire-special-quality");
   if (learnable && !knows(learnable) && acquire) list.push(acquire);
   return list;

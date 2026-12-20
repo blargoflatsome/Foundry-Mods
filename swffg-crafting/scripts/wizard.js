@@ -68,7 +68,12 @@ class CraftWindow extends ApplicationV2 {
   /** Players keep a suggested template; the GM can override it (spec: craft from an existing item). */
   get locked() { return !!(this.source && this.s.suggestion?.id && !game.user.isGM); }
   get rows() { return this.data.tables[this.template.featureTable] ?? []; }
-  get features() { return featureList(this.rows, this.data.tables.general, known(this.actor).qualities, this.source?.name); }
+  get features() { return featureList(this.rows, this.data.tables.general, known(this.actor).qualities, this.source?.name, this.specialRows); }
+  /** Special Quality rows from every feature table used by templates of this item type. */
+  get specialRows() {
+    const tables = new Set(this.data.templates.filter((t) => t.itemType === this.template.itemType).map((t) => t.featureTable));
+    return [...tables].flatMap((t) => this.data.tables[t] ?? []).filter((f) => f.special);
+  }
 
   async _renderHTML() {
     return this[`${this.s.step}HTML`]();
@@ -304,14 +309,14 @@ class CraftWindow extends ApplicationV2 {
   /** What the picks teach: schematics for this template and the dragged item's special quality. */
   learnText() {
     const { schematics, quality } = learned(this.s.picks);
-    const q = quality && sourceSpecial(this.rows, this.source?.name);
+    const q = quality && sourceSpecial([...this.rows, ...this.specialRows], this.source?.name);
     return [schematics ? `${schematics} ${this.template.name} schematic${schematics > 1 ? "s" : ""}` : "", q ? `special quality ${q}` : ""].filter(Boolean).join(" and ");
   }
 
   /** Saves new schematics and special qualities on the crafter (spec: Phase 3 decisions). */
   async learn() {
     const { schematics, quality } = learned(this.s.picks);
-    const q = quality && sourceSpecial(this.rows, this.source?.name);
+    const q = quality && sourceSpecial([...this.rows, ...this.specialRows], this.source?.name);
     if (!schematics && !q) return;
     const k = known(this.actor);
     const id = this.template.id;
