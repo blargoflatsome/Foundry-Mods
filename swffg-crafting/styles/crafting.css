@@ -22,3 +22,17 @@
 .swcraft-chat ul { margin: 0; padding-left: 1.1em; }
 .swcraft .swcraft-drop { border-style: dashed; }
 .swcraft .swcraft-drop img { vertical-align: middle; border: none; }
+.swcraft .swcraft-known { list-style: none; margin: 0; padding: 0; }
+.swcraft .swcraft-known li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 0; }
+.swcraft .swcraft-row-actions, .swcraft .swcraft-add { display: flex; gap: 4px; align-items: center; }
+.swcraft .swcraft-row-actions button, .swcraft .swcraft-known button { min-height: 26px; width: auto; flex: none; }
+.swcraft .swcraft-add { margin-top: 6px; }
+.swcraft-log .swcraft-filters { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.swcraft-log .swcraft-filters label { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.swcraft-log .swcraft-filters button { width: auto; flex: none; }
+.swcraft-log .swcraft-table { overflow: auto; flex: 1; }
+.swcraft-log table { margin: 0; font-size: 0.9em; }
+.swcraft-log th { position: sticky; top: 0; background: #1f1d24; color: #f0f0e0; }
+.swcraft-log .swcraft-sort { all: unset; cursor: pointer; font-weight: bold; color: inherit; }
+.swcraft-log .swcraft-sort:focus-visible { outline: 2px solid var(--color-shadow-highlight, #ff6400); }
+.swcraft-log td { vertical-align: top; }

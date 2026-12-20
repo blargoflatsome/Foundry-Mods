@@ -1,5 +1,22 @@
 [
   {
+    "id": "acquire-special-quality",
+    "name": "Acquire Special Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "learn"
+      }
+    ],
+    "text": "Learn the special quality of the item you are crafting from. You can then add it to later crafts with the matching Special Quality feature. Special qualities can't be shared or sold."
+  },
+  {
     "id": "efficient-modifications",
     "name": "Efficient Modifications",
     "side": "positive",
@@ -150,7 +167,7 @@
     ],
     "once": true,
     "apply": [],
-    "text": "If a benefit on the item’s crafting results table says it can only be purchased once, it can be purchased a second time. \nAlternatively, if a crafting benefit wasn't taken during crafting, it can be added later, but this can only be done once per item.\nAn item can't receive both of these benefits."
+    "text": "If a benefit on the item’s crafting results table says it can only be purchased once, it can be purchased a second time. Alternatively, if a crafting benefit wasn't taken during crafting, it can be added later, but this can only be done once per item.\nAn item can't receive both of these benefits."
   },
   {
     "id": "mechu-deru-detection",
@@ -226,7 +243,12 @@
       }
     ],
     "once": false,
-    "apply": [],
+    "apply": [
+      {
+        "op": "refund",
+        "credits": 25
+      }
+    ],
     "text": "The character salvages useful parts from the item the character is working on, bypassing extraneous couplings or finding elements of value amid debris nearby. For each (A) result spent this way, the Engineer recovers 25 credits’ worth of parts."
   },
   {

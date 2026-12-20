@@ -1,5 +1,7 @@
 import { ID } from "./adapter.js";
 import { openCraft } from "./wizard.js";
+import { registerLog, syncPageOwnership } from "./log.js";
+import { openLog } from "./windows.js";
 
 const SYSTEM_OK = /^1\.9\d\d$/; // spec targets 1.906; module.json allows 1.906-1.910
 
@@ -19,19 +21,43 @@ Hooks.once("init", () => {
     Hooks.once("ready", () => ui.notifications.warn(`SW FFG Crafting supports StarWarsFFG 1.9xx only (found ${v}). It is inactive.`));
     return;
   }
+  registerSettings();
   registerHooks();
 });
+
+/** Spec: Settings, with the Phase 3 decisions as defaults. */
+function registerSettings() {
+  game.settings.register(ID, "deductCredits", {
+    name: "Deduct credits automatically", scope: "world", config: true, type: Boolean, default: false,
+    hint: "Take the material cost from the character's credits when the construction check is rolled, and give back refunds.",
+  });
+  game.settings.register(ID, "craftFromItems", {
+    name: "Players can craft from existing items", scope: "world", config: true, type: Boolean, default: true,
+    hint: "Players can drag an item into the Craft window. Attachments and programs need this.",
+  });
+  game.settings.register(ID, "logVisibility", {
+    name: "Log visibility for players", scope: "world", config: true, type: String, default: "own",
+    choices: { own: "Own crafts only", all: "Everyone's crafts" },
+    onChange: () => syncPageOwnership(),
+  });
+}
 
 /** API and the Craft button in the token controls, beside Battle Meditation. Exported so a running world can load it for testing. */
 export function registerHooks() {
   const mod = game.modules.get(ID);
-  if (mod) mod.api = { open: (actor) => openCraft(actor ?? pickActor()) };
+  if (mod) mod.api = { open: (actor) => openCraft(actor ?? pickActor()), log: openLog };
+  if (game.ready) registerLog();
+  else Hooks.once("ready", registerLog);
+  Hooks.on("updateActor", (actor, changes) => { if (changes.ownership) syncPageOwnership(); });
 
   Hooks.on("getSceneControlButtons", (controls) => {
     const token = controls.find((c) => c.name === "token");
     token?.tools.push({
       name: "swffg-craft", title: "Craft", icon: "fas fa-hammer", button: true,
       onClick: () => openCraft(pickActor()),
+    }, {
+      name: "swffg-craft-log", title: "Crafting log", icon: "fas fa-book", button: true,
+      onClick: () => openLog(),
     });
   });
 }

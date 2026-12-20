@@ -4,20 +4,37 @@ Features of this module. Install and the module list: [repo README](../README.md
 
 > **Work in progress.** This module is still being built and tested. Expect missing features and changes between versions; don't rely on it in the live game yet.
 
-Phase 2 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments and programs can be crafted. Droids, lightsabers, vehicles and vehicle attachments come later. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
+Phase 3 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments and programs can be crafted. Droids, lightsabers, vehicles and vehicle attachments come later. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
 
 ## Craft button
 - A hammer button in the token controls on the left toolbar, beside Battle Meditation, opens the Craft window.
 - It crafts for the selected token. With none selected it uses your assigned character, or your only character.
+- A book button beside it opens the Crafting log.
 
 ## Crafting
 - Pick a template (grouped by category), name the item and choose the skill. A preview shows the check, materials, time, rarity and base profile from the Crafting Guide.
-- Or drag a weapon, armor, gear or attachment item into the Craft window to craft that item. It keeps its name, image, description and stats; the template sets the check, time and materials. The E&A Catalogue suggests the template (otherwise attachments go by hard points, and weapons and armor by the closest profile). Only the GM can change a suggested template.
+- Or drag a weapon, armor, gear or attachment item into the Craft window to craft that item (the GM can turn this off for players). It keeps its name, image, description and stats; the template sets the check, time and materials. The E&A Catalogue suggests the template (otherwise attachments go by hard points, and weapons and armor by the closest profile). Only the GM can change a suggested template.
 - Attachments and programs are always crafted from a dragged item. An attachment's check and hours equal its hard points, and its materials cost its price. A program is a Computers check at half its rarity (rounded up), takes 2 hours plus 2 per rarity, and its materials cost half its price.
+- If the GM turned on Deduct credits automatically, the material cost comes off your credits when you roll, so a failure loses them. Otherwise materials are settled with the GM at the table.
 - Roll construction check builds the pool from your characteristic, skill ranks and the sheet's skill modifiers, then opens the usual dice window. Add any talent dice the sheet doesn't apply, then roll. The roll posts to chat as normal.
 - On a failure the craft ends and the materials are lost.
 - On a success, spend Advantage and Triumph on the template's features (attachments use the General table). A Triumph can also pay for an Advantage cost, once your Advantage runs out. Costs, what you have left and once-only limits are checked as you go, and the window previews the finished item.
 - Each extra success cuts 2 hours from the craft time, to 1 hour at least.
+- Efficient Construction gives back half the material cost and Reduce to Essentials 25 credits each, onto your credits when the GM deducts them.
 - Create adds the item to your inventory with its stats and qualities changed by your features. Duplicate adds a second copy. Its value is the material cost plus 5% per Advantage and 10% per Triumph spent (either way).
 - The item's description lists who made it, when, the craft time and every feature. Leftover Threat and Despair are ignored: there are no flaws.
 - A summary card posts to chat.
+
+## Schematics and special qualities
+- Buying a Schematic feature saves a schematic for that template on your character. Each one lowers its difficulty by 1 next time, to Simple at least. The Craft window shows the lowered check.
+- Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality. Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
+- The Schematics button in the Craft window lists what your character knows. The GM can add or remove schematics and qualities there, or give a schematic to another character (to share or sell it). Special qualities can't be given.
+
+## Crafting log
+- Every craft, success or failure, is logged: date and game day, character, player, item (with a link), template, skill, difficulty and schematics used, dice pool, roll results, features, material cost, credits taken and given back, value, hours, outcome and anything learned.
+- The Crafting Log journal has one page per character, readable without the module. By default players see only their own characters' pages; the GM can let everyone see all of them.
+- The Crafting log window sorts by any column and filters by character, category and date. Export CSV saves what's shown.
+- If no GM is connected, your log entry waits and is written as soon as a GM joins. The log window shows it as waiting.
+
+## Settings
+- Deduct credits automatically (off), Players can craft from existing items (on), Log visibility for players (own crafts only).

@@ -58,7 +58,7 @@ function dialogClass() {
       if (sound) foundry.audio.AudioHelper.play({ src: sound }, true);
       const resolve = this._resolve;
       this._resolve = null;
-      resolve?.({ ...roll.ffg });
+      resolve?.({ ...roll.ffg, pool: poolText(this.dicePool) });
       return this.close();
     }
 
@@ -69,6 +69,14 @@ function dialogClass() {
     }
   };
   return DialogClass;
+}
+
+const DICE = [["proficiency", "Proficiency"], ["ability", "Ability"], ["boost", "Boost"], ["force", "Force"],
+  ["challenge", "Challenge"], ["difficulty", "Difficulty"], ["setback", "Setback"]];
+
+/** The pool as rolled, e.g. "2 Proficiency, 1 Ability, 1 Boost, 2 Difficulty", for the log. */
+export function poolText(pool) {
+  return DICE.filter(([k]) => Number(pool[k]) > 0).map(([k, label]) => `${pool[k]} ${label}`).join(", ") || "No dice";
 }
 
 /** Opens the crafting dice dialog; resolves with roll.ffg net results, or null if closed without rolling. */
@@ -167,4 +175,30 @@ export function itemSummary(item) {
 export async function createItem(actor, data, copies = 1) {
   const [item] = await actor.createEmbeddedDocuments("Item", Array.from({ length: copies }, () => data));
   return item;
+}
+
+/** The character's credits from the sheet. */
+export function credits(actor) {
+  return Number(actor.system.stats?.credits?.value) || 0;
+}
+
+/** Adds (or with a negative amount, takes) credits on the sheet. */
+export function addCredits(actor, amount) {
+  return actor.update({ "system.stats.credits.value": credits(actor) + amount });
+}
+
+/** Schematics and known special qualities on the character: { schematics: [{ id, count }], qualities: [name] }. */
+export function known(actor) {
+  const k = actor.getFlag(ID, "known") ?? {};
+  return { schematics: k.schematics ?? [], qualities: k.qualities ?? [] };
+}
+
+/** Saves the character's schematics and qualities; arrays are replaced whole so removals stick. */
+export function setKnown(actor, k) {
+  return actor.update({ [`flags.${ID}.known`]: { schematics: k.schematics.filter((s) => s.count > 0), qualities: k.qualities } });
+}
+
+/** Schematics the character holds for a template. */
+export function schematicCount(actor, templateId) {
+  return known(actor).schematics.find((s) => s.id === templateId)?.count ?? 0;
 }

@@ -166,7 +166,12 @@
       }
     ],
     "once": true,
-    "apply": [],
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
     "text": "A sizable portion of the material is unused or can be reclaimed from the process. The character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
   },
   {
@@ -370,8 +375,50 @@
       }
     ],
     "once": false,
-    "apply": [],
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
     "text": "Create a schematic that permanently reduces the difficulty of creating weapons of this template by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "special-quality-glop",
+    "name": "Special Quality (Glop)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Glop"
+      }
+    ],
+    "text": "Adds the special quality from the Glop Grenade.",
+    "special": "Glop"
+  },
+  {
+    "id": "special-quality-mercy",
+    "name": "Special Quality (Mercy)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Mercy"
+      }
+    ],
+    "text": "Adds the special quality from the Mercy Grenade.",
+    "special": "Mercy"
   },
   {
     "id": "vicious-quality",

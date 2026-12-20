@@ -1,10 +1,12 @@
 // The Craft window: choose a template, roll, spend Advantage and Triumph, create the item.
-import { ID, buildPool, rollCraft, skillData, skillLabel, itemData, itemFrom, itemQualities, itemSummary, finishItem, createItem } from "./adapter.js";
-import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel } from "./rules.js";
+import { ID, buildPool, rollCraft, skillData, skillLabel, itemData, itemFrom, itemQualities, itemSummary, finishItem, createItem, credits, addCredits, known, setKnown, schematicCount } from "./adapter.js";
+import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned } from "./rules.js";
+import { CATEGORIES, gameDay } from "./logdata.js";
+import { writeLog } from "./log.js";
+import { openSchematics } from "./windows.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
-const CATEGORIES = { armor: "Armor", melee: "Brawl and Melee", ranged: "Ranged", ordnance: "Bombs", gadget: "Gadgets", cybernetic: "Cybernetics", attachment: "Attachments", code: "Code" };
 const DROPPABLE = ["weapon", "armour", "gear", "itemattachment"];
 const NEEDS = { attachment: "an attachment", code: "a program" };
 
@@ -44,14 +46,29 @@ class CraftWindow extends ApplicationV2 {
     const t = data.templates[0];
     this.source = null; // item dragged in to craft from
     this.s = { step: "choose", templateId: t.id, skill: t.skills[0], name: t.name, results: null, picks: [], item: null, suggestion: null };
+    // Schematics, qualities and credits can change while the window is open (GM edits, another craft).
+    this.hookId = Hooks.on("updateActor", (a) => { if (a === actor && this.s.step === "choose") this.render(); });
+  }
+
+  async close(options) {
+    Hooks.off("updateActor", this.hookId);
+    return super.close(options);
   }
 
   get title() { return `Craft: ${this.actor.name}`; }
   get baseTemplate() { return this.data.templates.find((t) => t.id === this.s.templateId); }
-  get template() { return craftTemplate(this.baseTemplate, this.source && itemSummary(this.source)); }
+  /** The template for this craft, its difficulty lowered by the crafter's schematics (spec: Phase 3 decisions). Fixed once rolled. */
+  get template() {
+    if (this.s.craft) return this.s.craft;
+    const t = craftTemplate(this.baseTemplate, this.source && itemSummary(this.source));
+    const schematics = Math.min(schematicCount(this.actor, t.id), t.difficulty);
+    return { ...t, baseDifficulty: t.difficulty, schematics, difficulty: schematicDifficulty(t.difficulty, schematics) };
+  }
+  get deducting() { return game.settings.get(ID, "deductCredits"); }
   /** Players keep a suggested template; the GM can override it (spec: craft from an existing item). */
   get locked() { return !!(this.source && this.s.suggestion?.id && !game.user.isGM); }
-  get features() { return this.data.tables[this.template.featureTable] ?? []; }
+  get rows() { return this.data.tables[this.template.featureTable] ?? []; }
+  get features() { return featureList(this.rows, this.data.tables.general, known(this.actor).qualities, this.source?.name); }
 
   async _renderHTML() {
     return this[`${this.s.step}HTML`]();
@@ -77,6 +94,7 @@ class CraftWindow extends ApplicationV2 {
     if (this.s.step !== "choose") return;
     const drop = TextEditor.getDragEventData(ev);
     if (drop?.type !== "Item") return;
+    if (!game.user.isGM && !game.settings.get(ID, "craftFromItems")) return ui.notifications.warn("The GM has turned off crafting from existing items.");
     const item = await fromUuid(drop.uuid);
     if (!item || !DROPPABLE.includes(item.type)) return ui.notifications.warn("Drag a weapon, armor, gear or attachment item.");
     this.source = item;
@@ -115,9 +133,10 @@ class CraftWindow extends ApplicationV2 {
       Object.assign(this.s, { suggestion: null, name: this.baseTemplate.name });
     } else if (a === "again") {
       this.source = null;
-      Object.assign(this.s, { step: "choose", results: null, picks: [], item: null, suggestion: null, name: this.baseTemplate.name });
+      Object.assign(this.s, { step: "choose", results: null, picks: [], item: null, suggestion: null, craft: null, deducted: 0, name: this.baseTemplate.name });
     }
     else if (a === "close") return this.close();
+    else if (a === "schematics") return openSchematics(this.actor);
     this.render();
   }
 
@@ -135,6 +154,9 @@ class CraftWindow extends ApplicationV2 {
     const sugText = !this.source ? "" : sug?.id ? `Suggested from the ${esc(sug.source)}.` : sug?.source === "catalogue" ? "The E&A Catalogue lists this item as not craftable." : "No matching template: pick one.";
     const noncraft = this.source && sug?.source === "catalogue" && !sug.id && !game.user.isGM;
     const preview = needs ? null : this.preview().data;
+    const broke = !needs && this.deducting && credits(this.actor) < t.parts;
+    const schem = t.schematics ? ` (${t.baseDifficulty} less ${t.schematics} schematic${t.schematics > 1 ? "s" : ""})` : "";
+    const money = this.deducting ? `The cost comes off ${esc(this.actor.name)}'s credits when you roll (${credits(this.actor)} credits now).` : "Materials are settled with the GM at the table.";
     return `
       <section class="swcraft-drop">
         <h3>Craft from an item</h3>
@@ -158,15 +180,17 @@ class CraftWindow extends ApplicationV2 {
       <section>
         <h3>${esc(t.name)}</h3>
         <dl class="swcraft-stats">
-          <dt>Check</dt><dd>${esc(skillLabel(this.actor, this.s.skill))}, difficulty ${needs ? "from the item" : t.difficulty}</dd>
-          <dt>Materials</dt><dd>${needs ? "from the item" : `${t.parts} parts`}</dd>
+          <dt>Check</dt><dd>${esc(skillLabel(this.actor, this.s.skill))}, difficulty ${needs ? "from the item" : `${t.difficulty}${schem}`}</dd>
+          <dt>Materials</dt><dd>${needs ? "from the item" : `${t.parts} credits`}</dd>
           <dt>Time</dt><dd>${needs ? "from the item" : `${t.hours} hours`}</dd>
           <dt>Rarity</dt><dd>${needs ? "from the item" : t.rarity}</dd>
           ${preview ? `<dt>Profile</dt><dd>${esc(profileText(preview))}</dd>` : ""}
         </dl>
-        <p class="hint">A Triumph can pay for an Advantage cost. Materials are settled with the GM at the table. Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
+        ${broke ? `<p class="warn">${esc(this.actor.name)} needs ${t.parts} credits for the materials.</p>` : ""}
+        <p class="hint">A Triumph can pay for an Advantage cost. ${money} Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
       </section>
-      <footer><button type="button" data-action="roll" ${missing || needs || noncraft ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll construction check</button></footer>`;
+      <footer><button type="button" data-action="roll" ${missing || needs || noncraft || broke ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll construction check</button>
+        <button type="button" data-action="schematics"><i class="fas fa-scroll"></i> Schematics</button></footer>`;
   }
 
   async roll() {
@@ -175,6 +199,12 @@ class CraftWindow extends ApplicationV2 {
     const label = skillLabel(this.actor, this.s.skill);
     const results = await rollCraft(this.actor, pool, `Crafting ${this.s.name || t.name}: ${label}`, label);
     if (!results) return;
+    this.s.craft = t;
+    this.s.deducted = 0;
+    if (this.deducting && t.parts) {
+      await addCredits(this.actor, -t.parts); // spec: deducted when the roll is made, so a failure loses them
+      this.s.deducted = t.parts;
+    }
     this.s.results = results;
     this.s.picks = [];
     this.s.step = results.success > 0 ? "spend" : "failed";
@@ -211,7 +241,9 @@ class CraftWindow extends ApplicationV2 {
       return `<li class="${owned ? "owned" : ""}"><div><b>${esc(f.name)}</b>${owned ? ` ×${owned}` : ""}${f.once ? ' <small>(once)</small>' : ""}<div class="hint">${esc(f.text)}</div></div><div class="swcraft-buy">${buttons}</div></li>`;
     }).join("");
     const picks = this.s.picks.map((p, i) => `<li>${esc(p.feature.name)} <small>(${esc(costLabel(p.cost))})</small> <a role="button" tabindex="0" data-action="unbuy" data-index="${i}" aria-label="Remove ${esc(p.feature.name)}"><i class="fas fa-xmark"></i></a></li>`).join("");
-    const { data, qualities, duplicate } = this.preview();
+    const { data, qualities, duplicate, specials } = this.preview();
+    const back = refund(t, this.s.picks);
+    const learn = this.learnText();
     return `
       <section>${this.resultsHTML()}</section>
       <section>
@@ -221,7 +253,10 @@ class CraftWindow extends ApplicationV2 {
           <dt>Result</dt><dd>${esc(profileText(data))}${duplicate ? ", 2 copies" : ""}</dd>
           <dt>Qualities</dt><dd>${qualities.map((q) => esc(`${q.name} ${q.rank}`)).join(", ") || "None"}</dd>
           <dt>Time</dt><dd>${craftHours(t, r.success, this.s.picks)} hours</dd>
+          ${specials.length ? `<dt>Special</dt><dd>${specials.map((q) => esc(q.name)).join(", ")}</dd>` : ""}
           <dt>Value</dt><dd>${salePrice(t, this.s.picks, r)} credits</dd>
+          ${back ? `<dt>Credits back</dt><dd>${back}${this.deducting ? "" : " (settle with the GM)"}</dd>` : ""}
+          ${learn ? `<dt>Learn</dt><dd>${esc(learn)}</dd>` : ""}
         </dl>
       </section>
       <section class="swcraft-features"><h3>Features</h3><ul>${rows}</ul></section>
@@ -232,14 +267,18 @@ class CraftWindow extends ApplicationV2 {
     if (this.s.item) return;
     const t = this.template;
     const r = this.s.results;
-    const { data, qualities, duplicate } = this.preview();
+    const { data, qualities, duplicate, specials } = this.preview();
     finishItem(data, qualities);
     data.system.price.value = salePrice(t, this.s.picks, r);
     const hours = craftHours(t, r.success, this.s.picks);
     const date = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time, not UTC
     const list = this.s.picks.map((p) => `<li>${esc(p.feature.name)} (${esc(costLabel(p.cost))})</li>`).join("");
     const effect = t.profile?.effect ? `<p>${esc(t.profile.effect)}</p>` : "";
-    data.system.description = `${this.source ? data.system.description ?? "" : effect}<h3>Crafted by ${esc(this.actor.name)}</h3><p>Template: ${esc(t.name)}. Date: ${date}. Time: ${hours} hours.</p>${list ? `<ul>${list}</ul>` : ""}`;
+    const special = specials.map((q) => `<p><b>Special quality (${esc(q.name)}):</b> ${esc(q.text)}</p>`).join("");
+    if (specials.length && data.type === "weapon") {
+      data.system.special.value = [data.system.special.value, ...specials.map((q) => q.name)].filter(Boolean).join(", ");
+    }
+    data.system.description = `${this.source ? data.system.description ?? "" : effect}<h3>Crafted by ${esc(this.actor.name)}</h3><p>Template: ${esc(t.name)}. Date: ${date}. Time: ${hours} hours.</p>${list ? `<ul>${list}</ul>` : ""}${special}`;
     data.flags = { [ID]: {
       template: t.id, crafter: this.actor.uuid, date, hours,
       roll: { ...r }, features: this.s.picks.map((p) => ({ id: p.feature.id, cost: p.cost })),
@@ -247,14 +286,62 @@ class CraftWindow extends ApplicationV2 {
     } };
     this.s.item = await createItem(this.actor, data, duplicate ? 2 : 1);
     this.s.step = "done";
+    const back = refund(t, this.s.picks);
+    if (back && this.deducting) await addCredits(this.actor, back);
+    const learn = this.learnText();
+    await this.learn();
+    await writeLog(this.logEntry("Success", {
+      item: data.name, itemUuid: this.s.item.uuid, copies: duplicate ? 2 : 1, hours, value: data.system.price.value, refund: back, learned: learn,
+      features: this.s.picks.map((p) => `${p.feature.name} (${costLabel(p.cost)})`).join("; "),
+    }));
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} crafted ${esc(data.name)}</h3><p>${esc(t.name)}, ${hours} hours, value ${data.system.price.value} credits${duplicate ? ", 2 copies" : ""}.</p>${list ? `<ul>${list}</ul>` : ""}</div>`,
+      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} crafted ${esc(data.name)}</h3><p>${esc(t.name)}, ${hours} hours, value ${data.system.price.value} credits${duplicate ? ", 2 copies" : ""}${back ? `, ${back} credits back` : ""}.</p>${list ? `<ul>${list}</ul>` : ""}${learn ? `<p>Learned ${esc(learn)}.</p>` : ""}</div>`,
     });
     this.render();
   }
 
+  /** What the picks teach: schematics for this template and the dragged item's special quality. */
+  learnText() {
+    const { schematics, quality } = learned(this.s.picks);
+    const q = quality && sourceSpecial(this.rows, this.source?.name);
+    return [schematics ? `${schematics} ${this.template.name} schematic${schematics > 1 ? "s" : ""}` : "", q ? `special quality ${q}` : ""].filter(Boolean).join(" and ");
+  }
+
+  /** Saves new schematics and special qualities on the crafter (spec: Phase 3 decisions). */
+  async learn() {
+    const { schematics, quality } = learned(this.s.picks);
+    const q = quality && sourceSpecial(this.rows, this.source?.name);
+    if (!schematics && !q) return;
+    const k = known(this.actor);
+    const id = this.template.id;
+    if (schematics) {
+      const s = k.schematics.find((x) => x.id === id);
+      if (s) s.count += schematics;
+      else k.schematics.push({ id, count: schematics });
+    }
+    if (q && !k.qualities.includes(q)) k.qualities.push(q);
+    await setKnown(this.actor, k);
+  }
+
+  /** A crafting log entry for this craft (spec: Crafting log); extra holds the outcome-specific fields. */
+  logEntry(outcome, extra) {
+    const t = this.template;
+    const r = this.s.results;
+    const now = new Date();
+    return {
+      id: foundry.utils.randomID(), date: now.toLocaleDateString("en-CA"), time: now.toTimeString().slice(0, 5),
+      gameDay: gameDay(game.time.worldTime), actorId: this.actor.id, actor: this.actor.name, user: game.user.name,
+      item: this.s.name || t.name, itemUuid: "", copies: 0, template: t.name, templateId: t.id, category: t.category,
+      categoryLabel: CATEGORIES[t.category], skill: skillLabel(this.actor, this.s.skill), difficulty: t.difficulty,
+      schematics: t.schematics ?? 0, pool: r.pool, success: r.success ?? 0, advantage: r.advantage ?? 0, triumph: r.triumph ?? 0,
+      threat: r.threat ?? 0, despair: r.despair ?? 0, features: "", parts: t.parts, deducted: this.s.deducted ?? 0,
+      refund: 0, value: 0, hours: 0, outcome, learned: "", ...extra,
+    };
+  }
+
   async postFailure() {
+    await writeLog(this.logEntry("Failure, materials lost", {}));
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
       content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} failed to craft ${esc(this.s.name || this.template.name)}</h3><p>The materials are lost.</p></div>`,

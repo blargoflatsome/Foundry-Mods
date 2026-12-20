@@ -32,7 +32,12 @@
       }
     ],
     "once": true,
-    "apply": [],
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
     "text": "A sizable portion of the material is unused or can be reclaimed from the process. The character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
   },
   {
@@ -198,7 +203,7 @@
     ],
     "once": false,
     "apply": [],
-    "text": "Armor adds 1 Defense when worn by a Force-sensitive.  This augmentation requires kyber crystal fragments to infuse a matrix into the armor."
+    "text": "Armor adds 1 Defense when worn by a Force-sensitive. This augmentation requires kyber crystal fragments to infuse a matrix into the armor."
   },
   {
     "id": "practice-makes-perfect",
@@ -229,7 +234,11 @@
       }
     ],
     "once": true,
-    "apply": [],
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
     "text": "Create a schematic that permanently reduces the difficulty of creating armor of this template by 1 (to a minimum of Simple [-]) (this can be selected only once)."
   },
   {
@@ -327,5 +336,43 @@
     "once": true,
     "apply": [],
     "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  },
+  {
+    "id": "special-quality-nomad-greatcoat",
+    "name": "Special Quality (Nomad Greatcoat)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Nomad Greatcoat"
+      }
+    ],
+    "text": "Adds the special quality from the Nomad Greatcoat. Reduce the difficulty of checks to resist cold and extreme environments by 1.\nRemove imposed due to extreme cold.",
+    "special": "Nomad Greatcoat"
+  },
+  {
+    "id": "special-quality-zephyr-stealth-suit",
+    "name": "Special Quality (Zephyr Stealth Suit)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Zephyr Stealth Suit"
+      }
+    ],
+    "text": "Adds the special quality from the Zephyr Stealth Suit. A character wearing a Zephyr Stealth Suit upgrades the ability of any Stealth checks once.",
+    "special": "Zephyr Stealth Suit"
   }
 ]

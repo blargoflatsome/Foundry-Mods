@@ -2,7 +2,7 @@
   "id": "swffg-crafting",
   "title": "SW FFG Crafting",
   "description": "Crafting from the table's Crafting Guide for Star Wars FFG 1.9xx: build the pool, roll, spend Advantage and Triumph on features, and get the finished item.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "compatibility": { "minimum": "12", "verified": "12" },
   "authors": [{ "name": "Jordan" }],
   "esmodules": ["scripts/main.js"],

@@ -10,7 +10,7 @@ export async function loadData() {
   const get = async (f) => (await fetch(`modules/${ID}/data/${f}`)).json();
   const templates = await get("templates.json");
   const tables = {};
-  for (const t of new Set(templates.map((x) => x.featureTable))) tables[t] = await get(`features-${t}.json`);
+  for (const t of new Set([...templates.map((x) => x.featureTable), "general"])) tables[t] = await get(`features-${t}.json`);
   cache = { templates, tables, catalogue: await get("catalogue.json") };
   return cache;
 }
@@ -58,6 +58,48 @@ export function craftTemplate(template, item) {
   return { ...template, parts: price, rarity, difficulty: hp, hours: hp };
 }
 
+/** Spec (Phase 3 decisions): each schematic the crafter holds for this template lowers its difficulty by 1, to Simple (0). */
+export function schematicDifficulty(difficulty, schematics = 0) {
+  return Math.max(0, difficulty - schematics);
+}
+
+/**
+ * The feature rows this crafter can buy. Special Quality rows need the quality to be known; Acquire Special Quality
+ * (General table) is offered when the dragged item carries a special quality of this table the crafter doesn't know yet.
+ */
+export function featureList(rows, general, known = [], sourceName = "") {
+  const knows = (n) => known.some((k) => k.toLowerCase() === n.toLowerCase());
+  const list = rows.filter((f) => f.side === "positive" && f.id !== "acquire-special-quality" && (!f.special || knows(f.special)));
+  const learnable = sourceSpecial(rows, sourceName);
+  const acquire = general.find((f) => f.id === "acquire-special-quality");
+  if (learnable && !knows(learnable) && acquire) list.push(acquire);
+  return list;
+}
+
+/** The special quality a dragged item carries in this table, matched by name ("Glop Grenade" carries "Glop"), or null. */
+export function sourceSpecial(rows, sourceName = "") {
+  const name = sourceName.toLowerCase();
+  return rows.find((f) => f.special && name && name.includes(f.special.toLowerCase()))?.special ?? null;
+}
+
+/** Credits back from the picks: Efficient Construction 50% of the materials, Reduce to Essentials 25 per pick. */
+export function refund(template, picks) {
+  let credits = 0;
+  for (const { feature } of picks) {
+    for (const op of feature.apply) {
+      if (op.op !== "refund") continue;
+      credits += op.credits ?? Math.floor((template.parts * op.percent) / 100);
+    }
+  }
+  return credits;
+}
+
+/** Schematics gained and whether Acquire Special Quality was bought. */
+export function learned(picks) {
+  const ops = picks.flatMap((p) => p.feature.apply);
+  return { schematics: ops.filter((o) => o.op === "schematic").length, quality: ops.some((o) => o.op === "learn") };
+}
+
 /** Spec: extra successes cut 2 hours each, to a 1-hour minimum. Time features (Good Time Management) apply first. */
 export function craftHours(template, success, picks = []) {
   const extra = picks.flatMap((p) => p.feature.apply).filter((op) => op.op === "hours").reduce((n, op) => n + op.value, 0);
@@ -65,7 +107,7 @@ export function craftHours(template, success, picks = []) {
   return Math.max(1, base - 2 * Math.max(0, success - 1));
 }
 
-/** Spec (Item created): material cost +5% per Advantage spent and +10% per Triumph spent. Threat and Despair adjust it when flaws are applied. */
+/** Spec (Item created): material cost +5% per Advantage spent and +10% per Triumph spent. */
 export function salePrice(template, picks, results) {
   const s = spent(picks, results);
   return Math.round(template.parts * (1 + 0.05 * s.advantage + 0.1 * s.triumph));
@@ -78,6 +120,7 @@ export function salePrice(template, picks, results) {
 export function applyFeatures(data, picks, base = []) {
   const qualities = new Map(base.map((q) => [q.name, q.rank]));
   let duplicate = false;
+  const specials = [];
   for (const { feature } of picks) {
     for (const op of feature.apply) {
       if (op.op === "add") {
@@ -90,6 +133,8 @@ export function applyFeatures(data, picks, base = []) {
         a.value = (Number(a.value) || 0) + op.value;
       } else if (op.op === "duplicate") {
         duplicate = true;
+      } else if (op.op === "special") {
+        specials.push({ name: op.name, text: feature.text });
       } else if (op.op === "range") {
         const i = Math.max(0, RANGES.indexOf(data.system.range.value));
         data.system.range.value = RANGES[Math.min(i + op.steps, RANGES.indexOf(op.max))];
@@ -100,7 +145,7 @@ export function applyFeatures(data, picks, base = []) {
       }
     }
   }
-  return { qualities: [...qualities].map(([name, rank]) => ({ name, rank })), duplicate };
+  return { qualities: [...qualities].map(([name, rank]) => ({ name, rank })), duplicate, specials };
 }
 
 /** Short cost label, e.g. "3 AD" or "1 TR". */

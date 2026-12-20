@@ -5,6 +5,7 @@ Templates, costs and checks come from the Notion Templates table; base profiles 
 Notion table doesn't carry (spec: the Crafting Guide is the source of truth). Phase 2 covers the single-roll crafts;
 droids, lightsabers, vehicles and vehicle attachments (V1-V4) wait for Phase 4.
 Feature rows that repeat at different prices (Lethal for 4 Advantage or 1 Triumph) merge into one feature with alternate costs.
+Special Quality rows carry the quality's name; the module shows them only to crafters who know it (Phase 3).
 Only benefits are kept: the GM doesn't apply flaws in this game (spec, Decisions).
 """
 import csv, glob, json, math, os, re, sys
@@ -28,6 +29,8 @@ FEATURE_TYPES = {
 }
 # No check in Notion (Holocron, Noncraftable, Unique) or a Phase 4 vehicle attachment.
 SKIP = {"Holocron", "Noncraftable Item", "Unique Item", "Attachment V1", "Attachment V2", "Attachment V3", "Attachment V4"}
+ACQUIRE_TEXT = ("Learn the special quality of the item you are crafting from. You can then add it to later crafts with "
+                "the matching Special Quality feature. Special qualities can't be shared or sold.")
 # Crafting Guide: price is the attachment's own, so these are crafted from a dragged attachment item.
 NEEDS_ITEM = {"attachment", "code"}
 
@@ -129,6 +132,10 @@ def apply_ops(name, desc):
         "stun setting": [{"op": "quality", "name": "Stun Setting", "rank": 1, "add": 0}],
         "good time management": [{"op": "hours", "value": -1}],
         "duplicate": [{"op": "duplicate"}],
+        "schematic": [{"op": "schematic"}],
+        "efficient construction": [{"op": "refund", "percent": 50}],
+        "reduce to essentials": [{"op": "refund", "credits": 25}],
+        "acquire special quality": [{"op": "learn"}],
     }
     if n in stat:
         return stat[n]
@@ -163,9 +170,16 @@ def features(folder, notion_type):
         if not cost:
             continue  # zero-cost rows are second purchases from talents (Mechu-Deru), not table rows
         name = base_name(r["Benefit Name"])
-        if name.startswith("Special Quality") or name == "Acquire Special Quality":
-            continue  # per-item special qualities are Phase 3
-        f = merged.setdefault(name, feature(name, r["Description"].strip()))
+        desc = re.sub(r"\s{2,}", " ", r["Description"]).strip()
+        if name == "Acquire Special Quality":
+            desc = desc or ACQUIRE_TEXT
+        f = merged.setdefault(name, feature(name, desc))
+        if name == "Acquire Special Quality":
+            f["once"] = True
+        sq = re.match(r"Special Quality \((.+)\)$", name)
+        if sq:
+            # Shown only to crafters who know the quality (spec: Phase 3 decisions, special qualities).
+            f.update(once=True, special=sq.group(1), apply=[{"op": "special", "name": sq.group(1)}])
         if cost not in f["costs"]:
             f["costs"].append(cost)
     return finish(merged.values())

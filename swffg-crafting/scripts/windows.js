@@ -1,0 +1,197 @@
+// The Crafting log window (sort, filter, CSV) and the Schematics window (spec: Crafting log; Phase 3 decisions).
+import { ID, known, setKnown } from "./adapter.js";
+import { CATEGORIES, sortEntries, filterEntries, toCSV } from "./logdata.js";
+import { loadData } from "./rules.js";
+import { visibleEntries, queued, logJournal } from "./log.js";
+
+const { ApplicationV2 } = foundry.applications.api;
+const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
+const opt = (value, label, sel) => `<option value="${esc(value)}" ${value === sel ? "selected" : ""}>${esc(label)}</option>`;
+
+/** Base for this module's windows: plain HTML strings, click/change wiring by data attributes. */
+class SimpleWindow extends ApplicationV2 {
+  _replaceHTML(result, content) {
+    content.innerHTML = result;
+  }
+
+  _onRender() {
+    this.element.querySelectorAll("[data-action]").forEach((el) => el.addEventListener("click", (ev) => { ev.preventDefault(); this.onAction(el); }));
+    this.element.querySelectorAll("[data-field]").forEach((el) => el.addEventListener("change", () => this.onField(el)));
+  }
+
+  onAction() {}
+  onField() {}
+}
+
+// Columns the window shows; the CSV has every column (logdata COLUMNS).
+const SHOWN = [["date", "Date"], ["actor", "Character"], ["item", "Item"], ["template", "Template"], ["category", "Category"],
+  ["difficulty", "Diff."], ["roll", "Roll"], ["features", "Features"], ["parts", "Cost"], ["refund", "Back"], ["value", "Value"],
+  ["hours", "Hours"], ["outcome", "Outcome"]];
+
+/** Opens (or brings forward) the Crafting log window. */
+export function openLog() {
+  const existing = foundry.applications.instances.get(`${ID}-log`);
+  if (existing) return existing.render({ force: true });
+  return new LogWindow().render({ force: true });
+}
+
+class LogWindow extends SimpleWindow {
+  static DEFAULT_OPTIONS = {
+    id: `${ID}-log`, classes: ["swcraft", "swcraft-log"],
+    window: { title: "Crafting log", icon: "fas fa-book", resizable: true },
+    position: { width: 960, height: 600 },
+  };
+
+  filters = { actor: "", category: "", from: "", to: "" };
+  sort = { key: "date", dir: "desc" };
+
+  /** Written entries plus this user's entries still waiting for a GM. */
+  entries() {
+    const waiting = queued().map((e) => ({ ...e, outcome: `${e.outcome} (waiting for GM)` }));
+    return [...visibleEntries(), ...waiting];
+  }
+
+  shown() {
+    return sortEntries(filterEntries(this.entries(), this.filters), this.sort.key, this.sort.dir);
+  }
+
+  async _renderHTML() {
+    const all = this.entries();
+    const list = this.shown();
+    const actors = [...new Map(all.map((e) => [e.actorId, e.actor])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const f = this.filters;
+    const head = SHOWN.map(([k, label]) => {
+      const key = k === "roll" ? "success" : k;
+      const on = this.sort.key === key;
+      const aria = on ? `aria-sort="${this.sort.dir === "asc" ? "ascending" : "descending"}"` : "";
+      return `<th ${aria}><button type="button" class="swcraft-sort" data-action="sort" data-key="${key}">${esc(label)}${on ? ` <i class="fas fa-caret-${this.sort.dir === "asc" ? "up" : "down"}" aria-hidden="true"></i>` : ""}</button></th>`;
+    }).join("");
+    const cell = (e, k) => {
+      if (k === "date") return `${esc(e.date)} ${esc(e.time)}<br><small>Game day ${esc(e.gameDay)}, ${esc(e.user)}</small>`;
+      if (k === "item") return `${esc(e.item)}${e.copies > 1 ? ` ×${e.copies}` : ""}`;
+      if (k === "category") return esc(CATEGORIES[e.category] ?? e.category);
+      if (k === "difficulty") return `${esc(e.skill)} ${esc(e.difficulty)}${e.schematics ? `<br><small>${e.schematics} schematic${e.schematics > 1 ? "s" : ""}</small>` : ""}`;
+      if (k === "roll") return `${e.success} S, ${e.advantage} A, ${e.triumph} T<br><small>${e.threat} Th, ${e.despair} D. ${esc(e.pool)}</small>`;
+      if (k === "outcome") return `${esc(e.outcome)}${e.learned ? `<br><small>Learned ${esc(e.learned)}</small>` : ""}`;
+      if (k === "parts") return `${esc(e.parts)}${e.deducted ? `<br><small>${e.deducted} deducted</small>` : ""}`;
+      return esc(e[k]);
+    };
+    const rows = list.map((e) => `<tr>${SHOWN.map(([k]) => `<td>${cell(e, k)}</td>`).join("")}</tr>`).join("");
+    return `
+      <section class="swcraft-filters">
+        <label>Character <select data-field="actor">${opt("", "All", f.actor)}${actors.map(([id, name]) => opt(id, name, f.actor)).join("")}</select></label>
+        <label>Category <select data-field="category">${opt("", "All", f.category)}${Object.entries(CATEGORIES).map(([k, l]) => opt(k, l, f.category)).join("")}</select></label>
+        <label>From <input type="date" data-field="from" value="${esc(f.from)}"></label>
+        <label>To <input type="date" data-field="to" value="${esc(f.to)}"></label>
+        <button type="button" data-action="csv"><i class="fas fa-file-csv"></i> Export CSV</button>
+        ${logJournal() ? '<button type="button" data-action="journal"><i class="fas fa-book-open"></i> Journal</button>' : ""}
+      </section>
+      <p class="hint">${list.length} of ${all.length} crafts. Select a column heading to sort.</p>
+      <div class="swcraft-table"><table><thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="${SHOWN.length}">No crafts logged.</td></tr>`}</tbody></table></div>`;
+  }
+
+  onField(el) {
+    this.filters[el.dataset.field] = el.value;
+    this.render();
+  }
+
+  onAction(el) {
+    const a = el.dataset.action;
+    if (a === "sort") {
+      const key = el.dataset.key;
+      this.sort = { key, dir: this.sort.key === key && this.sort.dir === "desc" ? "asc" : "desc" };
+      this.render();
+    } else if (a === "csv") {
+      const date = new Date().toLocaleDateString("en-CA");
+      saveDataToFile(toCSV(this.shown()), "text/csv", `crafting-log-${date}.csv`);
+    } else if (a === "journal") logJournal()?.sheet.render(true);
+  }
+}
+
+/** Opens the Schematics window for a character: the GM edits, players read. */
+export async function openSchematics(actor) {
+  const existing = foundry.applications.instances.get(`${ID}-schematics-${actor.id}`);
+  if (existing) return existing.render({ force: true });
+  return new SchematicsWindow(actor, await loadData()).render({ force: true });
+}
+
+class SchematicsWindow extends SimpleWindow {
+  static DEFAULT_OPTIONS = {
+    classes: ["swcraft"], window: { icon: "fas fa-scroll", resizable: true }, position: { width: 460, height: "auto" },
+  };
+
+  constructor(actor, data) {
+    super({ id: `${ID}-schematics-${actor.id}` });
+    this.actor = actor;
+    this.data = data;
+    this.hookId = Hooks.on("updateActor", (a) => { if (a === actor) this.render(); });
+  }
+
+  get title() { return `Schematics: ${this.actor.name}`; }
+
+  async close(options) {
+    Hooks.off("updateActor", this.hookId);
+    return super.close(options);
+  }
+
+  /** Every special quality name in the feature tables. */
+  specials() {
+    return [...new Set(Object.values(this.data.tables).flat().filter((f) => f.special).map((f) => f.special))].sort();
+  }
+
+  async _renderHTML() {
+    const k = known(this.actor);
+    const gm = game.user.isGM;
+    const name = (id) => this.data.templates.find((t) => t.id === id)?.name ?? id;
+    const others = game.actors.filter((a) => a.type === "character" && a !== this.actor);
+    const give = others.map((a) => opt(a.id, a.name, "")).join("");
+    const schem = k.schematics.map((s) => `<li><span>${esc(name(s.id))} ×${s.count} <small>(difficulty −${s.count})</small></span>${gm ? `
+      <span class="swcraft-row-actions">
+        <button type="button" data-action="minus" data-id="${esc(s.id)}" aria-label="Remove one ${esc(name(s.id))} schematic"><i class="fas fa-minus"></i></button>
+        ${give ? `<select aria-label="Character to give a ${esc(name(s.id))} schematic to" data-give="${esc(s.id)}">${give}</select>
+        <button type="button" data-action="give" data-id="${esc(s.id)}">Give</button>` : ""}
+      </span>` : ""}</li>`).join("");
+    const quals = k.qualities.map((q) => `<li><span>${esc(q)}</span>${gm ? `<button type="button" data-action="forget" data-name="${esc(q)}" aria-label="Remove ${esc(q)}"><i class="fas fa-minus"></i></button>` : ""}</li>`).join("");
+    const templates = this.data.templates.filter((t) => !t.needsItem).map((t) => opt(t.id, t.name, "")).join("");
+    const unknown = this.specials().filter((q) => !k.qualities.includes(q)).map((q) => opt(q, q, "")).join("");
+    return `
+      <section>
+        <h3>Schematics</h3>
+        <p class="hint">Each lowers that template's difficulty by 1, to Simple at least.</p>
+        ${schem ? `<ul class="swcraft-known">${schem}</ul>` : '<p class="hint">None.</p>'}
+        ${gm ? `<div class="swcraft-add"><select id="swc-add-t" aria-label="Template">${templates}</select><button type="button" data-action="add">Add schematic</button></div>` : ""}
+      </section>
+      <section>
+        <h3>Special qualities</h3>
+        <p class="hint">Known qualities can be added to crafts of the matching type. They can't be shared or sold.</p>
+        ${quals ? `<ul class="swcraft-known">${quals}</ul>` : '<p class="hint">None.</p>'}
+        ${gm && unknown ? `<div class="swcraft-add"><select id="swc-add-q" aria-label="Special quality">${unknown}</select><button type="button" data-action="learn">Add quality</button></div>` : ""}
+      </section>
+      ${gm ? "" : '<p class="hint">Only the GM can change these.</p>'}`;
+  }
+
+  async onAction(el) {
+    if (!game.user.isGM) return;
+    const k = known(this.actor);
+    const bump = (list, id, n) => {
+      const s = list.find((x) => x.id === id);
+      if (s) s.count += n;
+      else list.push({ id, count: n });
+    };
+    const a = el.dataset.action;
+    if (a === "add") bump(k.schematics, this.element.querySelector("#swc-add-t").value, 1);
+    else if (a === "minus") bump(k.schematics, el.dataset.id, -1);
+    else if (a === "learn") k.qualities.push(this.element.querySelector("#swc-add-q").value);
+    else if (a === "forget") k.qualities = k.qualities.filter((q) => q !== el.dataset.name);
+    else if (a === "give") {
+      const to = game.actors.get(this.element.querySelector(`[data-give="${CSS.escape(el.dataset.id)}"]`).value);
+      if (!to) return;
+      const theirs = known(to);
+      bump(theirs.schematics, el.dataset.id, 1);
+      await setKnown(to, theirs);
+      bump(k.schematics, el.dataset.id, -1);
+      ui.notifications.info(`Gave a schematic to ${to.name}.`);
+    }
+    await setKnown(this.actor, k);
+  }
+}

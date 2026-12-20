@@ -31,7 +31,12 @@
       }
     ],
     "once": true,
-    "apply": [],
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
     "text": "A sizable portion of the material is unused or can be reclaimed from the process. The character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
   },
   {
@@ -277,6 +282,63 @@
     "once": true,
     "apply": [],
     "text": "Add automatic (A) to checks with the General Skill chosen for this tool (this can be selected only once)."
+  },
+  {
+    "id": "special-quality-combat-scanner",
+    "name": "Special Quality (Combat Scanner)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Combat Scanner"
+      }
+    ],
+    "text": "Adds the special quality from the Combat Scanner. Remove on checks due to darkness, and the character can see normally in dark conditions.\nEnemies add to checks made to intercept or decrypt data broadcast through the device.",
+    "special": "Combat Scanner"
+  },
+  {
+    "id": "special-quality-custom-toolkit",
+    "name": "Special Quality (Custom Toolkit)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Custom Toolkit"
+      }
+    ],
+    "text": "Adds the special quality from the Custom Toolkit. The customized item adds to all checks with the toolkit, and anyone else using the item adds .",
+    "special": "Custom Toolkit"
+  },
+  {
+    "id": "special-quality-signature-modulation-pad",
+    "name": "Special Quality (Signature Modulation Pad)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Signature Modulation Pad"
+      }
+    ],
+    "text": "Adds the special quality from the Signature Modulation Pad. Add to checks to acquire the users slicing signature.",
+    "special": "Signature Modulation Pad"
   },
   {
     "id": "supreme-craftsmanship-computers",
