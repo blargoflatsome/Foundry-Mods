@@ -48,6 +48,11 @@ Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 - On a success the next mod becomes active. Vehicle mods change the vehicle's stats directly, because the system doesn't apply ship attachment mods.
 - Failed results apply.
 
+## Home rules
+- A crafter with **Master Demolitionist** makes every weapon with Blast act at short range (medium if it already acts at short).
+- A crafter with **Master Grenadier** makes every weapon with Blast cost 1 Advantage less to activate (to 1 at least).
+- The rule is written on the item's Blast quality and description, and shown on the chat card and in the log.
+
 ## Crafting log
 - Every craft, success or failure, is logged: date and game day, character, player, item (with a link), template, skill, difficulty and schematics used, dice pool, roll results, features, material cost, credits taken and given back, value, hours, outcome and anything learned.
 - The Crafting Log journal has one page per character, readable without the module. By default players see only their own characters' pages; the GM can let everyone see all of them.

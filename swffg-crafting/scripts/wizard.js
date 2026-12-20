@@ -1,6 +1,6 @@
 // The Craft window: choose a template, roll, spend Advantage and Triumph, create the item.
 import { ID, buildPool, rollCraft, skillData, skillLabel, itemData, itemFrom, itemQualities, itemSummary, finishItem, createItem, credits, addCredits, known, setKnown, schematicCount } from "./adapter.js";
-import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned, assemblyFor, skillsOfType } from "./rules.js";
+import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned, assemblyFor, skillsOfType, blastRules } from "./rules.js";
 import { CATEGORIES, gameDay } from "./logdata.js";
 import { writeLog } from "./log.js";
 import { openSchematics } from "./windows.js";
@@ -411,7 +411,7 @@ class CraftWindow extends ApplicationV2 {
     await this.learn();
     await writeLog(this.logEntry("Success", {
       id: logId, item: made.name, itemUuid: made.doc?.uuid ?? "", copies: made.copies ?? 1, hours, value: made.value ?? value, refund: back, learned: learn,
-      features: this.s.picks.map((p) => `${p.feature.name}${p.choice ? `: ${p.choice}` : ""} (${costLabel(p.cost)})`).join("; "),
+      features: [...this.s.picks.map((p) => `${p.feature.name}${p.choice ? `: ${p.choice}` : ""} (${costLabel(p.cost)})`), ...(made.homeRules ?? []).map((n) => `${n} (home rule)`)].join("; "),
       project: made.project ?? "", ...(made.log ?? {}),
     }));
     for (const entry of made.summaries ?? []) await writeLog(entry);
@@ -434,15 +434,23 @@ class CraftWindow extends ApplicationV2 {
     if (specials.length && data.type === "weapon") {
       data.system.special.value = [data.system.special.value, ...specials.map((q) => q.name)].filter(Boolean).join(", ");
     }
+    const rules = blastRules(data.type, qualities, this.actor.items.filter((i) => i.type === "talent").map((i) => i.name));
+    const blast = data.system.itemmodifier.find((q) => q.name.toLowerCase() === "blast");
+    const ruleText = rules.map((r) => `<p><b>${esc(r.talent)} (home rule):</b> ${esc(r.text)}</p>`).join("");
+    if (blast && rules.length) blast.system.description = `${blast.system.description ?? ""}${ruleText}`;
     const hilt = t.category === "lightsaber";
     const note = hilt ? "<p><b>Lightsaber hilt.</b> It can't be used until a kyber crystal is installed: drag one onto it in the Projects window.</p>" : "";
-    data.system.description = `${this.source ? data.system.description ?? "" : effect}${note}${crafted}${special}`;
+    data.system.description = `${this.source ? data.system.description ?? "" : effect}${note}${ruleText}${crafted}${special}`;
     const own = data.flags?.[ID] ?? {};
     data.flags = { [ID]: { ...own, ...flags, logId } };
+    if (rules.length) data.flags[ID].homeRules = rules.map((r) => r.talent);
     if (hilt) Object.assign(data.flags[ID].hilt ??= {}, picked); // Personalized Design and Inlay, read by Mods
     const copies = duplicate ? 2 : 1;
     const doc = await createItem(this.actor, data, copies);
-    return { doc, name: data.name, copies, project: hilt ? data.name : "" };
+    return {
+      doc, name: data.name, copies, project: hilt ? data.name : "", homeRules: rules.map((r) => r.talent),
+      chat: rules.length ? `<p>Home rules: ${rules.map((r) => `${esc(r.talent)}: ${esc(r.text)}`).join(" ")}</p>` : "",
+    };
   }
 
   /** What the picks teach: schematics for this template and the dragged item's special quality. */

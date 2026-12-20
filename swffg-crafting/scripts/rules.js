@@ -89,6 +89,19 @@ export function modCheck(attempts, vehicle, reduction = 0) {
   };
 }
 
+/**
+ * Home rules (Phase 4 notes): a crafter with Master Demolitionist or Master Grenadier bakes that talent into every
+ * weapon they make with the Blast quality. talents: names of the crafter's talents. Returns [{ talent, text }].
+ */
+export function blastRules(type, qualities, talents) {
+  if (type !== "weapon" || !qualities.some((q) => q.name.toLowerCase() === "blast")) return [];
+  const has = (n) => talents.some((t) => t.toLowerCase() === n.toLowerCase());
+  return [
+    has("Master Demolitionist") && { talent: "Master Demolitionist", text: "Blast acts at short range (medium if it already acts at short)." },
+    has("Master Grenadier") && { talent: "Master Grenadier", text: "Blast costs 1 Advantage less to activate, to 1 at least." },
+  ].filter(Boolean);
+}
+
 /** Spec (Phase 3 decisions): each schematic the crafter holds for this template lowers its difficulty by 1, to Simple (0). */
 export function schematicDifficulty(difficulty, schematics = 0) {
   return Math.max(0, difficulty - schematics);
