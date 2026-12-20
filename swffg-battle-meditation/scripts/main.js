@@ -93,7 +93,8 @@ function markSharedSkills(actor, root) {
   }
   for (const [key, rank] of shared) {
     const natural = naturalRank(actor, key);
-    if (rank <= natural) continue; // bought up past the shared rank while it ran
+    // not raised: bought past the shared rank while it ran, or a minion group skill (set from group size)
+    if (Math.min(rank, Number(actor.system.skills?.[key]?.rank) || 0) <= natural) continue;
     const row = root.querySelector(`.skill[data-ability="${CSS.escape(key)}"]`);
     if (!row) continue;
     row.classList.add("swbm-shared");

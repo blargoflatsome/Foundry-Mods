@@ -69,10 +69,13 @@ const MODES = CONST.ACTIVE_EFFECT_MODES;
  * (XP purchases are ADD effects). Another caster's Mastery is already in system.skills, so never read that.
  */
 export function naturalRank(actor, key) {
+  // a minion group skill is set from the group size after effects run, so the prepared rank is the natural one
+  if (actor?.type === "minion" && actor.system.skills?.[key]?.groupskill) return n(actor.system.skills[key].rank);
   const path = `system.skills.${key}.rank`;
   const changes = [];
   for (const e of actor?.allApplicableEffects?.() ?? []) {
-    if (!e.active || e.getFlag(ID, "source")) continue;
+    // skip our effects and any a Battle Meld copy carries over from the talent it copies
+    if (!e.active || e.getFlag(ID, "source") || (e.parent?.documentName === "Item" && e.parent.getFlag(ID, "source"))) continue;
     for (const c of e.changes) if (c.key === path) changes.push({ ...c, priority: c.priority ?? c.mode * 10 });
   }
   changes.sort((a, b) => a.priority - b.priority);

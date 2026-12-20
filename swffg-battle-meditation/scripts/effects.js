@@ -5,6 +5,17 @@ import { ID, MELD_LABEL, forceTalents, naturalRank, masteryChange } from "./rule
 const EFFECT_NAME = "Battle Meditation";
 const n = (v) => Number(v) || 0;
 const pending = new Map();
+let queue = Promise.resolve();
+
+/**
+ * Runs GM operations one at a time. Two casters applying or ending at once would otherwise interleave their
+ * awaits: both miss a shared Battle Meld copy and create two, or overwrite each other's holders list.
+ */
+function serial(fn) {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => {});
+  return run;
+}
 
 /** The caster's live Battle Meditation, or null. */
 export const activeState = (actor) => actor?.getFlag(ID, "active") ?? null;
@@ -14,7 +25,7 @@ export const activeState = (actor) => actor?.getFlag(ID, "active") ?? null;
  * Resolves with the operation's result; rejects with its error message.
  */
 export function runAsGM(action, data) {
-  if (game.user.isGM) return OPS[action](data, game.user);
+  if (game.user.isGM) return serial(() => OPS[action](data, game.user));
   if (!game.users.activeGM) return Promise.reject(new Error("A GM must be logged in to apply Battle Meditation."));
   const reqId = foundry.utils.randomID();
   return new Promise((resolve, reject) => {
@@ -37,7 +48,7 @@ export function registerSocket() {
     const reply = (body) => game.socket.emit(`module.${ID}`, { type: "response", reqId: msg.reqId, ...body });
     try {
       const user = game.users.get(msg.userId);
-      reply({ ok: true, result: await OPS[msg.action](msg.data, user) });
+      reply({ ok: true, result: await serial(() => OPS[msg.action](msg.data, user)) });
     } catch (err) {
       console.error(`${ID} |`, err);
       reply({ ok: false, error: err.message });
