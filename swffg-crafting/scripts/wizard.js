@@ -7,6 +7,7 @@ import { openSchematics } from "./windows.js";
 import { KIND, stageText, stagePreview, stageCreate, stageFailure, componentsOf, droidsOf, choiceFor } from "./stages.js";
 import { advanceTime } from "./gm.js";
 import { openProjects, openMods } from "./projects.js";
+import { openEditor } from "./editor.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -254,6 +255,7 @@ class CraftWindow extends ApplicationV2 {
     else if (a === "schematics") return openSchematics(this.actor);
     else if (a === "projects") return openProjects(this.actor);
     else if (a === "mods") return openMods(this.actor);
+    else if (a === "templates") return openEditor();
     this.render();
   }
 
@@ -314,7 +316,8 @@ class CraftWindow extends ApplicationV2 {
       <footer class="swcraft-choose-footer"><button type="button" class="swcraft-roll" data-action="roll" ${missing || needs || noncraft || broke || stage.why ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll ${this.kind === "directive" ? "programming" : this.kind === "vehicle" ? "assembly" : "construction"} check</button>
         <button type="button" data-action="schematics"><i class="fas fa-scroll"></i> Schematics</button>
         <button type="button" data-action="projects"><i class="fas fa-diagram-project"></i> Projects</button>
-        <button type="button" data-action="mods"><i class="fas fa-screwdriver-wrench"></i> Mods</button></footer>`;
+        <button type="button" data-action="mods"><i class="fas fa-screwdriver-wrench"></i> Mods</button>
+        ${game.user.isGM ? '<button type="button" data-action="templates"><i class="fas fa-pen-ruler"></i> Templates</button>' : ""}</footer>`;
   }
 
   async roll() {

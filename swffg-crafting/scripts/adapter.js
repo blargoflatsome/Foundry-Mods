@@ -308,3 +308,9 @@ export function setKnown(actor, k) {
 export function schematicCount(actor, templateId) {
   return known(actor).schematics.find((s) => s.id === templateId)?.count ?? 0;
 }
+
+/** The system's skills in the current skill theme as [{ key, label }], sorted by label (template editor). */
+export function skillList() {
+  return Object.entries(CONFIG.FFG?.skills ?? {}).map(([key, s]) => ({ key, label: game.i18n.localize(s.label ?? key) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
