@@ -1,5 +1,386 @@
 [
   {
+    "id": "customizable-armor",
+    "name": "Customizable Armor",
+    "category": "armor",
+    "parts": 500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 0,
+      "encumbrance": 4,
+      "hardpoints": 4
+    }
+  },
+  {
+    "id": "deflective-armor",
+    "name": "Deflective Armor",
+    "category": "armor",
+    "parts": 500,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 1,
+      "encumbrance": 2,
+      "hardpoints": 1
+    }
+  },
+  {
+    "id": "light-armor",
+    "name": "Light Armor",
+    "category": "armor",
+    "parts": 250,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 12,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 0,
+      "encumbrance": 2,
+      "hardpoints": 0
+    }
+  },
+  {
+    "id": "reinforced-clothing",
+    "name": "Reinforced Clothing",
+    "category": "armor",
+    "parts": 25,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 6,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 0,
+      "encumbrance": 1,
+      "hardpoints": 0
+    }
+  },
+  {
+    "id": "combat-armor",
+    "name": "Combat Armor",
+    "category": "armor",
+    "parts": 1250,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 48,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 0,
+      "encumbrance": 4,
+      "hardpoints": 3
+    }
+  },
+  {
+    "id": "segmented-armor",
+    "name": "Segmented Armor",
+    "category": "armor",
+    "parts": 2500,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 72,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 1,
+      "encumbrance": 6,
+      "hardpoints": 4
+    }
+  },
+  {
+    "id": "augmentative-armor",
+    "name": "Augmentative Armor",
+    "category": "armor",
+    "parts": 4500,
+    "rarity": 8,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 120,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 2,
+      "encumbrance": 6,
+      "hardpoints": 5
+    }
+  },
+  {
+    "id": "blunt-weapon",
+    "name": "Blunt Weapon",
+    "category": "melee",
+    "parts": 5,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 1,
+    "hours": 6,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 2,
+      "crit": 5,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 1,
+      "qualities": [
+        [
+          "Disorient",
+          2
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "bladed-weapon",
+    "name": "Bladed Weapon",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 1,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 1,
+      "qualities": [],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "fist-weapon",
+    "name": "Fist Weapon",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Brawl",
+      "damage": 1,
+      "crit": 4,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Disorient",
+          3
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 0,
+      "crit": 5,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Defensive",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "vibro-weapon",
+    "name": "Vibro-weapon",
+    "category": "melee",
+    "parts": 200,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 1,
+      "crit": 2,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 3,
+      "qualities": [
+        [
+          "Pierce",
+          2
+        ],
+        [
+          "Vicious",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "powered-melee-weapon",
+    "name": "Powered Melee Weapon",
+    "category": "melee",
+    "parts": 400,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 2,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 5,
+      "qualities": [
+        [
+          "Stun",
+          3
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "simple-projectile-weapon",
+    "name": "Simple Projectile Weapon",
+    "category": "ranged",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 4,
+      "crit": 5,
+      "range": "Short",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "solid-projectile-pistol",
+    "name": "Solid Projectile Pistol",
+    "category": "ranged",
+    "parts": 50,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 4,
+      "crit": 5,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
     "id": "energy-pistol",
     "name": "Energy Pistol",
     "category": "ranged",
@@ -18,7 +399,649 @@
       "crit": 3,
       "range": "Medium",
       "encumbrance": 1,
-      "hardpoints": 3
+      "hardpoints": 3,
+      "qualities": [],
+      "special": "",
+      "brawn": false
     }
+  },
+  {
+    "id": "energy-rifle",
+    "name": "Energy Rifle",
+    "category": "ranged",
+    "parts": 450,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Heavy",
+      "damage": 9,
+      "crit": 3,
+      "range": "Long",
+      "encumbrance": 4,
+      "hardpoints": 4,
+      "qualities": [],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "grenade",
+    "name": "Grenade",
+    "category": "ranged",
+    "parts": 35,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 8,
+      "crit": 4,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Blast",
+          6
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "micro-rocket",
+    "name": "Micro-rocket",
+    "category": "ranged",
+    "parts": 35,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 0,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 0,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "No profile in the Crafting Guide; uses the launcher's ammo profile.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "mine",
+    "name": "Mine",
+    "category": "ranged",
+    "parts": 425,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 12,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Blast",
+          4
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "missile",
+    "name": "Missile",
+    "category": "ranged",
+    "parts": 100,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 20,
+      "crit": 2,
+      "range": "Extreme",
+      "encumbrance": 7,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Blast",
+          10
+        ],
+        [
+          "Breach",
+          1
+        ],
+        [
+          "Cumbersome",
+          3
+        ],
+        [
+          "Guided",
+          3
+        ],
+        [
+          "Prepare",
+          1
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "solid-projectile-rifle",
+    "name": "Solid Projectile Rifle",
+    "category": "ranged",
+    "parts": 125,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Heavy",
+      "damage": 7,
+      "crit": 5,
+      "range": "Medium",
+      "encumbrance": 5,
+      "hardpoints": 1,
+      "qualities": [
+        [
+          "Cumbersome",
+          2
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "heavy-energy-rifle",
+    "name": "Heavy Energy Rifle",
+    "category": "ranged",
+    "parts": 1000,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 24,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 10,
+      "crit": 3,
+      "range": "Long",
+      "encumbrance": 6,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Cumbersome",
+          5
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "missile-launcher",
+    "name": "Missile Launcher",
+    "category": "ranged",
+    "parts": 4000,
+    "rarity": 7,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 0,
+      "crit": 0,
+      "range": "Extreme",
+      "encumbrance": 0,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Uses the ammo's profile.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "baradium",
+    "name": "Baradium",
+    "category": "ordnance",
+    "parts": 750,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 3,
+      "crit": 0,
+      "range": "Long",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +1 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "flex-5-detonite-tape",
+    "name": "Flex-5 Detonite Tape",
+    "category": "ordnance",
+    "parts": 30,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 5,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +2 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "plasma-charge",
+    "name": "Plasma Charge",
+    "category": "ordnance",
+    "parts": 200,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 6,
+      "crit": 0,
+      "range": "Medium",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Burn",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +6 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "fuel-air-bomb",
+    "name": "Fuel-Air Bomb",
+    "category": "ordnance",
+    "parts": 150,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 9,
+      "crit": 0,
+      "range": "Medium",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Concussive",
+          1
+        ],
+        [
+          "Knockdown",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +10 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "proton-grenade",
+    "name": "Proton Grenade",
+    "category": "ordnance",
+    "parts": 60,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 10,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Additional damage varies.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "detonite",
+    "name": "Detonite",
+    "category": "ordnance",
+    "parts": 50,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 15,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +10 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "shaped-charge",
+    "name": "Shaped Charge",
+    "category": "ordnance",
+    "parts": 500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 15,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Breach",
+          1
+        ],
+        [
+          "Vicious",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +5 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "simple-tool",
+    "name": "Simple Tool",
+    "category": "gadget",
+    "parts": 50,
+    "rarity": 1,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 2,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 4,
+      "effect": "Choose a General Skill. This tool allows the character to make checks with that skill. At the GM's discretion, it counts as the right tool for the job."
+    }
+  },
+  {
+    "id": "specialist-tool",
+    "name": "Specialist Tool",
+    "category": "gadget",
+    "parts": 400,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 10,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 8,
+      "effect": "Choose a General Skill. Add automatic Success to checks with that skill."
+    }
+  },
+  {
+    "id": "precision-instrument",
+    "name": "Precision Instrument",
+    "category": "gadget",
+    "parts": 150,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 16,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 5,
+      "effect": "Choose a General Skill. Remove 2 Setback from checks with that skill."
+    }
+  },
+  {
+    "id": "prosthetic-replacement",
+    "name": "Prosthetic Replacement",
+    "category": "cybernetic",
+    "parts": 1000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Replaces the functionality of a lost limb or organ."
+    }
+  },
+  {
+    "id": "cybernetic-appendage",
+    "name": "Cybernetic Appendage",
+    "category": "cybernetic",
+    "parts": 5000,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Replaces an arm or leg and increases Brawn or Agility by 1 (only 1 arm and 1 leg can benefit)."
+    }
+  },
+  {
+    "id": "cybernetic-implant",
+    "name": "Cybernetic Implant",
+    "category": "cybernetic",
+    "parts": 1500,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Choose one General Skill. The cybernetic provides one rank of that skill."
+    }
+  },
+  {
+    "id": "attachment-e1",
+    "name": "Attachment E1",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 1,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 1
+  },
+  {
+    "id": "attachment-e2",
+    "name": "Attachment E2",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 2
+  },
+  {
+    "id": "attachment-e3",
+    "name": "Attachment E3",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 3,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 3
+  },
+  {
+    "id": "attachment-e4",
+    "name": "Attachment E4",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 4,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 4
+  },
+  {
+    "id": "program",
+    "name": "Program",
+    "category": "code",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 0,
+    "hours": 0,
+    "itemType": "gear",
+    "featureTable": "code",
+    "needsItem": true,
+    "formula": "code"
   }
 ]

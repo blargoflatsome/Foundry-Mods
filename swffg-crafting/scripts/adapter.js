@@ -94,21 +94,77 @@ export function qualityEntry(name, rank) {
   return data;
 }
 
-/** Weapon item data from a template's base profile. */
-export function weaponData(name, template) {
-  const p = template.profile;
-  return {
-    name, type: "weapon", img: "icons/weapons/guns/gun-pistol-brass.webp",
-    system: {
-      skill: { value: p.skill }, damage: { value: p.damage }, crit: { value: p.crit }, range: { value: p.range },
-      encumbrance: { value: p.encumbrance }, hardpoints: { value: p.hardpoints },
-      rarity: { value: template.rarity }, price: { value: template.parts }, itemmodifier: [],
-    },
+const IMG = {
+  weapon: "icons/weapons/guns/gun-pistol-brass.webp", armour: "icons/equipment/chest/breastplate-banded-steel.webp",
+  gear: "icons/tools/hand/wrench-steel.webp", itemattachment: "icons/commodities/tech/cog-steel.webp",
+};
+
+/** New item data from a template's base profile (Crafting Guide), by Foundry item type. */
+export function itemData(name, template) {
+  const p = template.profile ?? {};
+  const system = {
+    encumbrance: { value: p.encumbrance ?? 0 }, rarity: { value: template.rarity }, price: { value: template.parts },
+    itemmodifier: [], description: "",
   };
+  if (template.itemType === "weapon") {
+    Object.assign(system, {
+      skill: { value: p.skill, useBrawn: !!p.brawn }, damage: { value: p.damage }, crit: { value: p.crit },
+      range: { value: p.range }, hardpoints: { value: p.hardpoints }, special: { value: p.special ?? "" },
+      characteristic: { value: p.brawn ? "Brawn" : "" },
+    });
+  } else if (template.itemType === "armour") {
+    Object.assign(system, { soak: { value: p.soak }, defence: { value: p.defence }, hardpoints: { value: p.hardpoints } });
+  } else if (template.itemType === "itemattachment") {
+    Object.assign(system, { hardpoints: { value: template.hardpoints ?? 0 }, type: "all" });
+  }
+  return { name, type: template.itemType, img: IMG[template.itemType], system };
+}
+
+/** Data of an existing item to craft from: it keeps its name, image, description and stats (spec: craft from an existing item). */
+export function itemFrom(item) {
+  const data = item.toObject();
+  delete data._id;
+  delete data.folder;
+  delete data.ownership;
+  delete data.sort;
+  data.flags = {};
+  return data;
+}
+
+/** The item's qualities as [{ name, rank }]. */
+export function itemQualities(data) {
+  return (data.system.itemmodifier ?? []).map((q) => ({ name: q.name, rank: Number(q.system?.rank) || 1 }));
+}
+
+/**
+ * Writes the final qualities into system.itemmodifier (existing entries keep their data, ranks updated) and, for Brawn
+ * weapons, puts the "+N" damage in the Weapon Stat attribute the system adds to Brawn (its importer does the same).
+ */
+export function finishItem(data, qualities) {
+  const list = data.system.itemmodifier ?? [];
+  data.system.itemmodifier = qualities.map((q) => {
+    const had = list.find((m) => m.name.toLowerCase() === q.name.toLowerCase());
+    if (!had) return qualityEntry(q.name, q.rank);
+    return foundry.utils.mergeObject(had, { system: { rank: q.rank } }, { inplace: false });
+  });
+  if (data.type === "weapon" && data.system.characteristic?.value === "Brawn") {
+    data.system.attributes ??= {};
+    for (const [k, a] of Object.entries(data.system.attributes)) {
+      if (a.mod === "damage" && a.modtype === "Weapon Stat") delete data.system.attributes[k];
+    }
+    data.system.attributes.craftdamage = { mod: "damage", modtype: "Weapon Stat", value: Number(data.system.damage.value) || 0, isCheckbox: false };
+  }
+  return data;
+}
+
+/** Plain summary of an item for template suggestion and craftTemplate. */
+export function itemSummary(item) {
+  const s = item.system;
+  return { name: item.name, type: item.type, system: s, price: s.price?.value, rarity: s.rarity?.value, hardpoints: s.hardpoints?.value };
 }
 
 /** Adds the finished item to the crafter's inventory. */
-export async function createItem(actor, data) {
-  const [item] = await actor.createEmbeddedDocuments("Item", [data]);
+export async function createItem(actor, data, copies = 1) {
+  const [item] = await actor.createEmbeddedDocuments("Item", Array.from({ length: copies }, () => data));
   return item;
 }

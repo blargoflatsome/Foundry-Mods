@@ -1,0 +1,95 @@
+[
+  {
+    "id": "inbuilt-weapon",
+    "name": "Inbuilt Weapon",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Choose a weapon of Encumbrance 2 or lower that the character possesses to build into the cybernetic; add ■ to checks to determine that the cybernetic contains a weapon (this can only be selected once)."
+  },
+  {
+    "id": "integrated-tool",
+    "name": "Integrated Tool",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "(Houseruled) Choose a tool of Encumbrance 1 or lower. This tool is now integrated with the cybernetic and shares any of its benefits or drawbacks (e.g., Ion-Shielded or Severe Feedback)."
+  },
+  {
+    "id": "ion-shielded",
+    "name": "Ion-Shielded",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "This cybernetic does not shut down as normal when affected by weapons with the Ion quality."
+  },
+  {
+    "id": "practice-makes-perfect",
+    "name": "Practice Makes Perfect",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check he makes with the same skill before the end of the session."
+  },
+  {
+    "id": "tailored",
+    "name": "Tailored",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If built for a specific being, this cybernetic does not require a check to be installed in that being."
+  },
+  {
+    "id": "unobtrusive",
+    "name": "Unobtrusive",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Add ■ to checks to determine that the character has the cybernetic installed (to a maximum of ■■■)."
+  }
+]

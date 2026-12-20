@@ -1,0 +1,331 @@
+[
+  {
+    "id": "duplicate",
+    "name": "Duplicate",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "duplicate"
+      }
+    ],
+    "text": "Create 1 additional, identical set of armor (with all of the qualities, improvements, and flaws that the first possesses at no extra cost)."
+  },
+  {
+    "id": "efficient-construction",
+    "name": "Efficient Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "A sizable portion of the material is unused or can be reclaimed from the process. The character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
+  },
+  {
+    "id": "extra-hard-point",
+    "name": "Extra Hard Point",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.hardpoints.value",
+        "value": 1
+      }
+    ],
+    "text": "Add 1 hard point to the armor (to a maximum of 2 additional hard points).",
+    "max": 2
+  },
+  {
+    "id": "extra-melee-defense",
+    "name": "Extra Melee Defense",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "attr",
+        "mod": "Defence-Melee",
+        "modtype": "Stat",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 Melee defense to this armor (this can be selected only once)."
+  },
+  {
+    "id": "extra-ranged-defense",
+    "name": "Extra Ranged Defense",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "attr",
+        "mod": "Defence-Ranged",
+        "modtype": "Stat",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 Ranged defense to this armor (this can be selected only once)."
+  },
+  {
+    "id": "extra-soak",
+    "name": "Extra Soak",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.soak.value",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 Soak to this armor (this can be selected only once)."
+  },
+  {
+    "id": "integral-attachment",
+    "name": "Integral Attachment",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.hardpoints.value",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 hard point to the armor, then install one applicable armor attachment that requires 1 or fewer hard points. No check is required to obtain this attachment, and it costs 0 credits."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of the character’s next crafting check by 1."
+  },
+  {
+    "id": "lightweight",
+    "name": "Lightweight",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.encumbrance.value",
+        "value": -1,
+        "min": 1
+      }
+    ],
+    "text": "Reduce the encumbrance of the armor by 1 (to a minimum of 1)."
+  },
+  {
+    "id": "mechu-deru-armor",
+    "name": "Mechu-Deru: Armor",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Armor adds 1 Defense when worn by a Force-sensitive.  This augmentation requires kyber crystal fragments to infuse a matrix into the armor."
+  },
+  {
+    "id": "practice-makes-perfect",
+    "name": "Practice Makes Perfect",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check he makes with the same skill before the end of the session."
+  },
+  {
+    "id": "schematic",
+    "name": "Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Create a schematic that permanently reduces the difficulty of creating armor of this template by 1 (to a minimum of Simple [-]) (this can be selected only once)."
+  },
+  {
+    "id": "sealable",
+    "name": "Sealable",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The armor covers the entire body and is eligible to have the Vacuum Sealed attachment applied to it (this can be selected only once)."
+  },
+  {
+    "id": "special-embellishment-charm",
+    "name": "Special Embellishment (Charm)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  },
+  {
+    "id": "special-embellishment-coercion",
+    "name": "Special Embellishment (Coercion)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  },
+  {
+    "id": "special-embellishment-negotiation",
+    "name": "Special Embellishment (Negotiation)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  },
+  {
+    "id": "special-embellishment-resilience",
+    "name": "Special Embellishment (Resilience)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  },
+  {
+    "id": "special-embellishment-stealth",
+    "name": "Special Embellishment (Stealth)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "The wearer of this armor adds automatic (A) to checks for one of the following skills: Charm, Coercion, Negotiation, Resilience, or Stealth (this can be selected only once)."
+  }
+]

@@ -11,7 +11,7 @@ export async function loadData() {
   const templates = await get("templates.json");
   const tables = {};
   for (const t of new Set(templates.map((x) => x.featureTable))) tables[t] = await get(`features-${t}.json`);
-  cache = { templates, tables };
+  cache = { templates, tables, catalogue: await get("catalogue.json") };
   return cache;
 }
 
@@ -32,18 +32,37 @@ export function spent(picks, results) {
   return out;
 }
 
-/** Why this purchase can't be made, or "" if it can. Checks once-only limits and what's left of each result. */
+/** Why this purchase can't be made, or "" if it can. Checks once-only limits, maximums and what's left of each result. */
 export function blocked(feature, cost, picks, results) {
-  if (feature.once && picks.some((p) => p.feature.id === feature.id)) return "Only once";
+  const owned = picks.filter((p) => p.feature.id === feature.id).length;
+  if (feature.once && owned) return "Only once";
+  if (feature.max && owned >= feature.max) return `Maximum ${feature.max}`;
   const used = spent([...picks, { feature, cost }], results);
   if (used.triumph > (results.triumph ?? 0)) return cost.advantage ? "Not enough advantage or triumph" : "Not enough triumph";
   if (used.light > (results.light ?? 0)) return "Not enough light pips";
   return "";
 }
 
-/** Spec: extra successes cut 2 hours each, to a 1-hour minimum. */
-export function craftHours(template, success) {
-  return Math.max(1, template.hours - 2 * Math.max(0, success - 1));
+/**
+ * The template as it applies to this craft. Attachments and programs take their numbers from the dragged item
+ * (Crafting Guide: Attachment Crafting, Code Crafting); other templates are unchanged. item: { price, rarity, hardpoints }.
+ */
+export function craftTemplate(template, item) {
+  if (!item || !template.needsItem) return template;
+  const price = Number(item.price) || 0;
+  const rarity = Number(item.rarity) || 0;
+  if (template.formula === "code") {
+    return { ...template, parts: Math.ceil(price / 2), rarity, difficulty: Math.ceil(rarity / 2), hours: 2 + 2 * rarity };
+  }
+  const hp = Math.max(1, Number(item.hardpoints) || template.hardpoints || 1);
+  return { ...template, parts: price, rarity, difficulty: hp, hours: hp };
+}
+
+/** Spec: extra successes cut 2 hours each, to a 1-hour minimum. Time features (Good Time Management) apply first. */
+export function craftHours(template, success, picks = []) {
+  const extra = picks.flatMap((p) => p.feature.apply).filter((op) => op.op === "hours").reduce((n, op) => n + op.value, 0);
+  const base = Math.max(1, template.hours + extra);
+  return Math.max(1, base - 2 * Math.max(0, success - 1));
 }
 
 /** Spec (Item created): material cost +5% per Advantage spent and +10% per Triumph spent. Threat and Despair adjust it when flaws are applied. */
@@ -53,16 +72,24 @@ export function salePrice(template, picks, results) {
 }
 
 /**
- * Applies each picked feature's automation to the item data. Returns the qualities to add as [{ name, rank }];
- * features with no automation are only listed in the description.
+ * Applies each picked feature's automation to the item data. base: the item's qualities before crafting, [{ name, rank }].
+ * Returns the final qualities and whether a duplicate is made; features with no automation are only listed in the description.
  */
-export function applyFeatures(data, picks) {
-  const qualities = new Map();
+export function applyFeatures(data, picks, base = []) {
+  const qualities = new Map(base.map((q) => [q.name, q.rank]));
+  let duplicate = false;
   for (const { feature } of picks) {
     for (const op of feature.apply) {
       if (op.op === "add") {
-        const v = Number(foundry.utils.getProperty(data, op.path)) || 0;
-        foundry.utils.setProperty(data, op.path, Math.max(op.min ?? -Infinity, v + op.value));
+        const path = op.stat === "damage" ? "system.damage.value" : op.path;
+        const v = Number(foundry.utils.getProperty(data, path)) || 0;
+        foundry.utils.setProperty(data, path, Math.max(op.min ?? -Infinity, v + op.value));
+      } else if (op.op === "attr") {
+        data.system.attributes ??= {};
+        const a = (data.system.attributes[op.mod] ??= { mod: op.mod, modtype: op.modtype, value: 0, isCheckbox: false });
+        a.value = (Number(a.value) || 0) + op.value;
+      } else if (op.op === "duplicate") {
+        duplicate = true;
       } else if (op.op === "range") {
         const i = Math.max(0, RANGES.indexOf(data.system.range.value));
         data.system.range.value = RANGES[Math.min(i + op.steps, RANGES.indexOf(op.max))];
@@ -73,11 +100,38 @@ export function applyFeatures(data, picks) {
       }
     }
   }
-  return [...qualities].map(([name, rank]) => ({ name, rank }));
+  return { qualities: [...qualities].map(([name, rank]) => ({ name, rank })), duplicate };
 }
 
 /** Short cost label, e.g. "3 AD" or "1 TR". */
 export function costLabel(cost) {
   const abbr = { advantage: "AD", triumph: "TR", threat: "TH", despair: "DE", light: "LP" };
   return Object.entries(cost).map(([k, v]) => `${v} ${abbr[k] ?? k}`).join(" + ");
+}
+
+const STATS = ["damage", "crit", "encumbrance", "hardpoints", "soak", "defence"];
+
+/**
+ * Template for an item dragged into the Craft window (spec: craft from an existing item). The E&A Catalogue links items
+ * to templates; otherwise attachments go by hard points and weapons/armour by the closest base profile. Gear without a
+ * catalogue entry gets no suggestion. Returns { id, source } where id null means "pick one" (or noncraftable for the catalogue).
+ * item: { name, type, system } as plain data.
+ */
+export function suggestTemplate(data, item) {
+  const key = item.name.trim().toLowerCase();
+  if (key in data.catalogue) return { id: data.catalogue[key], source: "catalogue" };
+  if (item.type === "itemattachment") {
+    const hp = Math.min(4, Math.max(1, Number(item.system.hardpoints?.value) || 1));
+    return { id: `attachment-e${hp}`, source: "hard points" };
+  }
+  if (!["weapon", "armour"].includes(item.type)) return { id: null, source: "" };
+  const stat = (k) => Number(item.system[k]?.value) || 0;
+  let best = null;
+  for (const t of data.templates) {
+    if (t.itemType !== item.type || !t.profile) continue;
+    let score = STATS.reduce((n, k) => n + (k in t.profile ? Math.abs(t.profile[k] - stat(k)) : 0), 0);
+    if (t.profile.skill && t.profile.skill !== item.system.skill?.value) score += 10;
+    if (!best || score < best.score) best = { id: t.id, score };
+  }
+  return { id: best?.id ?? null, source: best ? "closest profile" : "" };
 }

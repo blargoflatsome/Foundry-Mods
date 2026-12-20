@@ -1,0 +1,168 @@
+[
+  {
+    "id": "black-ice",
+    "name": "Black ICE",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If an ICE program was made with this check, it is not visible to intruders until they attempt to access the sub-system it protects. Additionally, increase its Program Strength by 2."
+  },
+  {
+    "id": "efficient-programming",
+    "name": "Efficient Programming",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Your character learns a few shortcuts and halves the material costs of writing the next similar program type (ice, icebreaker, etc)."
+  },
+  {
+    "id": "good-time-management",
+    "name": "Good Time Management",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "hours",
+        "value": -1
+      }
+    ],
+    "text": "Reduce the amount of time to write the program by 1 hour, to a minimum of 1. (You may select this option more than once.)"
+  },
+  {
+    "id": "ice-pick",
+    "name": "ICE Pick",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If an Icebreaker was made with this check, increase the Override Strength by 2."
+  },
+  {
+    "id": "keyboard-shortcuts",
+    "name": "Keyboard Shortcuts",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of future checks to write the same program by 1 (to a minimum of Simple)."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Your character adds a Boost die to the next check made to write a program."
+  },
+  {
+    "id": "peak-programming",
+    "name": "Peak Programming",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Increase the ability of the check made when using this program once."
+  },
+  {
+    "id": "quick-access",
+    "name": "Quick Access",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The first time this program is activated per encounter, it may be done as an Incidental."
+  },
+  {
+    "id": "resilient-code",
+    "name": "Resilient Code",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If the program is limited to a single use (i.e. Faerie, Shiv, or Crowbar), the program can be used an additional time before it is destroyed."
+  },
+  {
+    "id": "simple-automations",
+    "name": "Simple Automations",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The program can be triggered by spending 3 Advantage."
+  },
+  {
+    "id": "vicious-code",
+    "name": "Vicious Code",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Increase any Strain, Wounds, or damage steps inflicted by this program by 1."
+  }
+]
