@@ -1,6 +1,7 @@
 // Document writes for Apply and End. They run on the GM's client (players reach it through the socket),
 // because targets are usually other players' actors and the Destiny pool is a world setting.
 import { ID, MELD, MELD_LABEL, limits, forceTalents, meldOptions, naturalRank, masteryChange, successChange } from "./rules.js";
+import { pulseUserIds, sendPulse, onPulseMessage } from "./pulse.js";
 
 const EFFECT_NAME = "Battle Meditation";
 const n = (v) => Number(v) || 0;
@@ -47,6 +48,7 @@ export function registerSocket() {
       pending.delete(msg.reqId); clearTimeout(p.timer);
       return msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.error));
     }
+    if (msg?.type === "pulse") return onPulseMessage(msg, senderId);
     if (msg?.type === "claim") {
       if (!game.users.get(senderId)?.isGM) return;
       const c = claimFor(msg.reqId);
@@ -189,6 +191,7 @@ async function apply(data, user) {
     await game.settings.set("starwarsffg", "dPoolLight", n(game.settings.get("starwarsffg", "dPoolLight")) - 1);
     await game.settings.set("starwarsffg", "dPoolDark", n(game.settings.get("starwarsffg", "dPoolDark")) + 1);
   }
+  sendPulse(pulseUserIds(targets));
   return { targets: targets.map((a) => a.name), committed, forcePoolMax: n(fp?.max) };
 }
 
