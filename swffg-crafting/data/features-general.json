@@ -1,0 +1,309 @@
+[
+  {
+    "id": "acquire-special-quality",
+    "name": "Acquire Special Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "learn"
+      }
+    ],
+    "text": "Learn the special quality of the item you are crafting from. You can then add it to later crafts with the matching Special Quality feature. Special qualities can't be shared or sold."
+  },
+  {
+    "id": "efficient-modifications",
+    "name": "Efficient Modifications",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character makes some key tune-ups to personal tools or to the subJect of a current project. Add automatic (A) to the next Mechanics check the character makes during this session or to the next check made to use this item during the current session."
+  },
+  {
+    "id": "efficient-power-usage",
+    "name": "Efficient Power Usage",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character improves a weapon to better utilize its power source. If the character was making the check to repair or maintain an energy-based weapon (including a vehicle’s weapons), that weapon cannot run out of ammunition for the remainder of the session."
+  },
+  {
+    "id": "exceptional-performance",
+    "name": "Exceptional Performance",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character wrings extraordinary performance from the item being worked upon. If the item generates [B] or removes [S], it generates [B][B] or removes [S][S] instead."
+  },
+  {
+    "id": "insightful-planning",
+    "name": "Insightful Planning",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character is able to draw on past and present experiences to plan for the future. She may take any number of (S) after the first on the current check, remove them from the current check results, and add that number of automatic (A) to a single Engineering focused skill check later in the same encounter."
+  },
+  {
+    "id": "inspiring-solution",
+    "name": "Inspiring Solution",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character’s current work leads to insight into the next project. Add [B] to the next Engineering focused skill check the character makes during this encounter."
+  },
+  {
+    "id": "intuitive-improvements-1",
+    "name": "Intuitive Improvements 1",
+    "side": "positive",
+    "costs": [
+      {
+        "light": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "When making a check to repair or craft a non-starship or vehicle item, the character may add Force dice no greater than Force rating to the check. The character may spend two Force points to permanently increase the number of hard points the item has by 1, to a maximum of 2 additional hardpoints. An item may only be improved in this way once.",
+    "max": 2
+  },
+  {
+    "id": "intuitive-improvements-2",
+    "name": "Intuitive Improvements 2",
+    "side": "positive",
+    "costs": [
+      {
+        "light": 2
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "When making a check to repair or craft a non-starship or vehicle item, the character may add Force dice no greater than Force rating to the check. The character may spend two Force points to permanently increase the number of hard points the item has by 1, to a maximum of 2 additional hardpoints. An item may only be improved in this way once.",
+    "max": 2
+  },
+  {
+    "id": "maximize-salvage",
+    "name": "Maximize Salvage",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Recover 90% of the parts from a disassembled item."
+  },
+  {
+    "id": "mechu-deru-attachment",
+    "name": "Mechu-Deru: Attachment",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Inbuilt Tool can be used to integrate Attachments as if they were gear. The item still has to be sensible and cannot require more than 1 HP. This option is used in place of the regular Inbuilt Tool cost - meaning you only need the symbols necessary to activate Mechu-deru (4a or !), not Mechu-deru and Inbuilt Tool."
+  },
+  {
+    "id": "mechu-deru-creation",
+    "name": "Mechu-Deru: Creation",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "If a benefit on the item’s crafting results table says it can only be purchased once, it can be purchased a second time. Alternatively, if a crafting benefit wasn't taken during crafting, it can be added later, but this can only be done once per item.\nAn item can't receive both of these benefits."
+  },
+  {
+    "id": "mechu-deru-detection",
+    "name": "Mechu-Deru: Detection",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Detection-related devices can detect Force-sensitives with a Computers check resisted by the target's Discipline."
+  },
+  {
+    "id": "mechu-deru-hard-point",
+    "name": "Mechu-Deru: Hard Point",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Add a single Hard Point to an item. This can be added to an item that doesn’t normally have Hard Points, but it can only be used by Attachments that make sense."
+  },
+  {
+    "id": "mechu-deru-imbue-item",
+    "name": "Mechu-Deru: Imbue Item",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Make a single option from Imbue Item permanent once per item."
+  },
+  {
+    "id": "recover-strain",
+    "name": "Recover Strain",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": ""
+  },
+  {
+    "id": "reduce-to-essentials",
+    "name": "Reduce to Essentials",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "refund",
+        "credits": 25
+      }
+    ],
+    "text": "The character salvages useful parts from the item the character is working on, bypassing extraneous couplings or finding elements of value amid debris nearby. For each (A) result spent this way, the Engineer recovers 25 credits’ worth of parts."
+  },
+  {
+    "id": "research-record",
+    "name": "Research Record",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "A floating boost die for use with a later check."
+  },
+  {
+    "id": "reverse-engineering",
+    "name": "Reverse Engineering",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "After working on the item, vehicle, or ship, the character's comprehension of its technology becomes deep enough to rebuild it even better. The device has its number of hard points increased by one. This cannot be selected more than once per item."
+  },
+  {
+    "id": "surpass-limitations",
+    "name": "Surpass Limitations",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Adjustments to a piece of technology allow the character to get it temporarily working at a level beyond its normal specifications. Before making a subsequent check with this item during the current session, the character may add or subtract 1 from any of the item's characteristics, such as increasing the damage by one or reducing the critical rating by one. This can also be used to modify a range by one band or change a vehicle's handling by one. After the check is resolved, the improvement is lost."
+  },
+  {
+    "id": "upgrade-next-check",
+    "name": "Upgrade Next Check",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Upgrade the next check by 1."
+  }
+]

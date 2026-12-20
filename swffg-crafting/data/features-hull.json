@@ -1,0 +1,184 @@
+[
+  {
+    "id": "cargo-pods",
+    "name": "Cargo Pods",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.cargoPods",
+        "value": 1
+      }
+    ],
+    "text": "Increase the craft’s Encumbrance Capacity by its silhouette. If the vehicle is a freighter, increase its encumbrance by twice its silhouette (if spending a Triumph, this increase is doubled to 4x the silhouette)."
+  },
+  {
+    "id": "efficient-construction",
+    "name": "Efficient Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
+    "text": "A sizable portion of the material is unused or can be reclaimed from the process, the character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
+  },
+  {
+    "id": "extra-hard-point",
+    "name": "Extra Hard Point",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.hardpoints",
+        "value": 1
+      }
+    ],
+    "text": "Add one hard point to the craft (this can be selected only once)."
+  },
+  {
+    "id": "integrated-system",
+    "name": "Integrated System",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.hardpoints",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 Hard Point to the craft, then install 1 applicable vehicle attachment that requires 1 or fewer Hard Points. No check is required to obtain this attachment and it costs 0 credits."
+  },
+  {
+    "id": "layered-plating",
+    "name": "Layered Plating",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.armour",
+        "value": 1
+      }
+    ],
+    "text": "Increase the craft’s armor by 1 (this can only be selected a number of times up to the vehicle’s silhouette).",
+    "maxSilhouette": true
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check she makes with the same skill before the end of the session."
+  },
+  {
+    "id": "maneuvering-fins",
+    "name": "Maneuvering Fins",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.handling",
+        "value": 1,
+        "max": 3
+      }
+    ],
+    "text": "Increase the craft’s handling by 1 (to a maximum of +3)."
+  },
+  {
+    "id": "schematic",
+    "name": "Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Create a schematic that permanently reduces the difficulty of creating hulls of this template by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "too-tough-to-hurt",
+    "name": "Too Tough to Hurt",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.massive",
+        "value": 1
+      }
+    ],
+    "text": "Add the Massive 1 special rule to the craft or increase the value of this rule by 1 (this can be selected only once)."
+  }
+]

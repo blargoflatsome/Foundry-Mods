@@ -1,0 +1,447 @@
+[
+  {
+    "id": "blast-quality",
+    "name": "Blast Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Blast",
+        "rank": 5,
+        "add": 2
+      }
+    ],
+    "text": "This weapon gains the Blast 5 quality (or increases its Blast quality by 2)."
+  },
+  {
+    "id": "breach-quality",
+    "name": "Breach Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Breach",
+        "rank": 1,
+        "add": 1,
+        "max": 3
+      }
+    ],
+    "text": "This weapon gains the Breach quality or increases its existing Breach rating by 1 (to a maximum of 3)."
+  },
+  {
+    "id": "burn-quality",
+    "name": "Burn Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Burn",
+        "rank": 1,
+        "add": 1
+      }
+    ],
+    "text": "This weapon gains the Burn 1 quality (or increases its Burn quality by 1)."
+  },
+  {
+    "id": "concussive-quality",
+    "name": "Concussive Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Concussive",
+        "rank": 1,
+        "add": 0
+      }
+    ],
+    "text": "This weapon gains the Concussive 1 quality (this can be selected only once)."
+  },
+  {
+    "id": "customizable",
+    "name": "Customizable",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.hardpoints.value",
+        "value": 1
+      }
+    ],
+    "text": "Increase the weapon’s hard points by 1 (this can be selected only once)."
+  },
+  {
+    "id": "destructive",
+    "name": "Destructive",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "stat": "damage",
+        "value": 1
+      }
+    ],
+    "text": "Increase the weapon’s damage by 1 (this can be selected only once)."
+  },
+  {
+    "id": "disorient-quality",
+    "name": "Disorient Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Disorient",
+        "rank": 1,
+        "add": 1
+      }
+    ],
+    "text": "This item gains the Disorient quality (or increases its Disorient quality by 1)."
+  },
+  {
+    "id": "efficient-construction",
+    "name": "Efficient Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
+    "text": "A sizable portion of the material is unused or can be reclaimed from the process. The character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
+  },
+  {
+    "id": "ensnare-quality",
+    "name": "Ensnare Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Ensnare",
+        "rank": 1,
+        "add": 1
+      }
+    ],
+    "text": "This weapon gains the Ensnare 1 quality (or increases its Ensnare quality by 1)."
+  },
+  {
+    "id": "increased-range",
+    "name": "Increased Range",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "range",
+        "steps": 1,
+        "max": "Extreme"
+      }
+    ],
+    "text": "Increase the weapon’s Blast Radius by 1 band, to a maximum of extreme (this can be selected only once)."
+  },
+  {
+    "id": "integral-attachment",
+    "name": "Integral Attachment",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.hardpoints.value",
+        "value": 1
+      }
+    ],
+    "text": "Add +1 hard point to the weapon, then install one applicable weapon attachment that requires 1 or fewer hard points. No check is required to obtain this attachment, and it costs 0 credits."
+  },
+  {
+    "id": "ion-quality",
+    "name": "Ion Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Ion",
+        "rank": 1,
+        "add": 0
+      }
+    ],
+    "text": "This item gains the Ion quality (this can be selected only once)."
+  },
+  {
+    "id": "knockdown-quality",
+    "name": "Knockdown Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Knockdown",
+        "rank": 1,
+        "add": 0
+      }
+    ],
+    "text": "This item gains the Knockdown quality (this can be selected only once)."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of the character’s next crafting check by 1."
+  },
+  {
+    "id": "lightweight",
+    "name": "Lightweight",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.encumbrance.value",
+        "value": -1,
+        "min": 1
+      }
+    ],
+    "text": "Reduce the encumbrance of the weapon by 1 (to a minimum of 1)."
+  },
+  {
+    "id": "pierce-quality",
+    "name": "Pierce Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Pierce",
+        "rank": 1,
+        "add": 1
+      }
+    ],
+    "text": "This weapon gains the Pierce 1 quality (or increases its Pierce quality by 1)."
+  },
+  {
+    "id": "practice-makes-perfect",
+    "name": "Practice Makes Perfect",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check he makes with the same skill before the end of the session."
+  },
+  {
+    "id": "schematic",
+    "name": "Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Create a schematic that permanently reduces the difficulty of creating weapons of this template by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "special-quality-glop",
+    "name": "Special Quality (Glop)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Glop"
+      }
+    ],
+    "text": "Adds the special quality from the Glop Grenade.",
+    "special": "Glop"
+  },
+  {
+    "id": "special-quality-mercy",
+    "name": "Special Quality (Mercy)",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "special",
+        "name": "Mercy"
+      }
+    ],
+    "text": "Adds the special quality from the Mercy Grenade.",
+    "special": "Mercy"
+  },
+  {
+    "id": "vicious-quality",
+    "name": "Vicious Quality",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "quality",
+        "name": "Vicious",
+        "rank": 1,
+        "add": 1,
+        "max": 5
+      }
+    ],
+    "text": "This weapon gains the Vicious 1 quality (or increases its Vicious quality by 1, to a maximum of 5)."
+  }
+]

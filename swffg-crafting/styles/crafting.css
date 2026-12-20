@@ -1,0 +1,90 @@
+/* SW FFG Crafting: the Craft window and its chat cards */
+.swcraft .window-content { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.swcraft section { border: 1px solid var(--color-border-light-tertiary, #7a7971); border-radius: 4px; padding: 6px 8px; }
+.swcraft h3 { margin: 0 0 4px; font-size: 1.05em; border: none; }
+.swcraft .hint { opacity: 0.75; font-size: 0.9em; }
+.swcraft .warn { color: #b3261e; font-weight: bold; margin: 4px 0; }
+.swcraft button { min-height: 32px; }
+.swcraft footer { display: flex; gap: 6px; }
+.swcraft .swcraft-form { display: grid; grid-template-columns: 7em 1fr; gap: 6px 10px; align-items: center; }
+.swcraft .swcraft-form > label { font-weight: bold; justify-self: end; }
+.swcraft .swcraft-stats { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; }
+.swcraft .swcraft-stats dt { font-weight: bold; }
+.swcraft .swcraft-stats dd { margin: 0; }
+/* Roll results as pills; spendable ones show what's left */
+.swcraft .swcraft-results { display: flex; flex-wrap: wrap; gap: 6px; }
+.swcraft .swcraft-pill { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--color-border-light-tertiary, #7a7971); }
+.swcraft .swcraft-pill b { font-size: 1.15em; }
+.swcraft .swcraft-pill small { opacity: 0.7; }
+.swcraft .swcraft-pill-advantage, .swcraft .swcraft-pill-triumph, .swcraft .swcraft-pill-light { background: rgba(58, 123, 213, 0.15); border-color: rgba(58, 123, 213, 0.5); }
+.swcraft .swcraft-pill.empty { background: none; opacity: 0.6; }
+.swcraft .swcraft-pill-threat, .swcraft .swcraft-pill-despair { opacity: 0.75; }
+/* Chosen features: one row each with its cost and a remove button */
+.swcraft .swcraft-chosen { list-style: none; margin: 0 0 6px; padding: 0; }
+.swcraft .swcraft-chosen li { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 8px; border-left: 3px solid rgba(58, 123, 213, 0.7); margin-bottom: 2px; }
+.swcraft .swcraft-chosen li > span:first-child { flex: 1; }
+.swcraft .swcraft-tag { font-size: 0.8em; padding: 0 6px; border-radius: 8px; border: 1px solid var(--color-border-light-tertiary, #7a7971); white-space: nowrap; opacity: 0.85; }
+.swcraft .swcraft-icon { width: 28px; min-height: 28px; height: 28px; flex: none; margin: 0; padding: 0; line-height: 1; }
+/* Feature table: name, limit and count on top, add buttons on the right, rules text below */
+.swcraft .swcraft-features h3 small { font-weight: normal; opacity: 0.75; margin-left: 6px; }
+.swcraft .swcraft-features ul { list-style: none; margin: 0; padding: 0; }
+.swcraft .swcraft-features li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 4px; border-top: 1px solid var(--color-border-light-tertiary, #7a7971); }
+.swcraft .swcraft-features li.owned { background: rgba(58, 123, 213, 0.12); box-shadow: inset 3px 0 rgba(58, 123, 213, 0.7); }
+.swcraft .swcraft-features li.full:not(.owned) { opacity: 0.6; }
+.swcraft .swcraft-feature-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.swcraft .swcraft-owned { display: inline-flex; align-items: center; gap: 4px; }
+.swcraft .swcraft-owned .swcraft-icon { width: 24px; min-height: 24px; height: 24px; }
+.swcraft .swcraft-feature-text { grid-column: 1 / -1; margin: 0; font-size: 0.9em; opacity: 0.8; }
+.swcraft .swcraft-buy { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.swcraft .swcraft-buy button { width: auto; flex: none; min-width: 5em; min-height: 28px; margin: 0; line-height: 1; white-space: nowrap; }
+.swcraft .swcraft-note { font-size: 0.85em; font-style: italic; opacity: 0.8; }
+.swcraft-chat ul { margin: 0; padding-left: 1.1em; }
+.swcraft .swcraft-drop { border-style: dashed; }
+.swcraft .swcraft-drop img { vertical-align: middle; border: none; }
+.swcraft .swcraft-known { list-style: none; margin: 0; padding: 0; }
+.swcraft .swcraft-known li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 0; }
+.swcraft .swcraft-row-actions, .swcraft .swcraft-add { display: flex; gap: 4px; align-items: center; }
+.swcraft .swcraft-row-actions button, .swcraft .swcraft-known button { min-height: 26px; width: auto; flex: none; }
+.swcraft .swcraft-add { margin-top: 6px; }
+.swcraft-log .swcraft-filters { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.swcraft-log .swcraft-filters label { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.swcraft-log .swcraft-filters button { width: auto; flex: none; }
+.swcraft-log .swcraft-table { overflow: auto; flex: 1; }
+.swcraft-log table { margin: 0; font-size: 0.9em; }
+.swcraft-log th { position: sticky; top: 0; background: #1f1d24; color: #f0f0e0; }
+.swcraft-log .swcraft-sort { all: unset; cursor: pointer; font-weight: bold; color: inherit; }
+.swcraft-log .swcraft-sort:focus-visible { outline: 2px solid var(--color-shadow-highlight, #ff6400); }
+.swcraft-log td { vertical-align: top; }
+.swcraft .swcraft-dropzone { border: 1px dashed var(--color-border-light-tertiary, #7a7971); border-radius: 4px; padding: 4px; }
+.swcraft .swcraft-known li > div { flex: 1; }
+.swcraft .swcraft-form > span { align-self: center; }
+/* Craft window: the roll button spans the footer, the window links sit below it */
+.swcraft footer.swcraft-choose-footer { flex-wrap: wrap; }
+.swcraft footer.swcraft-choose-footer > button { flex: 1 1 0; }
+.swcraft footer.swcraft-choose-footer > .swcraft-roll { flex: 1 1 100%; min-height: 40px; font-size: 1.1em; font-weight: bold; }
+/* Schematics window */
+.swcraft .swcraft-none { margin: 4px 0; font-style: italic; opacity: 0.7; }
+.swcraft .swcraft-schem { list-style: none; margin: 4px 0 0; padding: 0; }
+.swcraft .swcraft-schem li { display: flex; align-items: center; gap: 8px; padding: 4px 2px; border-top: 1px solid var(--color-border-light-tertiary, #7a7971); }
+.swcraft .swcraft-schem li:first-child { border-top: none; }
+.swcraft .swcraft-schem li > div { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.swcraft .swcraft-schem small { opacity: 0.7; }
+.swcraft .swcraft-count { font-weight: bold; }
+.swcraft .swcraft-stepper { display: inline-flex; align-items: center; border: 1px solid var(--color-border-light-tertiary, #7a7971); border-radius: 4px; }
+.swcraft .swcraft-stepper button, .swcraft .swcraft-icon { width: 28px; min-height: 28px; height: 28px; flex: none; margin: 0; padding: 0; line-height: 1; }
+.swcraft .swcraft-stepper button { border: none; background: none; }
+.swcraft .swcraft-stepper output { min-width: 2em; text-align: center; font-weight: bold; }
+.swcraft .swcraft-add select { flex: 1; min-width: 0; }
+.swcraft .swcraft-add button { width: auto; flex: none; min-height: 28px; }
+.swcraft .swcraft-chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.swcraft .swcraft-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; border-radius: 12px; background: rgba(58, 123, 213, 0.15); border: 1px solid rgba(58, 123, 213, 0.4); }
+.swcraft .swcraft-chip button { width: 22px; min-height: 22px; height: 22px; padding: 0; margin: 0; border: none; background: none; flex: none; line-height: 1; }
+.swcraft h3 i { opacity: 0.7; margin-right: 4px; }
+/* Crafting log */
+.swcraft-log .swcraft-dates { display: flex; gap: 6px; align-items: center; }
+.swcraft-log .swcraft-dates input[type="date"] { width: 10.5em; }
+.swcraft-log .swcraft-empty { text-align: center; padding: 16px; font-style: italic; }
+.swcraft .swcraft-link { all: unset; cursor: pointer; text-decoration: underline; font-style: normal; color: var(--color-text-hyperlink, #ff6400); }
+.swcraft .swcraft-link:focus-visible { outline: 2px solid var(--color-shadow-highlight, #ff6400); }
+.swcraft-log td:first-child { white-space: nowrap; }
+.swcraft .swcraft-convert { display: flex; align-items: center; gap: 6px; margin-top: 6px; }

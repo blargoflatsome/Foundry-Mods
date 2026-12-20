@@ -1,0 +1,167 @@
+[
+  {
+    "id": "easy-to-repair",
+    "name": "Easy to Repair",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of checks to repair critical hits from which this craft is suffering by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "efficient-construction",
+    "name": "Efficient Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
+    "text": "A sizable portion of the material is unused or can be reclaimed from the process, the character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
+  },
+  {
+    "id": "enhanced-output",
+    "name": "Enhanced Output",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.speed",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase the craft’s speed by 1 (to a Maximum of 6)."
+  },
+  {
+    "id": "enhanced-power-to-deflectors",
+    "name": "Enhanced Power to Deflectors",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.defense.fore",
+        "value": 1
+      },
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.defense.port",
+        "value": 1
+      },
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.defense.starboard",
+        "value": 1
+      },
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.defense.aft",
+        "value": 1
+      }
+    ],
+    "text": "Increase each vehicle defense zone’s rating by 1 or one zone’s defense rating by 2 (this can be selected only once)."
+  },
+  {
+    "id": "fine-tuned",
+    "name": "Fine-Tuned",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Remove one ■ from Piloting checks caused by navigation hazards and difficult terrain (this can be selected only once)."
+  },
+  {
+    "id": "fine-tuned-circuits",
+    "name": "Fine-Tuned Circuits",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.component.stats.sstBonus",
+        "value": 1
+      }
+    ],
+    "text": "Increase the craft’s system Strain Threshold by 1."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check she makes with the same skill before the end of the session."
+  },
+  {
+    "id": "schematic",
+    "name": "Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Create a schematic that permanently reduces the difficulty of creating the engines of this template by 1 (to a minimum of Simple [-])."
+  }
+]

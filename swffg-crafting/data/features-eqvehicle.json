@@ -1,0 +1,279 @@
+[
+  {
+    "id": "compact",
+    "name": "Compact",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If the gadget is Encumbrance 3 or smaller, add ■ to checks other characters make to find it on the wearer’s person (to a maximum of ■■■). [Special: On a personal-scale vehicle, the benefits of Compact are reduced by 1 for each point of Speed the character is traveling. E.g., a jetpack with Compact 3 gets the full benefit when it's not being used, but only gets ■■ at Speed 1, ■ at Speed 2, etc.]",
+    "max": 3
+  },
+  {
+    "id": "customized-controls",
+    "name": "Customized Controls",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Choose a pilot; that character adds ■ to piloting checks made with this craft (this can be selected only once)."
+  },
+  {
+    "id": "distinctive-style",
+    "name": "Distinctive Style",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Crew of the craft add ■ to Charm, Coercion, and Negotiation checks made in the presence of the vessel (this can be selected only once)."
+  },
+  {
+    "id": "easy-to-repair",
+    "name": "Easy to Repair",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of checks to repair critical hits from which this craft is suffering by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "efficient-construction",
+    "name": "Efficient Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "refund",
+        "percent": 50
+      }
+    ],
+    "text": "A sizable portion of the material is unused or can be reclaimed from the process, the character retains supplies worth 50% of the Material Price needed to craft the item (this can be selected only once)."
+  },
+  {
+    "id": "enhanced-output",
+    "name": "Enhanced Output",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Increase the craft’s speed by 1. (This can only be chosen once.)"
+  },
+  {
+    "id": "extra-hard-point",
+    "name": "Extra Hard Point",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Add one hard point to the craft (this can be selected only once)."
+  },
+  {
+    "id": "fine-tuned",
+    "name": "Fine-Tuned",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Remove one ■ from Piloting checks caused by navigation hazards and difficult terrain (this can be selected only once)."
+  },
+  {
+    "id": "fine-tuned-circuits",
+    "name": "Fine-Tuned Circuits",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Increase the craft’s system Strain Threshold by 1."
+  },
+  {
+    "id": "hard-work-recognized",
+    "name": "Hard Work Recognized",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The frame catches the attention of high-ranking Engineers, increasing the crafter’s Duty by 2."
+  },
+  {
+    "id": "improved-safety-features",
+    "name": "Improved Safety Features",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Whenever a character in this vehicle would suffer Wounds or Strain from a critical hit the vehicle suffers, as a result of working on the vehicle, or other similar occurrences, the character suffers 2 fewer Wounds or Strain, to a minimum of 1. This does not apply to Strain or Wounds suffered voluntarily (this can be selected only once)."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check she makes with the same skill before the end of the session"
+  },
+  {
+    "id": "lightweight",
+    "name": "Lightweight",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "system.encumbrance.value",
+        "value": -1,
+        "min": 1
+      }
+    ],
+    "text": "Reduce the encumbrance of the gadget by 1 (to a minimum of 1)."
+  },
+  {
+    "id": "masterful-construction",
+    "name": "Masterful Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "If this craft ever suffers the “Vaporized” critical hit from Table 7-9: Critical Hit Result on page 258 of AoR or should otherwise be instantaneously destroyed, it suffers the “Breaking Up” critical hit instead."
+  },
+  {
+    "id": "modifiable",
+    "name": "Modifiable",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of checks to modify attachments on this vehicle by one (to a minimum of Easy[⧫])."
+  },
+  {
+    "id": "reinforced-construction",
+    "name": "Reinforced Construction",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Increase the craft’s hull trauma Threshold by 1."
+  },
+  {
+    "id": "schematic",
+    "name": "Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Create a schematic that permanently reduces the difficulty of creating this item by 1 (to a minimum of Simple [-])."
+  }
+]

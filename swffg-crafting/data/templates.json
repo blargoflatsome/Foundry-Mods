@@ -1,0 +1,2648 @@
+[
+  {
+    "id": "customizable-armor",
+    "name": "Customizable Armor",
+    "category": "armor",
+    "parts": 500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 0,
+      "encumbrance": 4,
+      "hardpoints": 4
+    }
+  },
+  {
+    "id": "deflective-armor",
+    "name": "Deflective Armor",
+    "category": "armor",
+    "parts": 500,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 1,
+      "encumbrance": 2,
+      "hardpoints": 1
+    }
+  },
+  {
+    "id": "light-armor",
+    "name": "Light Armor",
+    "category": "armor",
+    "parts": 250,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 12,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 0,
+      "encumbrance": 2,
+      "hardpoints": 0
+    }
+  },
+  {
+    "id": "reinforced-clothing",
+    "name": "Reinforced Clothing",
+    "category": "armor",
+    "parts": 25,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 6,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 1,
+      "defence": 0,
+      "encumbrance": 1,
+      "hardpoints": 0
+    }
+  },
+  {
+    "id": "combat-armor",
+    "name": "Combat Armor",
+    "category": "armor",
+    "parts": 1250,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 48,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 0,
+      "encumbrance": 4,
+      "hardpoints": 3
+    }
+  },
+  {
+    "id": "segmented-armor",
+    "name": "Segmented Armor",
+    "category": "armor",
+    "parts": 2500,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 72,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 1,
+      "encumbrance": 6,
+      "hardpoints": 4
+    }
+  },
+  {
+    "id": "augmentative-armor",
+    "name": "Augmentative Armor",
+    "category": "armor",
+    "parts": 4500,
+    "rarity": 8,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 120,
+    "itemType": "armour",
+    "featureTable": "armor",
+    "profile": {
+      "soak": 2,
+      "defence": 2,
+      "encumbrance": 6,
+      "hardpoints": 5
+    }
+  },
+  {
+    "id": "blunt-weapon",
+    "name": "Blunt Weapon",
+    "category": "melee",
+    "parts": 5,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 1,
+    "hours": 6,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 2,
+      "crit": 5,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 1,
+      "qualities": [
+        [
+          "Disorient",
+          2
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "bladed-weapon",
+    "name": "Bladed Weapon",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 1,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 1,
+      "qualities": [],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "fist-weapon",
+    "name": "Fist Weapon",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Brawl",
+      "damage": 1,
+      "crit": 4,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Disorient",
+          3
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "melee",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 0,
+      "crit": 5,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Defensive",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "vibro-weapon",
+    "name": "Vibro-weapon",
+    "category": "melee",
+    "parts": 200,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 1,
+      "crit": 2,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 3,
+      "qualities": [
+        [
+          "Pierce",
+          2
+        ],
+        [
+          "Vicious",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "powered-melee-weapon",
+    "name": "Powered Melee Weapon",
+    "category": "melee",
+    "parts": 400,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "weapon",
+    "featureTable": "melee",
+    "profile": {
+      "skill": "Melee",
+      "damage": 2,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 5,
+      "qualities": [
+        [
+          "Stun",
+          3
+        ]
+      ],
+      "special": "",
+      "brawn": true
+    }
+  },
+  {
+    "id": "simple-projectile-weapon",
+    "name": "Simple Projectile Weapon",
+    "category": "ranged",
+    "parts": 10,
+    "rarity": 0,
+    "skills": [
+      "Mechanics",
+      "Survival"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 4,
+      "crit": 5,
+      "range": "Short",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "solid-projectile-pistol",
+    "name": "Solid Projectile Pistol",
+    "category": "ranged",
+    "parts": 50,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 4,
+      "crit": 5,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "energy-pistol",
+    "name": "Energy Pistol",
+    "category": "ranged",
+    "parts": 200,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 6,
+      "crit": 3,
+      "range": "Medium",
+      "encumbrance": 1,
+      "hardpoints": 3,
+      "qualities": [],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "energy-rifle",
+    "name": "Energy Rifle",
+    "category": "ranged",
+    "parts": 450,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Heavy",
+      "damage": 9,
+      "crit": 3,
+      "range": "Long",
+      "encumbrance": 4,
+      "hardpoints": 4,
+      "qualities": [],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "grenade",
+    "name": "Grenade",
+    "category": "ranged",
+    "parts": 35,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 8,
+      "crit": 4,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Blast",
+          6
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "micro-rocket",
+    "name": "Micro-rocket",
+    "category": "ranged",
+    "parts": 35,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 0,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 0,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "No profile in the Crafting Guide; uses the launcher's ammo profile.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "mine",
+    "name": "Mine",
+    "category": "ranged",
+    "parts": 425,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 12,
+      "crit": 3,
+      "range": "Engaged",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Blast",
+          4
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "missile",
+    "name": "Missile",
+    "category": "ranged",
+    "parts": 100,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 20,
+      "crit": 2,
+      "range": "Extreme",
+      "encumbrance": 7,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Blast",
+          10
+        ],
+        [
+          "Breach",
+          1
+        ],
+        [
+          "Cumbersome",
+          3
+        ],
+        [
+          "Guided",
+          3
+        ],
+        [
+          "Prepare",
+          1
+        ],
+        [
+          "Limited Ammo",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "solid-projectile-rifle",
+    "name": "Solid Projectile Rifle",
+    "category": "ranged",
+    "parts": 125,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Heavy",
+      "damage": 7,
+      "crit": 5,
+      "range": "Medium",
+      "encumbrance": 5,
+      "hardpoints": 1,
+      "qualities": [
+        [
+          "Cumbersome",
+          2
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "heavy-energy-rifle",
+    "name": "Heavy Energy Rifle",
+    "category": "ranged",
+    "parts": 1000,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 24,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 10,
+      "crit": 3,
+      "range": "Long",
+      "encumbrance": 6,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Cumbersome",
+          5
+        ]
+      ],
+      "special": "",
+      "brawn": false
+    }
+  },
+  {
+    "id": "missile-launcher",
+    "name": "Missile Launcher",
+    "category": "ranged",
+    "parts": 4000,
+    "rarity": 7,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 16,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Gunnery",
+      "damage": 0,
+      "crit": 0,
+      "range": "Extreme",
+      "encumbrance": 0,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Uses the ammo's profile.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "baradium",
+    "name": "Baradium",
+    "category": "ordnance",
+    "parts": 750,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 3,
+      "crit": 0,
+      "range": "Long",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +1 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "flex-5-detonite-tape",
+    "name": "Flex-5 Detonite Tape",
+    "category": "ordnance",
+    "parts": 30,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 5,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +2 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "plasma-charge",
+    "name": "Plasma Charge",
+    "category": "ordnance",
+    "parts": 200,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 6,
+      "crit": 0,
+      "range": "Medium",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Burn",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +6 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "fuel-air-bomb",
+    "name": "Fuel-Air Bomb",
+    "category": "ordnance",
+    "parts": 150,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 4,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 9,
+      "crit": 0,
+      "range": "Medium",
+      "encumbrance": 3,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Concussive",
+          1
+        ],
+        [
+          "Knockdown",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +10 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "proton-grenade",
+    "name": "Proton Grenade",
+    "category": "ordnance",
+    "parts": 60,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 2,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 10,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 1,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Additional damage varies.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "detonite",
+    "name": "Detonite",
+    "category": "ordnance",
+    "parts": 50,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 15,
+      "crit": 0,
+      "range": "Short",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [],
+      "special": "Each additional charge: +10 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "shaped-charge",
+    "name": "Shaped Charge",
+    "category": "ordnance",
+    "parts": 500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 8,
+    "itemType": "weapon",
+    "featureTable": "ordnance",
+    "profile": {
+      "skill": "Mechanics",
+      "damage": 15,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 0,
+      "qualities": [
+        [
+          "Breach",
+          1
+        ],
+        [
+          "Vicious",
+          1
+        ]
+      ],
+      "special": "Each additional charge: +5 damage.",
+      "brawn": false
+    }
+  },
+  {
+    "id": "simple-tool",
+    "name": "Simple Tool",
+    "category": "gadget",
+    "parts": 50,
+    "rarity": 1,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 2,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 4,
+      "effect": "Choose a General Skill. This tool allows the character to make checks with that skill. At the GM's discretion, it counts as the right tool for the job."
+    }
+  },
+  {
+    "id": "specialist-tool",
+    "name": "Specialist Tool",
+    "category": "gadget",
+    "parts": 400,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 10,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 8,
+      "effect": "Choose a General Skill. Add automatic Success to checks with that skill."
+    }
+  },
+  {
+    "id": "precision-instrument",
+    "name": "Precision Instrument",
+    "category": "gadget",
+    "parts": 150,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 16,
+    "itemType": "gear",
+    "featureTable": "gadget",
+    "profile": {
+      "encumbrance": 5,
+      "effect": "Choose a General Skill. Remove 2 Setback from checks with that skill."
+    }
+  },
+  {
+    "id": "prosthetic-replacement",
+    "name": "Prosthetic Replacement",
+    "category": "cybernetic",
+    "parts": 1000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Replaces the functionality of a lost limb or organ."
+    }
+  },
+  {
+    "id": "cybernetic-appendage",
+    "name": "Cybernetic Appendage",
+    "category": "cybernetic",
+    "parts": 5000,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Replaces an arm or leg and increases Brawn or Agility by 1 (only 1 arm and 1 leg can benefit)."
+    }
+  },
+  {
+    "id": "cybernetic-implant",
+    "name": "Cybernetic Implant",
+    "category": "cybernetic",
+    "parts": 1500,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 48,
+    "itemType": "gear",
+    "featureTable": "cybernetic",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "Choose one General Skill. The cybernetic provides one rank of that skill."
+    }
+  },
+  {
+    "id": "attachment-e1",
+    "name": "Attachment E1",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 1,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 1
+  },
+  {
+    "id": "attachment-v1",
+    "name": "Attachment V1",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 8,
+    "itemType": "shipattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 1,
+    "formula": "vattach"
+  },
+  {
+    "id": "attachment-e2",
+    "name": "Attachment E2",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 2,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 2
+  },
+  {
+    "id": "attachment-v2",
+    "name": "Attachment V2",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "shipattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 2,
+    "formula": "vattach"
+  },
+  {
+    "id": "attachment-e3",
+    "name": "Attachment E3",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 3,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 3
+  },
+  {
+    "id": "attachment-v3",
+    "name": "Attachment V3",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "shipattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 3,
+    "formula": "vattach"
+  },
+  {
+    "id": "attachment-e4",
+    "name": "Attachment E4",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 4,
+    "itemType": "itemattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 4
+  },
+  {
+    "id": "attachment-v4",
+    "name": "Attachment V4",
+    "category": "attachment",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 32,
+    "itemType": "shipattachment",
+    "featureTable": "general",
+    "needsItem": true,
+    "hardpoints": 4,
+    "formula": "vattach"
+  },
+  {
+    "id": "program",
+    "name": "Program",
+    "category": "code",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 0,
+    "hours": 0,
+    "itemType": "gear",
+    "featureTable": "code",
+    "needsItem": true,
+    "formula": "code"
+  },
+  {
+    "id": "precision-lightsaber-hilt",
+    "name": "Precision Lightsaber Hilt",
+    "category": "lightsaber",
+    "parts": 150,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "lightsaber",
+    "profile": {
+      "skill": "Lightsaber",
+      "damage": 0,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 3,
+      "qualities": [
+        [
+          "Accurate",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false,
+      "hands": 1,
+      "crystal": -1,
+      "attachCost": 1
+    }
+  },
+  {
+    "id": "standard-lightsaber-hilt",
+    "name": "Standard Lightsaber Hilt",
+    "category": "lightsaber",
+    "parts": 100,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 6,
+    "itemType": "weapon",
+    "featureTable": "lightsaber",
+    "profile": {
+      "skill": "Lightsaber",
+      "damage": 0,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 5,
+      "qualities": [],
+      "special": "",
+      "brawn": false,
+      "hands": 1,
+      "crystal": 0,
+      "attachCost": 1
+    }
+  },
+  {
+    "id": "defensive-lightsaber-hilt",
+    "name": "Defensive Lightsaber Hilt",
+    "category": "lightsaber",
+    "parts": 300,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "lightsaber",
+    "profile": {
+      "skill": "Lightsaber",
+      "damage": 0,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 1,
+      "hardpoints": 3,
+      "qualities": [
+        [
+          "Defensive",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false,
+      "hands": 1,
+      "crystal": -1,
+      "attachCost": 1
+    }
+  },
+  {
+    "id": "double-bladed-lightsaber-hilt",
+    "name": "Double-bladed Lightsaber Hilt",
+    "category": "lightsaber",
+    "parts": 300,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "lightsaber",
+    "profile": {
+      "skill": "Lightsaber",
+      "damage": 0,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Linked",
+          1
+        ],
+        [
+          "Unwieldy",
+          3
+        ]
+      ],
+      "special": "",
+      "brawn": false,
+      "hands": 2,
+      "crystal": 0,
+      "attachCost": 2
+    }
+  },
+  {
+    "id": "pole-lightsaber-hilt",
+    "name": "Pole Lightsaber Hilt",
+    "category": "lightsaber",
+    "parts": 150,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "lightsaber",
+    "profile": {
+      "skill": "Lightsaber",
+      "damage": 0,
+      "crit": 0,
+      "range": "Engaged",
+      "encumbrance": 2,
+      "hardpoints": 4,
+      "qualities": [
+        [
+          "Cumbersome",
+          3
+        ],
+        [
+          "Defensive",
+          1
+        ]
+      ],
+      "special": "",
+      "brawn": false,
+      "hands": 2,
+      "crystal": 0,
+      "attachCost": 1
+    }
+  },
+  {
+    "id": "labor-chassis-minion",
+    "name": "Labor Chassis [minion]",
+    "category": "chassis",
+    "parts": 3500,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 48,
+    "itemType": "droid",
+    "featureTable": "chassis",
+    "profile": {
+      "actorType": "minion",
+      "silhouette": 1,
+      "soak": 4,
+      "wounds": 7,
+      "strain": 0,
+      "defMelee": 0,
+      "defRanged": 0,
+      "characteristics": {
+        "Brawn": 3,
+        "Agility": 1,
+        "Intellect": 2,
+        "Cunning": 1,
+        "Willpower": 1,
+        "Presence": 1
+      }
+    }
+  },
+  {
+    "id": "monotask-chassis-minion",
+    "name": "Monotask Chassis [minion]",
+    "category": "chassis",
+    "parts": 600,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "droid",
+    "featureTable": "chassis",
+    "profile": {
+      "actorType": "minion",
+      "silhouette": 0,
+      "soak": 2,
+      "wounds": 3,
+      "strain": 0,
+      "defMelee": 0,
+      "defRanged": 0,
+      "characteristics": {
+        "Brawn": 1,
+        "Agility": 1,
+        "Intellect": 1,
+        "Cunning": 1,
+        "Willpower": 1,
+        "Presence": 1
+      }
+    }
+  },
+  {
+    "id": "combat-chassis-minion",
+    "name": "Combat Chassis [minion]",
+    "category": "chassis",
+    "parts": 3250,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 48,
+    "itemType": "droid",
+    "featureTable": "chassis",
+    "profile": {
+      "actorType": "minion",
+      "silhouette": 1,
+      "soak": 4,
+      "wounds": 4,
+      "strain": 0,
+      "defMelee": 0,
+      "defRanged": 0,
+      "characteristics": {
+        "Brawn": 2,
+        "Agility": 2,
+        "Intellect": 1,
+        "Cunning": 1,
+        "Willpower": 1,
+        "Presence": 1
+      }
+    }
+  },
+  {
+    "id": "specialist-chassis-rival",
+    "name": "Specialist Chassis [rival]",
+    "category": "chassis",
+    "parts": 4500,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 56,
+    "itemType": "droid",
+    "featureTable": "chassis",
+    "profile": {
+      "actorType": "rival",
+      "silhouette": 1,
+      "soak": 3,
+      "wounds": 11,
+      "strain": 0,
+      "defMelee": 0,
+      "defRanged": 0,
+      "characteristics": {
+        "Brawn": 1,
+        "Agility": 1,
+        "Intellect": 2,
+        "Cunning": 2,
+        "Willpower": 2,
+        "Presence": 2
+      }
+    }
+  },
+  {
+    "id": "advanced-combat-chassis-nemesis",
+    "name": "Advanced Combat Chassis [nemesis]",
+    "category": "chassis",
+    "parts": 32500,
+    "rarity": 7,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 240,
+    "itemType": "droid",
+    "featureTable": "chassis",
+    "profile": {
+      "actorType": "nemesis",
+      "silhouette": 1,
+      "soak": 7,
+      "wounds": 19,
+      "strain": 10,
+      "defMelee": 0,
+      "defRanged": 1,
+      "characteristics": {
+        "Brawn": 4,
+        "Agility": 3,
+        "Intellect": 3,
+        "Cunning": 3,
+        "Willpower": 1,
+        "Presence": 1
+      }
+    }
+  },
+  {
+    "id": "labor-directives",
+    "name": "Labor Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 1,
+    "hours": 8,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {},
+      "choose": [
+        1,
+        2,
+        "General"
+      ],
+      "talents": []
+    },
+    "minHours": 1
+  },
+  {
+    "id": "combat-directives",
+    "name": "Combat Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 2,
+    "hours": 16,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {},
+      "choose": [
+        3,
+        1,
+        "Combat"
+      ],
+      "talents": [
+        [
+          "Bodyguard",
+          1
+        ]
+      ]
+    },
+    "minHours": 2
+  },
+  {
+    "id": "navigation-directives-planetary",
+    "name": "Navigation Directives (Planetary)",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Survival": 2,
+        "Computers": 1,
+        "Piloting: Planetary": 1
+      },
+      "choose": null,
+      "talents": [
+        [
+          "Planet Mapper",
+          1
+        ],
+        [
+          "Technical Aptitude",
+          1
+        ]
+      ]
+    },
+    "minHours": 3
+  },
+  {
+    "id": "navigation-directives-space",
+    "name": "Navigation Directives (Space)",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Astrogation": 2,
+        "Computers": 1,
+        "Piloting: Space": 1
+      },
+      "choose": null,
+      "talents": [
+        [
+          "Galaxy Mapper",
+          1
+        ],
+        [
+          "Technical Aptitude",
+          1
+        ]
+      ]
+    },
+    "minHours": 3
+  },
+  {
+    "id": "repair-directives",
+    "name": "Repair Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Computers": 1,
+        "Mechanics": 2
+      },
+      "choose": null,
+      "talents": [
+        [
+          "Gearhead",
+          1
+        ],
+        [
+          "Solid Repairs",
+          1
+        ]
+      ]
+    },
+    "minHours": 3
+  },
+  {
+    "id": "translation-directives",
+    "name": "Translation Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Charm": 1
+      },
+      "choose": [
+        3,
+        1,
+        "Knowledge"
+      ],
+      "talents": [
+        [
+          "Convincing Demeanor",
+          1
+        ],
+        [
+          "Kill with Kindness",
+          1
+        ]
+      ]
+    },
+    "minHours": 3
+  },
+  {
+    "id": "healing-directives",
+    "name": "Healing Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 4,
+    "hours": 72,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Knowledge: Xenology": 1,
+        "Medicine": 2
+      },
+      "choose": null,
+      "talents": [
+        [
+          "Bacta Specialist",
+          1
+        ],
+        [
+          "Surgeon",
+          1
+        ]
+      ]
+    },
+    "minHours": 4
+  },
+  {
+    "id": "slicing-directives",
+    "name": "Slicing Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 4,
+    "hours": 96,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Computers": 2,
+        "Skulduggery": 1
+      },
+      "choose": null,
+      "talents": [
+        [
+          "Bypass Security",
+          1
+        ],
+        [
+          "Codebreaker",
+          1
+        ],
+        [
+          "Defensive Slicing",
+          1
+        ]
+      ]
+    },
+    "minHours": 4
+  },
+  {
+    "id": "command-and-control-directives",
+    "name": "Command and Control Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 5,
+    "hours": 168,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Computers": 2
+      },
+      "choose": [
+        "all",
+        2,
+        "Knowledge"
+      ],
+      "talents": [
+        [
+          "Know-It-All",
+          1
+        ],
+        [
+          "Thorough Assessment",
+          1
+        ]
+      ]
+    },
+    "minHours": 5
+  },
+  {
+    "id": "elimination-directives",
+    "name": "Elimination Directives",
+    "category": "directive",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Computers"
+    ],
+    "difficulty": 5,
+    "hours": 168,
+    "itemType": "directive",
+    "featureTable": "directive",
+    "profile": {
+      "skills": {
+        "Cool": 2,
+        "Knowledge: Xenology": 1,
+        "Mechanics": 1,
+        "Stealth": 2
+      },
+      "choose": [
+        3,
+        4,
+        "Combat"
+      ],
+      "talents": [
+        [
+          "Adversary",
+          2
+        ],
+        [
+          "Lethal Blows",
+          3
+        ]
+      ]
+    },
+    "minHours": 5
+  },
+  {
+    "id": "landspeeder",
+    "name": "Landspeeder",
+    "category": "frame",
+    "parts": 500,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 2,
+      "hullTrauma": 6,
+      "maxAltitude": "20 m",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 5,
+      "passengers": 2,
+      "hardpoints": 8,
+      "maxSpeed": 5,
+      "weapons": []
+    }
+  },
+  {
+    "id": "speederbike",
+    "name": "Speederbike",
+    "category": "frame",
+    "parts": 250,
+    "rarity": 1,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 12,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 2,
+      "hullTrauma": 3,
+      "maxAltitude": "15 m",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 1,
+      "passengers": 0,
+      "hardpoints": 6,
+      "maxSpeed": 5,
+      "weapons": []
+    }
+  },
+  {
+    "id": "airspeeder",
+    "name": "Airspeeder",
+    "category": "frame",
+    "parts": 1000,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 24,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 2,
+      "hullTrauma": 5,
+      "maxAltitude": "100 km",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 5,
+      "passengers": 2,
+      "hardpoints": 8,
+      "maxSpeed": 5,
+      "weapons": []
+    }
+  },
+  {
+    "id": "corellian-cargo-shuttle",
+    "name": "Corellian Cargo Shuttle",
+    "category": "frame",
+    "parts": 20000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 3,
+      "hullTrauma": 10,
+      "maxAltitude": "",
+      "sensor": "Close",
+      "crew": "1 pilot, 1 crew",
+      "encumbrance": 27,
+      "passengers": 5,
+      "hardpoints": 11,
+      "maxSpeed": 5,
+      "weapons": [
+        "Twin Light Laser Cannon",
+        "Light Laser Cannon"
+      ]
+    }
+  },
+  {
+    "id": "freighter",
+    "name": "Freighter",
+    "category": "frame",
+    "parts": 50000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 240,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 4,
+      "hullTrauma": 35,
+      "maxAltitude": "",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 100,
+      "passengers": 4,
+      "hardpoints": 10,
+      "maxSpeed": 4,
+      "weapons": []
+    }
+  },
+  {
+    "id": "shuttle",
+    "name": "Shuttle",
+    "category": "frame",
+    "parts": 75000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 240,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 4,
+      "hullTrauma": 25,
+      "maxAltitude": "",
+      "sensor": "Short",
+      "crew": "1 pilot",
+      "encumbrance": 50,
+      "passengers": 10,
+      "hardpoints": 10,
+      "maxSpeed": 4,
+      "weapons": []
+    }
+  },
+  {
+    "id": "starfighter",
+    "name": "Starfighter",
+    "category": "frame",
+    "parts": 10000,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 3,
+      "hullTrauma": 8,
+      "maxAltitude": "",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 2,
+      "passengers": 0,
+      "hardpoints": 7,
+      "maxSpeed": 6,
+      "weapons": []
+    }
+  },
+  {
+    "id": "walker",
+    "name": "Walker",
+    "category": "frame",
+    "parts": 5000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 3,
+      "hullTrauma": 15,
+      "maxAltitude": "",
+      "sensor": "Close",
+      "crew": "1 pilot",
+      "encumbrance": 2,
+      "passengers": 0,
+      "hardpoints": 9,
+      "maxSpeed": 6,
+      "weapons": []
+    }
+  },
+  {
+    "id": "corvette",
+    "name": "Corvette",
+    "category": "frame",
+    "parts": 500000,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 480,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 5,
+      "hullTrauma": 45,
+      "maxAltitude": "",
+      "sensor": "Medium",
+      "crew": "100 crew",
+      "encumbrance": 500,
+      "passengers": 200,
+      "hardpoints": 12,
+      "maxSpeed": 3,
+      "weapons": []
+    }
+  },
+  {
+    "id": "frigate",
+    "name": "Frigate",
+    "category": "frame",
+    "parts": 1000000,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 480,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 6,
+      "hullTrauma": 80,
+      "maxAltitude": "",
+      "sensor": "Long",
+      "crew": "500 crew",
+      "encumbrance": 1000,
+      "passengers": 250,
+      "hardpoints": 15,
+      "maxSpeed": 3,
+      "weapons": []
+    }
+  },
+  {
+    "id": "heavy-cruiser",
+    "name": "Heavy Cruiser",
+    "category": "frame",
+    "parts": 2500000,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 1200,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 7,
+      "hullTrauma": 95,
+      "maxAltitude": "",
+      "sensor": "Long",
+      "crew": "2,000 crew",
+      "encumbrance": 5000,
+      "passengers": 200,
+      "hardpoints": 16,
+      "maxSpeed": 3,
+      "weapons": []
+    }
+  },
+  {
+    "id": "destroyer",
+    "name": "Destroyer",
+    "category": "frame",
+    "parts": 50000000,
+    "rarity": 6,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 1200,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 8,
+      "hullTrauma": 125,
+      "maxAltitude": "",
+      "sensor": "Long",
+      "crew": "30,000 crew",
+      "encumbrance": 10000,
+      "passengers": 5000,
+      "hardpoints": 17,
+      "maxSpeed": 2,
+      "weapons": []
+    }
+  },
+  {
+    "id": "space-station",
+    "name": "Space Station",
+    "category": "frame",
+    "parts": 50000000,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 2400,
+    "itemType": "component",
+    "featureTable": "frame",
+    "profile": {
+      "silhouette": 8,
+      "hullTrauma": 150,
+      "maxAltitude": "",
+      "sensor": "Long",
+      "crew": "60,000+ crew",
+      "encumbrance": 100000,
+      "passengers": 40000,
+      "hardpoints": 50,
+      "maxSpeed": 0,
+      "weapons": []
+    }
+  },
+  {
+    "id": "single-ion-coil",
+    "name": "Single Ion Coil",
+    "category": "engine",
+    "parts": 500,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 1,
+    "hours": 24,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 2,
+      "speed": 1,
+      "defense": {
+        "fore": 0,
+        "port": 0,
+        "starboard": 0,
+        "aft": 0
+      },
+      "sstPerSil": 3,
+      "mods": [
+        [
+          "Increase Speed by 1 (to Max of 6)",
+          3
+        ],
+        [
+          "Increase System Strain by Silhouette",
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "electron-baffled-engine",
+    "name": "Electron Baffled Engine",
+    "category": "engine",
+    "parts": 1000,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 48,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 4,
+      "speed": 2,
+      "defense": {
+        "fore": 0,
+        "port": 0,
+        "starboard": 0,
+        "aft": 2
+      },
+      "sstPerSil": 5,
+      "mods": [
+        [
+          "Increase Speed by 2 (to Max of 6)",
+          2
+        ],
+        [
+          "Increase System Strain by Silhouette",
+          2
+        ],
+        [
+          "Increase Aft Defense by 1",
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ion-turbine-engine",
+    "name": "Ion Turbine Engine",
+    "category": "engine",
+    "parts": 2000,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 48,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 3,
+      "speed": 1,
+      "defense": {
+        "fore": 1,
+        "port": 0,
+        "starboard": 0,
+        "aft": 0
+      },
+      "sstPerSil": 10,
+      "mods": [
+        [
+          "Increase Speed by 1 (to Max of 6)",
+          1
+        ],
+        [
+          "Increase System Strain by Silhouette",
+          5
+        ],
+        [
+          "Increase Fore Defense by 1",
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fusial-thrust-engine",
+    "name": "Fusial Thrust Engine",
+    "category": "engine",
+    "parts": 2500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 60,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 3,
+      "speed": 3,
+      "defense": {
+        "fore": 1,
+        "port": 0,
+        "starboard": 0,
+        "aft": 0
+      },
+      "sstPerSil": 4,
+      "mods": [
+        [
+          "Increase Speed by 1 (to Max of 6)",
+          2
+        ],
+        [
+          "Increase Aft Defense by 1",
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "high-performance-repulsor-cluster",
+    "name": "High-performance Repulsor Cluster",
+    "category": "engine",
+    "parts": 3000,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 120,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 4,
+      "speed": 4,
+      "defense": {
+        "fore": 1,
+        "port": 1,
+        "starboard": 1,
+        "aft": 1
+      },
+      "sstPerSil": 5,
+      "mods": [
+        [
+          "Increase Speed by 1 (to Max of 6)",
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ion-drive-array",
+    "name": "Ion Drive Array",
+    "category": "engine",
+    "parts": 5250,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 120,
+    "itemType": "component",
+    "featureTable": "engine",
+    "profile": {
+      "hardpoints": 4,
+      "speed": 4,
+      "defense": {
+        "fore": 0,
+        "port": 0,
+        "starboard": 0,
+        "aft": 0
+      },
+      "sstPerSil": 2,
+      "mods": [
+        [
+          "Increase Speed by 1 (to Max of 6)",
+          2
+        ],
+        [
+          "Increase System Strain by Silhouette",
+          1
+        ],
+        [
+          "Increase Fore Defense by 1",
+          1
+        ],
+        [
+          "Increase Aft Defense by 1",
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "id": "expanded-capacity-holds",
+    "name": "Expanded-Capacity Holds",
+    "category": "hull",
+    "parts": 500,
+    "rarity": 2,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "component",
+    "featureTable": "hull",
+    "profile": {
+      "hardpoints": 4,
+      "armour": 1,
+      "handling": -2,
+      "encumbrance": 25,
+      "passengers": 25,
+      "mods": [
+        [
+          "Increase Armor by 1",
+          2
+        ],
+        [
+          "Increase Encumbrance Capacity by Silhouette",
+          10
+        ],
+        [
+          "Increase Passenger Capacity by Silhouette",
+          8
+        ]
+      ]
+    },
+    "perSilhouette": true
+  },
+  {
+    "id": "lightly-armored-hull",
+    "name": "Lightly Armored Hull",
+    "category": "hull",
+    "parts": 500,
+    "rarity": 4,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 48,
+    "itemType": "component",
+    "featureTable": "hull",
+    "profile": {
+      "hardpoints": 3,
+      "armour": 1,
+      "handling": -1,
+      "encumbrance": 0,
+      "passengers": 0,
+      "mods": [
+        [
+          "Increase Armor by 1",
+          2
+        ],
+        [
+          "Increase Encumbrance Capacity by Silhouette",
+          1
+        ],
+        [
+          "Increase Passenger Capacity by 1",
+          2
+        ],
+        [
+          "Increase Handling by 1",
+          1
+        ]
+      ]
+    },
+    "perSilhouette": true
+  },
+  {
+    "id": "sleek-carapace",
+    "name": "Sleek Carapace",
+    "category": "hull",
+    "parts": 450,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "component",
+    "featureTable": "hull",
+    "profile": {
+      "hardpoints": 2,
+      "armour": 0,
+      "handling": 2,
+      "encumbrance": 0,
+      "passengers": 0,
+      "mods": [
+        [
+          "Increase Armor by 1",
+          1
+        ],
+        [
+          "Increase Aft Defense by 1",
+          1
+        ],
+        [
+          "Increase Handling by 1",
+          1
+        ]
+      ]
+    },
+    "perSilhouette": true
+  },
+  {
+    "id": "combat-plating",
+    "name": "Combat Plating",
+    "category": "hull",
+    "parts": 1500,
+    "rarity": 7,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 96,
+    "itemType": "component",
+    "featureTable": "hull",
+    "profile": {
+      "hardpoints": 5,
+      "armour": 3,
+      "handling": -3,
+      "encumbrance": 0,
+      "passengers": 0,
+      "mods": [
+        [
+          "Increase Armor by 1",
+          3
+        ],
+        [
+          "Special Rule (Massive +1)",
+          1
+        ],
+        [
+          "Increase Aft Defense by 1",
+          1
+        ],
+        [
+          "Increase Hull Trauma Threshold by Silhouette",
+          2
+        ]
+      ]
+    },
+    "perSilhouette": true
+  },
+  {
+    "id": "deflective-plating",
+    "name": "Deflective Plating",
+    "category": "hull",
+    "parts": 700,
+    "rarity": 5,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 72,
+    "itemType": "component",
+    "featureTable": "hull",
+    "profile": {
+      "hardpoints": 4,
+      "armour": 2,
+      "handling": -2,
+      "encumbrance": 0,
+      "passengers": 0,
+      "mods": [
+        [
+          "Increase Armor by 1",
+          2
+        ],
+        [
+          "Increase Fore Defense by 1",
+          1
+        ],
+        [
+          "Increase Hull Trauma Threshold by Silhouette",
+          1
+        ]
+      ]
+    },
+    "perSilhouette": true
+  },
+  {
+    "id": "assembly-of-a-silhouette-0-1-vehicle",
+    "name": "Assembly of a Silhouette 0-1 Vehicle",
+    "category": "assembly",
+    "parts": 0,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 2,
+    "hours": 24,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 0,
+      "silMax": 1,
+      "team": ""
+    }
+  },
+  {
+    "id": "assembly-of-a-silhouette-2-vehicle",
+    "name": "Assembly of a Silhouette 2 Vehicle",
+    "category": "assembly",
+    "parts": 1000,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 48,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 2,
+      "silMax": 2,
+      "team": ""
+    }
+  },
+  {
+    "id": "assembly-of-a-silhouette-3-vehicle",
+    "name": "Assembly of a Silhouette 3 Vehicle",
+    "category": "assembly",
+    "parts": 10000,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 120,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 3,
+      "silMax": 3,
+      "team": ""
+    }
+  },
+  {
+    "id": "assembly-of-a-silhouette-4-vehicle",
+    "name": "Assembly of a Silhouette 4 Vehicle",
+    "category": "assembly",
+    "parts": 25000,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 240,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 4,
+      "silMax": 4,
+      "team": "a team of 5 or more"
+    }
+  },
+  {
+    "id": "assembly-of-a-silhouette-5-6-vehicle",
+    "name": "Assembly of a Silhouette 5-6 Vehicle",
+    "category": "assembly",
+    "parts": 100000,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 4,
+    "hours": 1200,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 5,
+      "silMax": 6,
+      "team": "a team of 100 or more"
+    }
+  },
+  {
+    "id": "assembly-of-a-silhouette-7-9-vehicle",
+    "name": "Assembly of a Silhouette 7-9 Vehicle",
+    "category": "assembly",
+    "parts": 2000000,
+    "rarity": 0,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 5,
+    "hours": 2400,
+    "itemType": "vehicle",
+    "featureTable": "assembly",
+    "profile": {
+      "silMin": 7,
+      "silMax": 9,
+      "team": "a team of 5,000 or more"
+    }
+  },
+  {
+    "id": "equipment-scale-vehicle",
+    "name": "Equipment-scale Vehicle",
+    "category": "eqvehicle",
+    "parts": 1000,
+    "rarity": 1,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 16,
+    "itemType": "gear",
+    "featureTable": "eqvehicle",
+    "profile": {
+      "encumbrance": 0,
+      "effect": "A jetpack, foot speeder, rocket or jump boots, or a repulsor pack. Drag the item it copies to keep its stats."
+    }
+  }
+]
