@@ -1,10 +1,12 @@
 // Document writes for Apply and End. They run on the GM's client (players reach it through the socket),
 // because targets are usually other players' actors and the Destiny pool is a world setting.
-import { ID, MELD_LABEL, forceTalents, naturalRank, masteryChange } from "./rules.js";
+import { ID, MELD, MELD_LABEL, limits, forceTalents, meldOptions, naturalRank, masteryChange } from "./rules.js";
 
 const EFFECT_NAME = "Battle Meditation";
 const n = (v) => Number(v) || 0;
 const pending = new Map();
+const claims = new Map(); // reqId -> { mine, best }: lowest claim among the GM user's clients runs the request
+const CLAIM_MS = 250;
 let queue = Promise.resolve();
 
 /**
@@ -45,7 +47,20 @@ export function registerSocket() {
       pending.delete(msg.reqId); clearTimeout(p.timer);
       return msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.error));
     }
+    if (msg?.type === "claim") {
+      if (!game.users.get(senderId)?.isGM) return;
+      const c = claimFor(msg.reqId);
+      c.best = Math.min(c.best, Number(msg.nonce));
+      return;
+    }
     if (msg?.type !== "request" || !game.users.activeGM?.isSelf || !OPS[msg.action]) return;
+    // the GM user can be logged in from two windows, and isSelf is true in both: only one may run the request
+    const c = claimFor(msg.reqId);
+    c.mine = Math.random();
+    c.best = Math.min(c.best, c.mine);
+    game.socket.emit(`module.${ID}`, { type: "claim", reqId: msg.reqId, nonce: c.mine });
+    await new Promise((r) => setTimeout(r, CLAIM_MS));
+    if (c.best < c.mine) return;
     const reply = (body) => game.socket.emit(`module.${ID}`, { type: "response", reqId: msg.reqId, ...body });
     try {
       const user = game.users.get(senderId);
@@ -56,6 +71,17 @@ export function registerSocket() {
       reply({ ok: false, error: err.message });
     }
   });
+}
+
+/** Claim record for a request; a claim can arrive before the request itself. Dropped after a few seconds. */
+function claimFor(reqId) {
+  let c = claims.get(reqId);
+  if (!c) {
+    c = { mine: Infinity, best: Infinity };
+    claims.set(reqId, c);
+    setTimeout(() => claims.delete(reqId), 5000);
+  }
+  return c;
 }
 
 async function casterFor(uuid, user) {
@@ -111,20 +137,23 @@ async function addMeld(actor, talent, casterUuid, { ownsTalent = false } = {}) {
 
 /**
  * Apply. data: { casterUuid, targets: [uuid], successes, skill: {key, rank}|null,
- * talent: {name, ranked, rank, source}|null, commit, strain, destiny, summary }
+ * talent: {name}|null, commit, strain, summaryRows }. Upgrades the caster hasn't learned are ignored.
  */
 async function apply(data, user) {
   const caster = await casterFor(data.casterUuid, user);
   if (activeState(caster)) throw new Error(`${caster.name} already has Battle Meditation running. End it first.`);
-  if (data.destiny && n(game.settings.get("starwarsffg", "dPoolLight")) < 1) throw new Error("No light side Destiny point to flip for Battle Meld.");
+  const lim = limits(caster);
+  if (data.skill && !lim.mastery) throw new Error(`${caster.name} has not learned Mastery.`);
+  if (data.talent && !lim.meld) throw new Error(`${caster.name} has no ${MELD}.`);
 
   const targets = (await Promise.all(data.targets.map((u) => fromUuid(u)))).filter(Boolean);
-  // a Meld copy may only come from an item the caster or a target holds, not any item the requester can name
-  const itemUuid = data.talent?.source?.itemUuid;
-  if (itemUuid) {
-    const owner = (await fromUuid(itemUuid))?.parent?.uuid;
-    if (owner !== caster.uuid && !targets.some((a) => a.uuid === owner)) throw new Error("That talent does not belong to the caster or a target.");
-  }
+  // the request names the talent only: its rank and the item or spec talent to copy come from the caster's and
+  // targets' own talents, so a request can't hand anyone an invented talent or modifiers
+  const talent = data.talent ? meldOptions([caster, ...targets]).find((t) => t.name === data.talent.name) : null;
+  if (data.talent && !talent) throw new Error("That talent does not belong to the caster or a target.");
+  const destiny = !!talent;
+  if (destiny && n(game.settings.get("starwarsffg", "dPoolLight")) < 1) throw new Error("No light side Destiny point to flip for Battle Meld.");
+  const successes = data.successes === 2 && lim.strength ? 2 : 1;
   const summaryRows = Array.isArray(data.summaryRows) ? data.summaryRows.filter((r) => Array.isArray(r) && r.length === 2).map(([k, v]) => [String(k), String(v)]) : [];
 
   // Written before any target changes, so a failure part way still leaves End to clean up what was made
@@ -132,7 +161,7 @@ async function apply(data, user) {
 
   for (const actor of targets) {
     const changes = Object.keys(actor.system.skills ?? {}).map((key) => ({
-      key: `system.skills.${key}.success`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(data.successes),
+      key: `system.skills.${key}.success`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(successes),
     }));
     const flag = { source: caster.uuid };
     const natural = data.skill ? naturalRank(actor, data.skill.key) : 0;
@@ -143,22 +172,22 @@ async function apply(data, user) {
     await actor.createEmbeddedDocuments("ActiveEffect", [{
       name: EFFECT_NAME, img: "icons/svg/aura.svg", origin: caster.uuid, changes, flags: { [ID]: flag },
     }]);
-    if (data.talent) {
-      const own = forceTalents(actor).get(data.talent.name);
-      if (!own || (data.talent.ranked && own.rank < data.talent.rank)) {
-        await addMeld(actor, data.talent, caster.uuid, { ownsTalent: !!own });
+    if (talent) {
+      const own = forceTalents(actor).get(talent.name);
+      if (!own || (talent.ranked && own.rank < talent.rank)) {
+        await addMeld(actor, talent, caster.uuid, { ownsTalent: !!own });
       }
     }
   }
 
   const fp = caster.system.stats?.forcePool;
   const update = {};
-  const committed = data.commit ? 3 : 0;
+  const committed = data.commit && lim.duration ? 3 : 0;
   if (committed) update["system.stats.forcePool.value"] = n(caster._source.system.stats?.forcePool?.value) + committed;
-  if (data.strain) update["system.stats.strain.value"] = n(caster._source.system.stats?.strain?.value) + 4;
+  if (data.strain && lim.planetary) update["system.stats.strain.value"] = n(caster._source.system.stats?.strain?.value) + 4;
   update[`flags.${ID}.active.committed`] = committed;
   await caster.update(update);
-  if (data.destiny) {
+  if (destiny) {
     await game.settings.set("starwarsffg", "dPoolLight", n(game.settings.get("starwarsffg", "dPoolLight")) - 1);
     await game.settings.set("starwarsffg", "dPoolDark", n(game.settings.get("starwarsffg", "dPoolDark")) + 1);
   }

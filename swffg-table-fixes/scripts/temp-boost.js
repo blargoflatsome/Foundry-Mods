@@ -24,13 +24,15 @@ export function tempBoosts(actor, { includeDisabled = false } = {}) {
 
 // One write at a time per actor: two quick clicks would otherwise both find no effect and create two.
 const pending = new Map();
-function setBoost(actor, characteristic, amount) {
-  const run = (pending.get(actor.uuid) ?? Promise.resolve()).then(() => writeBoost(actor, characteristic, amount));
+function stepBoost(actor, characteristic, step) {
+  const run = (pending.get(actor.uuid) ?? Promise.resolve()).then(() => writeBoost(actor, characteristic, step));
   pending.set(actor.uuid, run.catch(() => {}));
   return run;
 }
 
-async function writeBoost(actor, characteristic, amount) {
+async function writeBoost(actor, characteristic, step) {
+  // read when the write runs, not when the sheet rendered, so a second quick click adds to the first
+  const amount = (tempBoosts(actor)[characteristic] ?? 0) + step;
   // keep the other boosts of a disabled effect: clicking a control re-enables it rather than dropping them
   const boosts = { ...tempBoosts(actor, { includeDisabled: true }), [characteristic]: amount };
   const changes = [];
@@ -101,7 +103,7 @@ export function registerTempBoost() {
         const btn = ev.target.closest(".swtf-temp-btn");
         if (!btn) return;
         ev.preventDefault();
-        setBoost(actor, c, temp + Number(btn.dataset.step));
+        stepBoost(actor, c, Number(btn.dataset.step));
       });
     }
   });
