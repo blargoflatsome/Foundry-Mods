@@ -16,7 +16,8 @@
     ],
     "once": false,
     "apply": [],
-    "text": "If the gadget is Encumbrance 3 or smaller, add ■ to checks other characters make to find it on the wearer’s person (to a maximum of ■■■)."
+    "text": "If the gadget is Encumbrance 3 or smaller, add ■ to checks other characters make to find it on the wearer’s person (to a maximum of ■■■).",
+    "max": 3
   },
   {
     "id": "efficient-construction",

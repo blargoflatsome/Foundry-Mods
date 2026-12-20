@@ -1,6 +1,6 @@
 // The Craft window: choose a template, roll, spend Advantage and Triumph, create the item.
 import { ID, buildPool, rollCraft, skillData, skillLabel, itemData, itemFrom, itemQualities, itemSummary, finishItem, createItem, credits, addCredits, known, setKnown, schematicCount } from "./adapter.js";
-import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned, assemblyFor, skillsOfType, blastRules } from "./rules.js";
+import { loadData, spent, blocked, convertLight, featureLimit, costOrder, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned, assemblyFor, skillsOfType, blastRules } from "./rules.js";
 import { CATEGORIES, gameDay } from "./logdata.js";
 import { writeLog } from "./log.js";
 import { openSchematics } from "./windows.js";
@@ -155,10 +155,12 @@ class CraftWindow extends ApplicationV2 {
   }
   /** Limits on features that depend on the craft (Layered Plating up to the silhouette). */
   get limits() { return { silhouette: this.template.silhouette }; }
-  /** Special Quality rows from every feature table used by templates of this item type. */
+  /**
+   * Special Quality rows from other tables this template may take: Ordnance specials on Ranged templates, since
+   * grenades, mines and missiles are Ranged templates in Notion. Hilts, Melee and other tables get only their own.
+   */
   get specialRows() {
-    const tables = new Set(this.data.templates.filter((t) => t.itemType === this.template.itemType).map((t) => t.featureTable));
-    return [...tables].flatMap((t) => this.data.tables[t] ?? []).filter((f) => f.special);
+    return this.template.featureTable === "ranged" ? (this.data.tables.ordnance ?? []).filter((f) => f.special) : [];
   }
 
   async _renderHTML() {
@@ -174,6 +176,12 @@ class CraftWindow extends ApplicationV2 {
     root.querySelectorAll("[data-action]").forEach((el) => el.addEventListener("click", (ev) => this.onAction(ev, el)));
     root.querySelectorAll('a[role="button"]').forEach((el) => el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") this.onAction(ev, el); }));
     root.querySelectorAll("[data-field]").forEach((el) => el.addEventListener("change", () => this.onField(el)));
+    // The name on the spend step updates as it's typed, without a re-render that would drop the focus.
+    root.querySelectorAll("[data-name-input]").forEach((el) => el.addEventListener("input", () => {
+      this.s.name = el.value.trim();
+      const label = root.querySelector("[data-create-name]");
+      if (label) label.textContent = this.s.name || this.template.name;
+    }));
     if (this.dropBound) return; // the window element survives re-renders, so bind once
     this.dropBound = true;
     root.addEventListener("dragover", (ev) => ev.preventDefault());
@@ -221,11 +229,19 @@ class CraftWindow extends ApplicationV2 {
     if (a === "buy") {
       const feature = this.features.find((f) => f.id === el.dataset.feature);
       const cost = feature.costs[Number(el.dataset.cost)];
-      if (blocked(feature, cost, this.s.picks, this.s.results, this.limits)) return;
+      if (blocked(feature, cost, this.s.picks, this.s.results, this.spendLimits())) return;
       const choice = await choiceFor(feature, this); // skill, talent or quirk features ask which (spec: Phase 4 decisions)
       if (choice === null) return;
       this.s.picks.push({ feature, cost, choice });
+    } else if (a === "convert" || a === "unconvert") {
+      const next = convertLight(this.s.results, a === "convert" ? 1 : -1, this.s.picks);
+      if (!next) return ui.notifications.warn(a === "convert" ? "No unspent light pip to convert." : "That Advantage is spent: remove a feature first.");
+      this.s.results = next;
     } else if (a === "unbuy") this.s.picks.splice(Number(el.dataset.index), 1);
+    else if (a === "unbuy-one") {
+      const i = this.s.picks.findLastIndex((p) => p.feature.id === el.dataset.feature); // the most recent purchase
+      if (i >= 0) this.s.picks.splice(i, 1);
+    }
     else if (a === "create") return this.create();
     else if (a === "clear") {
       this.source = null;
@@ -295,7 +311,7 @@ class CraftWindow extends ApplicationV2 {
         ${broke ? `<p class="warn">${esc(this.actor.name)} needs ${t.parts} credits for the materials.</p>` : ""}
         <p class="hint">A Triumph can pay for an Advantage cost. ${money} Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
       </section>
-      <footer><button type="button" data-action="roll" ${missing || needs || noncraft || broke || stage.why ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll ${this.kind === "directive" ? "programming" : this.kind === "vehicle" ? "assembly" : "construction"} check</button>
+      <footer class="swcraft-choose-footer"><button type="button" class="swcraft-roll" data-action="roll" ${missing || needs || noncraft || broke || stage.why ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll ${this.kind === "directive" ? "programming" : this.kind === "vehicle" ? "assembly" : "construction"} check</button>
         <button type="button" data-action="schematics"><i class="fas fa-scroll"></i> Schematics</button>
         <button type="button" data-action="projects"><i class="fas fa-diagram-project"></i> Projects</button>
         <button type="button" data-action="mods"><i class="fas fa-screwdriver-wrench"></i> Mods</button></footer>`;
@@ -323,11 +339,26 @@ class CraftWindow extends ApplicationV2 {
     this.render();
   }
 
+  /** The roll's symbols; Advantage, Triumph and Light pips show what's left after the picks. */
   resultsHTML() {
     const r = this.s.results;
-    const used = spent(this.s.picks, r);
-    const box = (k, label) => `<span class="swcraft-res"><b>${label}</b> ${r[k] ?? 0}${k in used ? ` <small>(${(r[k] ?? 0) - used[k]} left)</small>` : ""}</span>`;
-    return `<div class="swcraft-results">${box("success", "Success")}${box("advantage", "Advantage")}${box("triumph", "Triumph")}${box("threat", "Threat")}${box("despair", "Despair")}</div>`;
+    const used = spent(this.s.picks ?? [], r);
+    const pill = (k, label, spendable) => {
+      const have = r[k] ?? 0;
+      if (!spendable) return `<span class="swcraft-pill swcraft-pill-${k}"><b>${have}</b> ${label}</span>`;
+      const left = have - (used[k] ?? 0);
+      return `<span class="swcraft-pill swcraft-pill-${k}${left ? "" : " empty"}"><b>${left}</b> ${label} <small>of ${have} left</small></span>`;
+    };
+    const spend = this.s.step === "spend";
+    const conv = r.converted ?? 0;
+    const pips = (r.light ?? 0) + conv;
+    // Spec: Spend step. Each Light pip can become one Advantage; − undoes it while that Advantage is unspent.
+    const convert = spend && pips ? `<div class="swcraft-convert"><span>Light pips into Advantage</span>
+        <button type="button" class="swcraft-icon" data-action="unconvert" ${conv ? "" : "disabled"} aria-label="Turn one Advantage back into a light pip"><i class="fas fa-minus"></i></button>
+        <b>${conv} / ${pips}</b>
+        <button type="button" class="swcraft-icon" data-action="convert" ${r.light - used.light > 0 ? "" : "disabled"} aria-label="Convert one light pip into an Advantage"><i class="fas fa-plus"></i></button></div>` : "";
+    const note = !spend && conv ? ` <small>(${conv} from light pips)</small>` : "";
+    return `<div class="swcraft-results">${pill("success", "Success", false)}${pill("advantage", "Advantage", spend)}${note}${pill("triumph", "Triumph", spend)}${pips ? pill("light", "Light pips", spend) : ""}${pill("threat", "Threat", false)}${pill("despair", "Despair", false)}</div>${convert}`;
   }
 
   /** The item as it will be created with the current picks. */
@@ -343,27 +374,57 @@ class CraftWindow extends ApplicationV2 {
     return { data, ...applyFeatures(data, this.s.picks, base) };
   }
 
-  /** Step 2: spend Advantage and Triumph on the feature table. */
+  /** Spend limits for the current picks: silhouette caps plus the item as it stands, for "to a maximum of" values. */
+  spendLimits() {
+    const { data, qualities } = this.preview();
+    return { ...this.limits, preview: { data, qualities } };
+  }
+
+  /** Step 2: spend Advantage and Triumph on the feature table, cheapest Advantage cost first (spec: Spend step). */
   spendHTML() {
     const r = this.s.results;
     const t = this.template;
-    const rows = this.features.filter((f) => f.side === "positive").map((f) => {
+    const limits = this.spendLimits();
+    const ordered = this.features.filter((f) => f.side === "positive").sort((a, b) => costOrder(a) - costOrder(b) || a.name.localeCompare(b.name));
+    const rows = ordered.map((f) => {
+      const name = esc(f.name);
       const owned = this.s.picks.filter((p) => p.feature.id === f.id).length;
-      const buttons = f.costs.map((c, i) => {
-        const why = blocked(f, c, this.s.picks, r, this.limits);
-        return `<button type="button" data-action="buy" data-feature="${esc(f.id)}" data-cost="${i}" ${why ? `disabled title="${esc(why)}"` : ""} aria-label="Buy ${esc(f.name)} for ${esc(costLabel(c))}">${esc(costLabel(c))}</button>`;
-      }).join("");
-      return `<li class="${owned ? "owned" : ""}"><div><b>${esc(f.name)}</b>${owned ? ` ×${owned}` : ""}${f.once ? ' <small>(once)</small>' : ""}<div class="hint">${esc(f.text)}</div></div><div class="swcraft-buy">${buttons}</div></li>`;
+      const max = featureLimit(f, this.s.picks, limits);
+      const full = owned >= max;
+      const group = !owned && f.group && this.s.picks.some((p) => p.feature.group === f.group);
+      const tag = max === 0 ? "" : max === 1 ? "Once" : max < Infinity ? `Up to ${max}` : "Repeatable";
+      const count = owned ? `<span class="swcraft-owned">
+          <button type="button" class="swcraft-icon" data-action="unbuy-one" data-feature="${esc(f.id)}" aria-label="Remove one ${name}"><i class="fas fa-minus"></i></button>
+          <b>${owned}${max < Infinity ? ` / ${max}` : ""}</b></span>` : "";
+      const buttons = full ? `<span class="swcraft-note">${max ? "Maximum reached" : "No effect on this item"}</span>`
+        : group ? '<span class="swcraft-note">Another option of this kind is chosen</span>'
+        : f.costs.map((c, i) => {
+          const why = blocked(f, c, this.s.picks, r, limits);
+          return `<button type="button" data-action="buy" data-feature="${esc(f.id)}" data-cost="${i}" ${why ? `disabled title="${esc(why)}"` : ""} aria-label="Add ${name} for ${esc(costLabel(c))}${why ? ` (${esc(why)})` : ""}"><i class="fas fa-plus"></i> ${esc(costLabel(c))}</button>`;
+        }).join("");
+      return `<li class="${owned ? "owned" : ""}${full || group ? " full" : ""}">
+        <div class="swcraft-feature-head"><b>${name}</b>${tag ? `<span class="swcraft-tag">${tag}</span>` : ""}${count}</div>
+        <div class="swcraft-buy">${buttons}</div>
+        <p class="swcraft-feature-text">${esc(f.text)}</p></li>`;
     }).join("");
-    const picks = this.s.picks.map((p, i) => `<li>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""} <small>(${esc(costLabel(p.cost))})</small> <a role="button" tabindex="0" data-action="unbuy" data-index="${i}" aria-label="Remove ${esc(p.feature.name)}"><i class="fas fa-xmark"></i></a></li>`).join("");
+    const picks = this.s.picks.map((p, i) => `<li><span>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""}</span><span class="swcraft-tag">${esc(costLabel(p.cost))}</span>
+      <button type="button" class="swcraft-icon" data-action="unbuy" data-index="${i}" aria-label="Remove ${esc(p.feature.name)}" title="Remove"><i class="fas fa-xmark"></i></button></li>`).join("");
     const { data, qualities, duplicate, specials } = this.preview();
     const back = refund(t, this.s.picks);
     const learn = this.learnText();
+    const left = spent(this.s.picks, r);
+    const budget = [["advantage", "AD"], ["triumph", "TR"], ["light", "LP"]].filter(([k]) => r[k]).map(([k, a]) => `${(r[k] ?? 0) - left[k]} ${a}`).join(", ");
     return `
-      <section>${this.resultsHTML()}</section>
+      <section>${this.resultsHTML()}<p class="hint">A Triumph can pay for an Advantage cost.${(r.light ?? 0) + (r.converted ?? 0) ? " Each light pip can be converted into an Advantage." : ""}</p></section>
       <section>
-        <h3>Chosen</h3>
-        ${picks ? `<ul class="swcraft-picks">${picks}</ul>` : '<p class="hint">Nothing yet.</p>'}
+        <div class="swcraft-form">
+          <label for="swc-final-name">Item name</label>
+          <input id="swc-final-name" type="text" maxlength="100" data-name-input value="${esc(this.s.name || t.name)}" placeholder="${esc(t.name)}">
+        </div>
+      </section>
+      <section class="swcraft-summary">
+        <h3>Chosen features${this.s.picks.length ? ` (${this.s.picks.length})` : ""}</h3>
+        ${picks ? `<ul class="swcraft-chosen">${picks}</ul>` : '<p class="hint">None yet. Add features from the list below; you can remove them here until you create the item.</p>'}
         <dl class="swcraft-stats">
           <dt>Result</dt><dd>${esc(profileText(data))}${duplicate ? ", 2 copies" : ""}</dd>
           ${this.kind === "item" ? `<dt>Qualities</dt><dd>${qualities.map((q) => esc(`${q.name} ${q.rank}`)).join(", ") || "None"}</dd>` : ""}
@@ -374,8 +435,11 @@ class CraftWindow extends ApplicationV2 {
           ${learn ? `<dt>Learn</dt><dd>${esc(learn)}</dd>` : ""}
         </dl>
       </section>
-      <section class="swcraft-features"><h3>Features</h3><ul>${rows}</ul></section>
-      <footer><button type="button" data-action="create"><i class="fas fa-hammer"></i> Create ${esc(this.s.name || t.name)}</button></footer>`;
+      <section class="swcraft-features">
+        <h3>Features <small>${budget ? `${esc(budget)} left` : "nothing left to spend"} · cheapest first</small></h3>
+        <ul>${rows}</ul>
+      </section>
+      <footer><button type="button" class="swcraft-roll" data-action="create"><i class="fas fa-hammer"></i> Create <span data-create-name>${esc(this.s.name || t.name)}</span></button></footer>`;
   }
 
   async create() {
@@ -386,7 +450,8 @@ class CraftWindow extends ApplicationV2 {
     const hours = craftHours(t, r.success, this.s.picks);
     const value = salePrice(t, this.s.picks, r);
     const date = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time, not UTC
-    const list = this.s.picks.map((p) => `<li>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""} (${esc(costLabel(p.cost))})</li>`).join("");
+    const conv = r.converted ? `<li>${r.converted} light pip${r.converted > 1 ? "s" : ""} converted to Advantage</li>` : "";
+    const list = conv + this.s.picks.map((p) => `<li>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""} (${esc(costLabel(p.cost))})</li>`).join("");
     const crafted = `<h3>Crafted by ${esc(this.actor.name)}</h3><p>Template: ${esc(t.name)}. Date: ${date}. Time: ${hours} hours.</p>${list ? `<ul>${list}</ul>` : ""}`;
     const flags = {
       template: t.id, crafter: this.actor.uuid, date, hours,
@@ -411,7 +476,7 @@ class CraftWindow extends ApplicationV2 {
     await this.learn();
     await writeLog(this.logEntry("Success", {
       id: logId, item: made.name, itemUuid: made.doc?.uuid ?? "", copies: made.copies ?? 1, hours, value: made.value ?? value, refund: back, learned: learn,
-      features: [...this.s.picks.map((p) => `${p.feature.name}${p.choice ? `: ${p.choice}` : ""} (${costLabel(p.cost)})`), ...(made.homeRules ?? []).map((n) => `${n} (home rule)`)].join("; "),
+      features: [...(r.converted ? [`${r.converted} light pip${r.converted > 1 ? "s" : ""} converted to Advantage`] : []), ...this.s.picks.map((p) => `${p.feature.name}${p.choice ? `: ${p.choice}` : ""} (${costLabel(p.cost)})`), ...(made.homeRules ?? []).map((n) => `${n} (home rule)`)].join("; "),
       project: made.project ?? "", ...(made.log ?? {}),
     }));
     for (const entry of made.summaries ?? []) await writeLog(entry);

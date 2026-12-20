@@ -342,7 +342,7 @@ def apply_ops(name, desc, table=""):
 
 def feature(name, desc, side="positive", table=""):
     f = {"id": slug(name), "name": name, "side": side, "costs": [],
-         "once": bool(re.search(r"only (be selected |be purchased )?once|selected only once|only on", desc)),
+         "once": bool(re.search(r"only (be selected |be purchased |be chosen )?once|selected only once|only on|once per item", desc)),
          "apply": apply_ops(name, desc, table), "text": desc}
     if table == "directive" and name == "Adaptive Programming":
         f["notMinion"] = True  # Crafting Guide: can't be applied to minion droids
@@ -355,6 +355,9 @@ def feature(name, desc, side="positive", table=""):
     cap = re.search(r"maximum of (\d+) additional", desc)
     if cap:
         f["max"] = int(cap.group(1))
+    dice = re.search(r"maximum of (■+)", desc)
+    if dice:
+        f["max"] = len(dice.group(1))  # one die per purchase (Unobtrusive, Compact)
     return f
 
 def features(folder, notion_type):

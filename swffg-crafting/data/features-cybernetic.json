@@ -90,6 +90,7 @@
     ],
     "once": false,
     "apply": [],
-    "text": "Add ■ to checks to determine that the character has the cybernetic installed (to a maximum of ■■■)."
+    "text": "Add ■ to checks to determine that the character has the cybernetic installed (to a maximum of ■■■).",
+    "max": 3
   }
 ]

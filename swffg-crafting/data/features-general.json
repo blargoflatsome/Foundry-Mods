@@ -213,7 +213,7 @@
         "triumph": 1
       }
     ],
-    "once": false,
+    "once": true,
     "apply": [],
     "text": "Make a single option from Imbue Item permanent once per item."
   },
@@ -276,7 +276,7 @@
         "triumph": 1
       }
     ],
-    "once": false,
+    "once": true,
     "apply": [],
     "text": "After working on the item, vehicle, or ship, the character's comprehension of its technology becomes deep enough to rebuild it even better. The device has its number of hard points increased by one. This cannot be selected more than once per item."
   },

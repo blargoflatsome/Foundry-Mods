@@ -33,6 +33,19 @@ export function spent(picks, results) {
 }
 
 /**
+ * The results with step light pips moved to Advantage (spec: Spend step, Light pips into Advantage); a negative step
+ * moves them back. Only Light pips go across, never Dark. Returns null when the picks would no longer be affordable.
+ */
+export function convertLight(results, step, picks = []) {
+  const converted = (results.converted ?? 0) + step;
+  if (converted < 0 || (results.light ?? 0) - step < 0) return null;
+  const next = { ...results, light: (results.light ?? 0) - step, advantage: (results.advantage ?? 0) + step, converted };
+  const used = spent(picks, next);
+  if (used.triumph > (next.triumph ?? 0) || used.light > next.light) return null;
+  return next;
+}
+
+/**
  * Why this purchase can't be made, or "" if it can. Checks once-only limits, maximums and what's left of each result.
  * limits: { silhouette } for features capped by the vehicle's silhouette (Layered Plating).
  */
@@ -42,6 +55,7 @@ export function blocked(feature, cost, picks, results, limits = {}) {
   if (feature.group && picks.some((p) => p.feature.group === feature.group && p.feature.id !== feature.id)) return "Only one of these";
   if (feature.max && owned >= feature.max) return `Maximum ${feature.max}`;
   if (feature.maxSilhouette && owned >= (limits.silhouette ?? Infinity)) return `Maximum ${limits.silhouette} (silhouette)`;
+  if (limits.preview && valueRoom(feature, limits.preview) === 0) return "Already at its maximum";
   const used = spent([...picks, { feature, cost }], results);
   if (used.triumph > (results.triumph ?? 0)) return cost.advantage ? "Not enough advantage or triumph" : "Not enough triumph";
   if (used.light > (results.light ?? 0)) return "Not enough light pips";
@@ -215,6 +229,42 @@ export function applyFeatures(data, picks, base = []) {
     }
   }
   return { qualities: [...qualities].map(([name, rank]) => ({ name, rank })), duplicate, specials, extras, flags };
+}
+
+/**
+ * How many more purchases still change a capped value ("to a maximum of 3", "to a minimum of 1"), given the item as it stands now
+ * (preview: { data, qualities } from applyFeatures). Infinity when the feature has no value cap.
+ */
+export function valueRoom(feature, { data, qualities }) {
+  const capped = feature.apply.filter((op) => (op.op === "quality" && op.max !== undefined)
+    || (op.op === "add" && ((op.value > 0 && op.max !== undefined) || (op.value < 0 && op.min !== undefined))));
+  if (!capped.length || capped.length !== feature.apply.length) return Infinity;
+  return Math.max(...capped.map((op) => {
+    if (op.op === "quality") {
+      const had = qualities.find((q) => q.name === op.name)?.rank;
+      if (had === undefined) return op.add > 0 ? 1 + Math.ceil(Math.max(0, op.max - op.rank) / op.add) : 1;
+      return op.add > 0 ? Math.max(0, Math.ceil((op.max - had) / op.add)) : 0;
+    }
+    const v = Number(foundry.utils.getProperty(data, op.stat === "damage" ? "system.damage.value" : op.path)) || 0;
+    const gap = op.value > 0 ? op.max - v : v - op.min; // "to a maximum of" or "to a minimum of"
+    return Math.max(0, Math.ceil(gap / Math.abs(op.value)));
+  }));
+}
+
+/** Most times a feature can be bought on this craft (Infinity when unlimited); limits as in blocked(). */
+export function featureLimit(feature, picks, limits = {}) {
+  const owned = picks.filter((p) => p.feature.id === feature.id).length;
+  const caps = [feature.once ? 1 : Infinity, feature.max || Infinity, feature.maxSilhouette ? limits.silhouette ?? Infinity : Infinity];
+  if (limits.preview) caps.push(owned + valueRoom(feature, limits.preview));
+  return Math.min(...caps);
+}
+
+/** Sort key for the feature table: fewest Advantage first, then Triumph-only and Light-pip costs (spec: Spend step). */
+export function costOrder(feature) {
+  const ad = Math.min(...feature.costs.map((c) => c.advantage ?? Infinity));
+  if (ad < Infinity) return ad;
+  const tr = Math.min(...feature.costs.map((c) => c.triumph ?? Infinity));
+  return tr < Infinity ? 100 + tr : 1000 + Math.min(...feature.costs.map((c) => c.light ?? 0));
 }
 
 /** Short cost label, e.g. "3 AD" or "1 TR". */

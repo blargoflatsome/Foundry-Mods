@@ -13,7 +13,8 @@
     ],
     "once": false,
     "apply": [],
-    "text": "If the gadget is Encumbrance 3 or smaller, add ■ to checks other characters make to find it on the wearer’s person (to a maximum of ■■■). [Special: On a personal-scale vehicle, the benefits of Compact are reduced by 1 for each point of Speed the character is traveling. E.g., a jetpack with Compact 3 gets the full benefit when it's not being used, but only gets ■■ at Speed 1, ■ at Speed 2, etc.]"
+    "text": "If the gadget is Encumbrance 3 or smaller, add ■ to checks other characters make to find it on the wearer’s person (to a maximum of ■■■). [Special: On a personal-scale vehicle, the benefits of Compact are reduced by 1 for each point of Speed the character is traveling. E.g., a jetpack with Compact 3 gets the full benefit when it's not being used, but only gets ■■ at Speed 1, ■ at Speed 2, etc.]",
+    "max": 3
   },
   {
     "id": "customized-controls",
@@ -96,7 +97,7 @@
         "triumph": 1
       }
     ],
-    "once": false,
+    "once": true,
     "apply": [],
     "text": "Increase the craft’s speed by 1. (This can only be chosen once.)"
   },

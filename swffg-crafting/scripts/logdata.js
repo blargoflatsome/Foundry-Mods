@@ -44,6 +44,20 @@ export function filterEntries(entries, { actor = "", category = "", project = ""
     && (!project || e.project === project) && (!from || e.date >= from) && (!to || e.date <= to));
 }
 
+/** Date range presets for the log window, in menu order. */
+export const RANGES = { week: "Last 7 days", month: "Last month", quarter: "Last 3 months", year: "Last 12 months", all: "All time", custom: "Custom dates" };
+
+/** { from, to } as YYYY-MM-DD (local time) for a preset; to is empty (today and later). */
+export function rangeDates(range, now = new Date()) {
+  const d = new Date(now);
+  if (range === "week") d.setDate(d.getDate() - 7);
+  else if (range === "month") d.setMonth(d.getMonth() - 1);
+  else if (range === "quarter") d.setMonth(d.getMonth() - 3);
+  else if (range === "year") d.setFullYear(d.getFullYear() - 1);
+  else return { from: "", to: "" };
+  return { from: d.toLocaleDateString("en-CA"), to: "" };
+}
+
 /** One CSV field, quoted when it holds a comma, quote or line break (RFC 4180). */
 function field(v) {
   const s = String(v ?? "");

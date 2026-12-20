@@ -19,7 +19,7 @@ Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 - If the GM turned on Deduct credits automatically, the material cost comes off your credits when you roll, so a failure loses them. Otherwise materials are settled with the GM at the table.
 - Roll construction check builds the pool from your characteristic, skill ranks and the sheet's skill modifiers, then opens the usual dice window. Add any talent dice the sheet doesn't apply, then roll. The roll posts to chat as normal.
 - On a failure the craft ends and the materials are lost.
-- On a success, spend Advantage and Triumph on the template's features (attachments use the General table). A Triumph can also pay for an Advantage cost, once your Advantage runs out. Costs, what you have left and once-only limits are checked as you go, and the window previews the finished item.
+- On a success, spend Advantage and Triumph on the template's features (attachments use the General table). A Triumph can also pay for an Advantage cost, once your Advantage runs out. If you rolled Force dice, use + under the results to turn each light pip into an Advantage (− turns it back while that Advantage is unspent); dark pips stay as they are. Features are listed cheapest first by Advantage cost. Each shows how often it can be taken (Once, Up to 3, Repeatable); limits written in the feature's text, like Accurate's "to a maximum of 3", count what the item already has. Remove a pick with its × in Chosen features or the − beside the feature, any time before you create the item. The window previews the finished item as you go.
 - Each extra success cuts 2 hours from the craft time, to 1 hour at least.
 - Efficient Construction gives back half the material cost and Reduce to Essentials 25 credits each, onto your credits when the GM deducts them.
 - Create adds the item to your inventory with its stats and qualities changed by your features. Duplicate adds a second copy. Its value is the material cost plus 5% per Advantage and 10% per Triumph spent (either way).
@@ -28,7 +28,7 @@ Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 
 ## Schematics and special qualities
 - Buying a Schematic feature saves a schematic for that template on your character. Each one lowers its difficulty by 1 next time, to Simple at least. The Craft window shows the lowered check.
-- Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality, on any item of the matching type (a grenade can take Glop). Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
+- Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality, on templates that use that quality's feature table. Ordnance qualities (Glop, Mercy) also show on Ranged templates, so a grenade can take Glop; lightsaber hilts and melee weapons never get them. Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
 - The Schematics button in the Craft window lists what your character knows. The GM can add or remove schematics and qualities there, or give a schematic to another character (to share or sell it). Special qualities can't be given.
 
 ## Multi-stage projects
