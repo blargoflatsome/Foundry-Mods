@@ -107,7 +107,7 @@ class BattleMeditationManager extends ApplicationV2 {
         <li class="t-empty hint" hidden>No talent matches.</li>
       </ul>
       ${meldList.length ? "" : `<p class="hint">No Force talents on ${esc(actor.name)} or the ticked targets.</p>`}`;
-    const darkNote = p.darkUsed ? `<p class="warn">Spending dark pips: each target's Willpower is 1 lower (minimum 1) until the end of the encounter.${lim.mastery ? " With Mastery, a target must pass an Easy Discipline check to refuse your orders." : ""} ${esc(actor.name)} (light side user): flip 1 Destiny point light → dark, suffer ${p.darkUsed} strain, gain ${p.darkUsed} Conflict. Not applied to sheets; listed in the chat card.</p>` : "";
+    const darkNote = p.darkUsed ? `<p class="warn">Spending dark pips: each target's Willpower is 1 lower (minimum 1) until the end of the encounter; it stacks with other Battle Meditations that spent dark pips.${lim.mastery ? " With Mastery, a target must pass an Easy Discipline check to refuse your orders." : ""} ${esc(actor.name)} (light side user): flip 1 Destiny point light → dark, suffer ${p.darkUsed} strain, gain ${p.darkUsed} Conflict. Not applied to sheets; listed in the chat card.</p>` : "";
 
     return `
       <section class="swbm-roll">
@@ -284,7 +284,7 @@ class BattleMeditationManager extends ApplicationV2 {
       ${li("Strain", s.planetary ? "4 suffered" : "none")}
       ${li("Force dice committed", s.duration ? "3" : "none")}
       ${p.darkUsed ? li(`Dark side cost for ${esc(this.actor.name)} (report only, not applied)`, `using ${p.darkUsed} dark pip${p.darkUsed === 1 ? "" : "s"} as a light side user: flip 1 light side Destiny point to dark, suffer ${p.darkUsed} strain, gain ${p.darkUsed} Conflict`) : ""}
-      ${p.darkUsed ? li("Dark pips spent", `each target's Willpower is 1 lower (minimum 1) until the end of the encounter${skill || lim.mastery ? "; a target must pass an Easy Discipline check to refuse your orders" : ""}`) : ""}
+      ${p.darkUsed ? li("Dark pips spent", `each target's Willpower is 1 lower (minimum 1) until the end of the encounter, stacking with other Battle Meditations${skill || lim.mastery ? "; a target must pass an Easy Discipline check to refuse your orders" : ""}`) : ""}
     </ul>`;
     try {
       await runAsGM("apply", {
