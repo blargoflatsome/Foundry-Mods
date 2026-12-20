@@ -48,7 +48,7 @@ export class EditorMenu extends foundry.applications.api.ApplicationV2 {
 export class TemplateEditor extends SimpleWindow {
   static DEFAULT_OPTIONS = {
     id: `${ID}-editor`, classes: ["swcraft", "swcraft-editor"],
-    window: { title: "SWCRAFT.Editor.Title", icon: "fas fa-pen-ruler", resizable: true },
+    window: { title: "Crafting templates", icon: "fas fa-pen-ruler", resizable: true },
     position: { width: 900, height: 700 },
   };
 

@@ -6,6 +6,7 @@ import { registerGM } from "./gm.js";
 import { openProjects, openMods } from "./projects.js";
 import { EditorMenu, openEditor, onEditsChanged } from "./editor.js";
 import { MacroMenu } from "./macros.js";
+import { L } from "./i18n.js";
 
 const SYSTEM_OK = /^1\.9\d\d$/; // spec targets 1.906; module.json allows 1.906-1.910
 
@@ -22,21 +23,21 @@ Hooks.once("init", () => {
   const v = game.system.version;
   if (game.system.id !== "starwarsffg" || !SYSTEM_OK.test(v)) {
     console.warn(`${ID} | Unsupported system version ${v}; module disabled.`);
-    Hooks.once("ready", () => ui.notifications.warn(game.i18n.format("SWCRAFT.Unsupported", { version: v })));
+    Hooks.once("ready", () => ui.notifications.warn(L("Unsupported", { version: v })));
     return;
   }
   registerSettings();
   registerHooks();
 });
 
-/** Spec: Settings, with the Phase 3 decisions as defaults. Names and hints are lang keys (spec: Phase 5, Localization). */
+/** Spec: Settings, with the Phase 3 decisions as defaults. Names and hints come from strings.js. */
 function registerSettings() {
-  const S = (key) => ({ name: `SWCRAFT.Settings.${key}.Name`, hint: `SWCRAFT.Settings.${key}.Hint` });
+  const S = (key) => ({ name: L(`Settings.${key}.Name`), hint: L(`Settings.${key}.Hint`) });
   game.settings.register(ID, "deductCredits", { ...S("DeductCredits"), scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ID, "craftFromItems", { ...S("CraftFromItems"), scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ID, "logVisibility", {
     ...S("LogVisibility"), scope: "world", config: true, type: String, default: "own",
-    choices: { own: "SWCRAFT.Settings.LogVisibility.Own", all: "SWCRAFT.Settings.LogVisibility.All" },
+    choices: { own: L("Settings.LogVisibility.Own"), all: L("Settings.LogVisibility.All") },
     onChange: () => syncPageOwnership(),
   });
   game.settings.register(ID, "advanceTime", { ...S("AdvanceTime"), scope: "world", config: true, type: Boolean, default: false });
@@ -45,11 +46,11 @@ function registerSettings() {
     scope: "world", config: false, type: Object, default: { templates: {}, hidden: [] }, onChange: () => onEditsChanged(),
   });
   game.settings.registerMenu(ID, "templateEditor", {
-    name: "SWCRAFT.Settings.Editor.Name", label: "SWCRAFT.Settings.Editor.Label", hint: "SWCRAFT.Settings.Editor.Hint",
+    name: L("Settings.Editor.Name"), label: L("Settings.Editor.Label"), hint: L("Settings.Editor.Hint"),
     icon: "fas fa-pen-ruler", type: EditorMenu, restricted: true,
   });
   game.settings.registerMenu(ID, "createMacros", {
-    name: "SWCRAFT.Settings.Macros.Name", label: "SWCRAFT.Settings.Macros.Label", hint: "SWCRAFT.Settings.Macros.Hint",
+    name: L("Settings.Macros.Name"), label: L("Settings.Macros.Label"), hint: L("Settings.Macros.Hint"),
     icon: "fas fa-terminal", type: MacroMenu, restricted: true,
   });
 }
@@ -72,10 +73,10 @@ export function registerHooks() {
   Hooks.on("getSceneControlButtons", (controls) => {
     const token = controls.find((c) => c.name === "token");
     token?.tools.push({
-      name: "swffg-craft", title: "SWCRAFT.Tools.Craft", icon: "fas fa-hammer", button: true,
+      name: "swffg-craft", title: L("Tools.Craft"), icon: "fas fa-hammer", button: true,
       onClick: () => openCraft(pickActor()),
     }, {
-      name: "swffg-craft-log", title: "SWCRAFT.Tools.Log", icon: "fas fa-book", button: true,
+      name: "swffg-craft-log", title: L("Tools.Log"), icon: "fas fa-book", button: true,
       onClick: () => openLog(),
     });
   });

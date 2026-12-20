@@ -1,6 +1,7 @@
 // Requests only a GM can carry out (creating actors, advancing world time), sent through the module socket to the
 // active GM's client, which answers the asking user (spec: Phase 4, Droids: "the droid is created on the GM's client").
 import { ID } from "./adapter.js";
+import { L } from "./i18n.js";
 
 const SOCKET = `module.${ID}`;
 const pending = new Map();
@@ -9,10 +10,10 @@ const isActiveGM = () => game.user.isGM && game.user === game.users.activeGM;
 const HANDLERS = {
   /** Creates an actor owned by every owner of the crafter. data: actor data; crafter: the crafting actor's uuid. */
   async createActor({ data, crafter }) {
-    const L = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+    const OWN = CONST.DOCUMENT_OWNERSHIP_LEVELS;
     const source = await fromUuid(crafter);
-    const ownership = { default: L.NONE };
-    for (const u of game.users) if (!u.isGM && source?.testUserPermission(u, "OWNER")) ownership[u.id] = L.OWNER;
+    const ownership = { default: OWN.NONE };
+    for (const u of game.users) if (!u.isGM && source?.testUserPermission(u, "OWNER")) ownership[u.id] = OWN.OWNER;
     const actor = await Actor.create({ ...data, ownership });
     return actor.uuid;
   },
@@ -45,10 +46,10 @@ export function registerGM() {
 /** Runs a GM action here if this user is a GM, otherwise on the active GM's client. Rejects when no GM is connected. */
 export function asGM(action, payload) {
   if (game.user.isGM) return HANDLERS[action](payload);
-  if (!game.users.activeGM) return Promise.reject(new Error("A GM must be connected for this."));
+  if (!game.users.activeGM) return Promise.reject(new Error(L("GM.NoGM")));
   return new Promise((resolve, reject) => {
     const rid = foundry.utils.randomID();
-    const timer = setTimeout(() => { pending.delete(rid); reject(new Error("The GM's client didn't answer.")); }, 20000);
+    const timer = setTimeout(() => { pending.delete(rid); reject(new Error(L("GM.NoAnswer"))); }, 20000);
     pending.set(rid, (m) => { clearTimeout(timer); if (m.ok) resolve(m.result); else reject(new Error(m.error)); });
     game.socket.emit(SOCKET, { type: "gm-request", action, payload, rid, from: game.user.id });
   });
@@ -60,6 +61,6 @@ export async function advanceTime(hours) {
   try {
     await asGM("advanceTime", { seconds: hours * 3600 });
   } catch (err) {
-    ui.notifications.warn(`World time wasn't advanced: ${err.message}`);
+    ui.notifications.warn(L("GM.TimeNotAdvanced", { error: err.message }));
   }
 }

@@ -4,13 +4,14 @@
 import { ID, createItem, componentData, droidPreview, droidActorData, talentData, worldItem, vehicleActorData, shipAttachmentData, modEntry, skillLabel } from "./adapter.js";
 import { combineVehicle, vehicleMod, skillsOfType } from "./rules.js";
 import { asGM } from "./gm.js";
+import { L } from "./i18n.js";
 
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 
 /** Template category -> stage kind. Anything else is a single item craft. */
 export const KIND = { frame: "component", engine: "component", hull: "component", chassis: "droid", directive: "directive", assembly: "vehicle" };
 
-const CHARS = [["Brawn", "Br"], ["Agility", "Ag"], ["Intellect", "Int"], ["Cunning", "Cun"], ["Willpower", "Will"], ["Presence", "Pr"]];
+const CHARS = ["Brawn", "Agility", "Intellect", "Cunning", "Willpower", "Presence"];
 
 /** Vehicle components of a kind ("frame", "engine", "hull") in the actor's inventory. */
 export function componentsOf(actor, kind) {
@@ -29,28 +30,30 @@ export function stageText(data) {
   if (f.component) return componentText(f.component);
   if (f.droid?.stats) {
     const s = f.droid.stats;
-    const chars = CHARS.map(([k, a]) => `${a} ${s.characteristics[k]}`).join(" ");
-    return `${s.actorType[0].toUpperCase()}${s.actorType.slice(1)}, Silhouette ${s.silhouette}, ${chars}, Soak ${s.soak}, Wounds ${s.wounds}${s.strain ? `, Strain ${s.strain}` : ""}, Defense ${s.defMelee}/${s.defRanged}`;
+    const chars = CHARS.map((k) => `${L(`Profile.Char.${k}`)} ${s.characteristics[k]}`).join(" ");
+    const type = `${s.actorType[0].toUpperCase()}${s.actorType.slice(1)}`;
+    return `${L("Profile.Droid", { type, silhouette: s.silhouette, chars, soak: s.soak, wounds: s.wounds })}${s.strain ? `, ${L("Profile.Strain", { n: s.strain })}` : ""}, ${L("Profile.DroidDefense", { melee: s.defMelee, ranged: s.defRanged })}`;
   }
   if (f.directive) return f.directive.summary;
   if (f.vehicle?.stats) return vehicleText(f.vehicle.stats);
-  if (f.hilt) return `Lightsaber hilt, Damage 0 until a crystal goes in, Encumbrance ${data.system.encumbrance.value}, Hard points ${data.system.hardpoints.value}`;
+  if (f.hilt) return L("Profile.Hilt", { encumbrance: data.system.encumbrance.value, hardpoints: data.system.hardpoints.value });
   return "";
 }
 
 function componentText(c) {
   const s = c.stats;
-  if (c.kind === "frame") return `Frame: Silhouette ${s.silhouette}, Hull trauma ${s.hullTrauma}, Sensors ${s.sensor}, Crew ${s.crew}, Encumbrance ${s.encumbrance}, Passengers ${s.passengers}, Hard points ${s.hardpoints}, Max speed ${s.maxSpeed}`;
+  if (c.kind === "frame") return L("Profile.Frame", s);
   if (c.kind === "engine") {
     const d = s.defense;
-    return `Engine: Speed ${s.speed}, Defense ${d.fore}/${d.port}/${d.starboard}/${d.aft}, System strain ${s.sstPerSil} × silhouette${s.sstBonus ? ` + ${s.sstBonus}` : ""}, Hard points ${s.hardpoints}`;
+    return L("Profile.Engine", { speed: s.speed, defense: `${d.fore}/${d.port}/${d.starboard}/${d.aft}`, sst: s.sstPerSil, bonus: s.sstBonus ? ` + ${s.sstBonus}` : "", hardpoints: s.hardpoints });
   }
-  return `Hull (silhouette ${s.silhouette}): Armor ${s.armour}, Handling ${s.handling >= 0 ? "+" : ""}${s.handling}, Hard points ${s.hardpoints}${s.encumbrance ? `, +${s.encumbrance} encumbrance` : ""}${s.passengers ? `, +${s.passengers} passengers` : ""}`;
+  return L("Profile.Hull", { silhouette: s.silhouette, armour: s.armour, handling: `${s.handling >= 0 ? "+" : ""}${s.handling}`, hardpoints: s.hardpoints,
+    encumbrance: s.encumbrance ? L("Profile.HullEncumbrance", { n: s.encumbrance }) : "", passengers: s.passengers ? L("Profile.HullPassengers", { n: s.passengers }) : "" });
 }
 
 function vehicleText(s) {
   const d = s.defense;
-  return `Silhouette ${s.silhouette}, Speed ${s.speed}, Handling ${s.handling}, Defense ${d.fore}/${d.port}/${d.starboard}/${d.aft}, Armor ${s.armour}, Hull trauma ${s.hullTrauma}, System strain ${s.systemStrain}, Encumbrance ${s.encumbrance}, Passengers ${s.passengers}, Hard points ${s.hardpoints}`;
+  return L("Profile.Vehicle", { ...s, defense: `${d.fore}/${d.port}/${d.starboard}/${d.aft}` });
 }
 
 /** The three components chosen for Assembly, as items. */
@@ -79,7 +82,7 @@ export function stagePreview(win, name) {
     const skills = directiveSkills(win, win.droid);
     const talents = (t.profile?.talents ?? []).map(([n, r]) => `${n} ${r}`);
     const minion = win.droid?.getFlag(ID, "droid")?.minion;
-    const summary = `${win.droid?.name ?? "No droid"}: ${Object.entries(skills).map(([k, r]) => `${skillLabel(win.droid ?? win.actor, k)} ${r}`).join(", ") || "no skills"}${talents.length ? `; talents ${talents.join(", ")}` : ""}${minion ? " (minion: these become group skills, ranked by group size)" : ""}`;
+    const summary = `${win.droid?.name ?? L("Stages.NoDroid")}: ${Object.entries(skills).map(([k, r]) => `${skillLabel(win.droid ?? win.actor, k)} ${r}`).join(", ") || L("Stages.NoSkills")}${talents.length ? L("Stages.Talents", { list: talents.join(", ") }) : ""}${minion ? L("Stages.Minion") : ""}`;
     return { name, type: "directive", system: {}, flags: { [ID]: { directive: { skills, summary } } } };
   }
   const [frame, engine, hull] = parts(win);
@@ -94,7 +97,7 @@ export async function choiceFor(feature, win) {
   const { DialogV2 } = foundry.applications.api;
   let field;
   if (op.op === "quirk") {
-    field = `<label>Trait <input type="text" name="choice" maxlength="200" required autofocus></label><p class="hint">Write the personality trait; it goes on the droid and in the log.</p>`;
+    field = `<label>${L("Stages.Trait")} <input type="text" name="choice" maxlength="200" required autofocus></label><p class="hint">${L("Stages.TraitHint")}</p>`;
   } else {
     let keys = [];
     const droid = win.droid;
@@ -104,15 +107,15 @@ export async function choiceFor(feature, win) {
     else if (op.choose === "droid") keys = Object.keys(droid?.system.skills ?? {}).filter(has);
     else keys = skillsOfType(droid?.system.skills, op.choose).filter((k) => !has(k));
     if (!keys.length) {
-      ui.notifications.warn(`Nothing to choose for ${feature.name}.`);
+      ui.notifications.warn(L("Stages.NothingToChoose", { name: feature.name }));
       return null;
     }
     const label = (k) => (op.op === "talent" ? k : skillLabel(droid ?? win.actor, k));
-    field = `<label>${op.op === "talent" ? "Talent" : "Skill"} <select name="choice">${keys.map((k) => `<option value="${esc(k)}">${esc(label(k))}</option>`).join("")}</select></label>`;
+    field = `<label>${op.op === "talent" ? L("Stages.Talent") : L("Stages.Skill")} <select name="choice">${keys.map((k) => `<option value="${esc(k)}">${esc(label(k))}</option>`).join("")}</select></label>`;
   }
   const value = await DialogV2.prompt({
     window: { title: feature.name }, content: `<div class="swcraft">${field}</div>`, rejectClose: false,
-    ok: { label: "Choose", callback: (ev, button) => button.form.elements.choice.value.trim() },
+    ok: { label: L("Stages.Choose"), callback: (ev, button) => button.form.elements.choice.value.trim() },
   });
   return value || null;
 }
@@ -143,7 +146,7 @@ async function createDroid(win, data, duplicate, extras, { crafted, flags, logId
     else missing.push(op.name);
   }
   const actorData = droidActorData(data.name, t, stats, win.actor.uuid, talents);
-  actorData.system.biography += crafted + (missing.length ? `<p>Talents to add by hand: ${esc(missing.join(", "))}.</p>` : "");
+  actorData.system.biography += crafted + (missing.length ? `<p>${L("Stages.ByHand", { list: esc(missing.join(", ")) })}</p>` : "");
   Object.assign(actorData.flags[ID].droid, { logIds: [logId], parts: t.parts, hours, features: flags.features });
   const copies = duplicate ? 2 : 1; // Doppelganger: a second identical droid
   let doc;
@@ -152,7 +155,7 @@ async function createDroid(win, data, duplicate, extras, { crafted, flags, logId
     const uuid = await asGM("createActor", { data: { ...actorData, name, prototypeToken: { ...actorData.prototypeToken, name } }, crafter: win.actor.uuid });
     doc ??= await fromUuid(uuid);
   }
-  const chat = `<p>Offline until programmed: use Program directive in the Projects window.</p>${missing.length ? `<p>Talents to add by hand: ${esc(missing.join(", "))}.</p>` : ""}`;
+  const chat = `<p>${L("Stages.Offline")}</p>${missing.length ? `<p>${L("Stages.ByHand", { list: esc(missing.join(", ")) })}</p>` : ""}`;
   return { doc, name: data.name, copies, project: data.name, chat, verb: "built" };
 }
 
@@ -201,16 +204,16 @@ async function programDroid(win, data, extras, { hours, crafted, logId }) {
   update[`flags.${ID}.droid.logIds`] = [...(df.logIds ?? []), logId];
   update[`flags.${ID}.droid.hours`] = (df.hours ?? 0) + hours;
   if (quirks.length) update[`flags.${ID}.droid.quirks`] = [...(df.quirks ?? []), ...quirks];
-  const bio = `${droid.system.biography ?? ""}<h3>${esc(t.name)}</h3>${crafted}${quirks.length ? `<p>Quirks: ${esc(quirks.join("; "))}</p>` : ""}${missing.length ? `<p>Talents to add by hand: ${esc(missing.join(", "))}.</p>` : ""}`;
-  update["system.biography"] = bio.replace("Offline until a directive is programmed.", "Online.");
+  const bio = `${droid.system.biography ?? ""}<h3>${esc(t.name)}</h3>${crafted}${quirks.length ? `<p>${L("Stages.QuirksBio", { list: esc(quirks.join("; ")) })}</p>` : ""}${missing.length ? `<p>${L("Stages.ByHand", { list: esc(missing.join(", ")) })}</p>` : ""}`;
+  update["system.biography"] = bio.replace("Offline until a directive is programmed.", L("Stages.OnlineBio")); // matches the biography adapter.js writes
   await droid.update(update);
   if (talents.length) await droid.createEmbeddedDocuments("Item", talents);
   const summaries = firstOnline ? [summaryEntry(win, {
-    item: droid.name, itemUuid: droid.uuid, project: droid.name, outcome: "Project complete: droid online",
+    item: droid.name, itemUuid: droid.uuid, project: droid.name, outcome: L("Outcome.DroidOnline"),
     template: `${df.chassisName} + ${t.name}`, parts: df.parts ?? 0, hours: (df.hours ?? 0) + hours, relink: df.logIds ?? [],
-    features: `Chassis ${df.chassisName}, directive ${t.name}`,
+    features: L("Stages.DroidFeatures", { chassis: df.chassisName, directive: t.name }),
   })] : [];
-  const chat = `<p>${esc(droid.name)} is online.${missing.length ? ` Talents to add by hand: ${esc(missing.join(", "))}.` : ""}</p>`;
+  const chat = `<p>${L("Stages.IsOnline", { name: esc(droid.name) })}${missing.length ? L("Stages.ByHandInline", { list: esc(missing.join(", ")) }) : ""}</p>`;
   return { doc: droid, name: droid.name, copies: 1, value: 0, project: droid.name, chat, summaries, verb: "programmed", log: { item: `${droid.name}: ${t.name}` } };
 }
 
@@ -227,7 +230,7 @@ async function assemble(win, data, { hours, value, crafted, flags, logId }) {
       const m = vehicleMod(label, sil);
       for (let i = 0; i < count; i++) mods.push(modEntry(label, {}, "", m));
     }
-    return shipAttachmentData(`${c.kind === "engine" ? "Engine" : "Hull"}: ${item.name}`, mods, `<p>Built-in ${c.kind}. Its Modification Options can be installed with the Mods window.</p>`);
+    return shipAttachmentData(L(`Stages.Attachment.${c.kind === "engine" ? "engine" : "hull"}`, { name: item.name }), mods, `<p>${L("Stages.BuiltIn", { kind: L(`Projects.Kind.${c.kind}`) })}</p>`);
   });
   const missing = [];
   const weapons = [];
@@ -238,11 +241,11 @@ async function assemble(win, data, { hours, value, crafted, flags, logId }) {
   }
   const cost = [frame, engine, hull].reduce((n, i) => n + (Number(i.system.price?.value) || 0), 0) + value;
   const rarity = Math.max(...[frame, engine, hull].map((i) => Number(i.system.rarity?.value) || 0));
-  const crafters = await Promise.all([frame, engine, hull].map(async (i) => (await fromUuid(i.getFlag(ID, "crafter") ?? ""))?.name ?? "unknown"));
-  const lines = [frame, engine, hull].map((i, n) => `<li>${esc(i.name)} (${["frame", "engine", "hull"][n]}), built by ${esc(crafters[n])}</li>`).join("");
-  const extraText = [stats.crew ? `Crew: ${stats.crew}.` : "", stats.maxAltitude ? `Max altitude: ${stats.maxAltitude}.` : "", stats.massive ? `Massive ${stats.massive}.` : "",
-    stats.modifiable ? "Modifiable: Mods checks on this vehicle are 1 easier." : "", missing.length ? `Stock weapons to add by hand: ${missing.join(", ")}.` : ""].filter(Boolean).join(" ");
-  const biography = `<p>Assembled from:</p><ul>${lines}</ul>${extraText ? `<p>${esc(extraText)}</p>` : ""}${crafted}`;
+  const crafters = await Promise.all([frame, engine, hull].map(async (i) => (await fromUuid(i.getFlag(ID, "crafter") ?? ""))?.name ?? L("Projects.Unknown")));
+  const lines = [frame, engine, hull].map((i, n) => `<li>${L("Stages.BuiltBy", { name: esc(i.name), kind: L(`Projects.Kind.${["frame", "engine", "hull"][n]}`), crafter: esc(crafters[n]) })}</li>`).join("");
+  const extraText = [stats.crew ? L("Stages.Crew", { n: stats.crew }) : "", stats.maxAltitude ? L("Stages.MaxAltitude", { n: stats.maxAltitude }) : "", stats.massive ? L("Stages.Massive", { n: stats.massive }) : "",
+    stats.modifiable ? L("Stages.Modifiable") : "", missing.length ? L("Stages.StockWeapons", { list: missing.join(", ") }) : ""].filter(Boolean).join(" ");
+  const biography = `<p>${L("Stages.AssembledFrom")}</p><ul>${lines}</ul>${extraText ? `<p>${esc(extraText)}</p>` : ""}${crafted}`;
   const compLogIds = fc.map((c, n) => [frame, engine, hull][n].getFlag(ID, "logId")).filter(Boolean);
   const vehFlags = { ...flags, logId, silhouette: sil, massive: stats.massive, modifiable: stats.modifiable, components: [frame, engine, hull].map((i) => i.name), maxSpeed: stats.maxSpeed };
   const actorData = vehicleActorData(data.name, stats, { cost, rarity, biography, items: [...attachments, ...weapons], flags: vehFlags });
@@ -252,18 +255,18 @@ async function assemble(win, data, { hours, value, crafted, flags, logId }) {
   const compHours = [frame, engine, hull].reduce((n, i) => n + (Number(i.getFlag(ID, "hours")) || 0), 0);
   const compParts = [frame, engine, hull].reduce((n, i) => n + (Number(i.getFlag(ID, "parts")) || 0), 0);
   const summaries = [summaryEntry(win, {
-    item: data.name, itemUuid: uuid, project: data.name, outcome: "Project complete: vehicle assembled", template: `${frame.name} + ${engine.name} + ${hull.name}`,
+    item: data.name, itemUuid: uuid, project: data.name, outcome: L("Outcome.Vehicle"), template: `${frame.name} + ${engine.name} + ${hull.name}`,
     parts: compParts + t.parts, hours: compHours + hours, value: cost, relink: compLogIds,
-    features: [frame, engine, hull].map((i, n) => `${i.name} by ${crafters[n]}`).join("; "),
+    features: [frame, engine, hull].map((i, n) => L("Stages.PartBy", { name: i.name, crafter: crafters[n] })).join("; "),
   })];
-  const chat = `<p>Combined: ${esc(vehicleText(stats))}.</p>${missing.length ? `<p>Stock weapons to add by hand: ${esc(missing.join(", "))}.</p>` : ""}`;
+  const chat = `<p>${L("Stages.Combined", { stats: esc(vehicleText(stats)) })}</p>${missing.length ? `<p>${L("Stages.StockWeapons", { list: esc(missing.join(", ")) })}</p>` : ""}`;
   return { doc, name: data.name, copies: 1, value: cost, project: data.name, chat, summaries, verb: "assembled" };
 }
 
 /** A project summary log entry: the finished project, with its stage entries regrouped under its name. */
 function summaryEntry(win, fields) {
-  const base = win.logEntry("Project complete", {});
-  return { ...base, id: foundry.utils.randomID(), skill: "", difficulty: 0, schematics: 0, pool: "", success: 0, advantage: 0, triumph: 0, threat: 0, despair: 0, deducted: 0, refund: 0, value: 0, copies: 1, learned: "", category: "project", categoryLabel: "Project", ...fields };
+  const base = win.logEntry(L("Outcome.ProjectComplete"), {});
+  return { ...base, id: foundry.utils.randomID(), skill: "", difficulty: 0, schematics: 0, pool: "", success: 0, advantage: 0, triumph: 0, threat: 0, despair: 0, deducted: 0, refund: 0, value: 0, copies: 1, learned: "", category: "project", categoryLabel: L("Category.projectOne"), ...fields };
 }
 
 /**
@@ -278,23 +281,23 @@ export async function stageFailure(win) {
   if (t.category === "lightsaber") {
     const learn = (r.triumph ?? 0) > 0;
     const accident = (r.despair ?? 0) > 0;
-    const out = { outcome: "Failure, materials lost", text: "The hilt doesn't work. The materials are lost.", project: name };
+    const out = { outcome: L("Outcome.MaterialsLost"), text: L("Stages.Fail.Hilt"), project: name };
     if (learn) {
       await win.actor.setFlag(ID, "boost.lightsaber", (Number(win.actor.getFlag(ID, "boost.lightsaber")) || 0) + 1);
-      Object.assign(out, { outcome: "Failure, Learning Experience", text: "Learning Experience: a boost on the next hilt attempt, and the materials are kept.", refund: accident ? 0 : win.s.deducted });
+      Object.assign(out, { outcome: L("Outcome.Learning"), text: L("Stages.Fail.Learning"), refund: accident ? 0 : win.s.deducted });
     }
     if (accident) {
-      out.outcome = learn ? "Failure, Learning Experience, Horrible Accident" : "Failure, Horrible Accident";
-      out.text = `${learn ? "Learning Experience: a boost on the next hilt attempt. " : ""}Horrible Accident: the hilt explodes and the materials are destroyed. The GM rolls a Critical Injury at +20.`;
-      out.gm = { title: `Horrible Accident: ${win.actor.name}`, text: `${win.actor.name}'s hilt exploded. Roll a Critical Injury for ${win.actor.name} with +20 to the roll.` };
+      out.outcome = learn ? L("Outcome.LearningAccident") : L("Outcome.Accident");
+      out.text = `${learn ? L("Stages.Fail.LearningShort") : ""}${L("Stages.Fail.Accident")}`;
+      out.gm = { title: L("Stages.Fail.AccidentTitle", { name: win.actor.name }), text: L("Stages.Fail.AccidentGM", { name: win.actor.name }) };
     }
     return out;
   }
   if (t.category === "directive") {
-    return { outcome: "Failure, try again", verb: "program", text: "The programming isn't viable. Start over; there's no cost beyond the time.", project: win.droid?.name ?? "" };
+    return { outcome: L("Outcome.TryAgain"), verb: "program", text: L("Stages.Fail.Directive"), project: win.droid?.name ?? "" };
   }
   if (t.category === "assembly") {
-    return { outcome: "Failure, resources lost", verb: "assemble", text: "The assembly fails. The components are kept; the extra resources are lost.", project: name };
+    return { outcome: L("Outcome.ResourcesLost"), verb: "assemble", text: L("Stages.Fail.Assembly"), project: name };
   }
-  return { outcome: "Failure, materials lost", text: "The check failed. The craft ends and the materials are lost.", project: KIND[t.category] ? name : "" };
+  return { outcome: L("Outcome.MaterialsLost"), text: L("Stages.Fail.Default"), project: KIND[t.category] ? name : "" };
 }

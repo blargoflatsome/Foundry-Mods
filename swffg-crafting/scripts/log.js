@@ -2,7 +2,8 @@
 // Players can't create journal entries, so each entry waits in the player's user flags and the active GM's client
 // writes it, prompted by the module socket and again whenever a GM connects (spec: Phase 3 decisions, Log).
 import { ID } from "./adapter.js";
-import { COLUMNS } from "./logdata.js";
+import { columns } from "./logdata.js";
+import { L, Ln } from "./i18n.js";
 
 const SOCKET = `module.${ID}`;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -52,7 +53,7 @@ export async function writeLog(entry) {
     return busy;
   }
   await game.user.update({ [`flags.${ID}.queue`]: [...queued(), entry] });
-  if (!game.users.activeGM) return ui.notifications.info("No GM is connected: the crafting log entry is saved and will be written when a GM joins.");
+  if (!game.users.activeGM) return ui.notifications.info(L("Log.NoGM"));
   game.socket.emit(SOCKET, { type: "log" });
 }
 
@@ -88,7 +89,7 @@ async function drainNow() {
 
 async function ensureJournal() {
   return logJournal() ?? JournalEntry.create({
-    name: "Crafting Log",
+    name: L("Log.Journal"),
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED }, // each page sets who can read it
     flags: { [ID]: { log: true } },
   });
@@ -96,12 +97,12 @@ async function ensureJournal() {
 
 /** Page ownership: the character's owners read it, or everyone when the log is visible to all players. */
 function pageOwnership(actorId) {
-  const L = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+  const OWN = CONST.DOCUMENT_OWNERSHIP_LEVELS;
   const all = game.settings.get(ID, "logVisibility") === "all";
-  const out = { default: all ? L.OBSERVER : L.NONE };
+  const out = { default: all ? OWN.OBSERVER : OWN.NONE };
   const actor = game.actors.get(actorId);
   for (const user of game.users) {
-    if (!user.isGM && actor?.testUserPermission(user, "OWNER")) out[user.id] = L.OBSERVER;
+    if (!user.isGM && actor?.testUserPermission(user, "OWNER")) out[user.id] = OWN.OBSERVER;
   }
   return out;
 }
@@ -148,15 +149,15 @@ const PAGE_COLUMNS = ["date", "item", "project", "template", "skill", "difficult
 
 /** The page's readable history, newest first, so the log reads without the module. */
 function pageHTML(entries) {
-  const labels = Object.fromEntries(COLUMNS);
+  const labels = Object.fromEntries(columns());
   const cell = (e, k) => {
     if (k === "item") return e.itemUuid ? `@UUID[${e.itemUuid}]{${esc(e.item.replace(/[[\]{}]/g, ""))}}${e.copies > 1 ? ` ×${e.copies}` : ""}` : esc(e.item);
-    if (k === "date") return `${esc(e.date)} ${esc(e.time)}<br>Game day ${esc(e.gameDay)}<br>${esc(e.user)}`;
-    if (k === "pool") return `${esc(e.pool)}<br>${e.success} S, ${e.advantage} A, ${e.triumph} T, ${e.threat} Th, ${e.despair} D`;
-    if (k === "difficulty") return `${esc(e.difficulty)}${e.schematics ? ` (${e.schematics} schematic${e.schematics > 1 ? "s" : ""})` : ""}`;
+    if (k === "date") return `${esc(e.date)} ${esc(e.time)}<br>${esc(L("Log.GameDay", { n: e.gameDay }))}<br>${esc(e.user)}`;
+    if (k === "pool") return `${esc(e.pool)}<br>${L("Roll.Short", e)}`;
+    if (k === "difficulty") return `${esc(e.difficulty)}${e.schematics ? ` (${Ln("Log.Schematics", e.schematics)})` : ""}`;
     return esc(e[k]);
   };
-  const head = PAGE_COLUMNS.map((k) => `<th>${k === "pool" ? "Roll" : esc(labels[k])}</th>`).join("");
+  const head = PAGE_COLUMNS.map((k) => `<th>${k === "pool" ? L("Log.Roll") : esc(labels[k])}</th>`).join("");
   const rows = [...entries].reverse().map((e) => `<tr>${PAGE_COLUMNS.map((k) => `<td>${cell(e, k)}</td>`).join("")}</tr>`).join("");
-  return `<p>Crafting history, newest first. Open the Crafting log window to sort, filter or export.</p><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<p>${L("Log.PageIntro")}</p><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
 }

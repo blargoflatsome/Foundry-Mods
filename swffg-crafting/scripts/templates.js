@@ -64,7 +64,7 @@ export function qualitiesText(list) {
 const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
 /**
- * Problems with a template before it's saved: [{ field, key }] where key names the message (lang SWCRAFT.Editor.Error.*).
+ * Problems with a template before it's saved: [{ field, key }] where key names the message (strings.js Editor.Error.*).
  * ctx: { tables: feature table names, skills: skill keys, taken: ids of other templates }.
  */
 export function validateTemplate(t, ctx) {
