@@ -6,6 +6,19 @@ const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const n = (v) => Number(v) || 0;
 
+/** Summary list from [label, text] rows; both are escaped because the rows live in a flag the caster's owner can edit. */
+const summaryHTML = (rows) => `<ul class="swbm-summary">${(rows ?? []).map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>`;
+
+/**
+ * Actors the user can target. An unlinked token on the viewed scene is listed as its own actor, so an effect
+ * lands on that token and not on the base actor every unlinked token reads from.
+ */
+function targetPool() {
+  const tokens = (canvas.scene?.tokens ?? []).filter((t) => !t.actorLink && t.actor?.visible);
+  const replaced = new Set(tokens.map((t) => t.actorId));
+  return game.actors.filter((a) => a.visible && !replaced.has(a.id)).concat(tokens.map((t) => t.actor));
+}
+
 /** Opens (or brings forward) the manager for an actor. */
 export function openManager(actor) {
   if (!actor) return ui.notifications.warn("Select a token or open the sheet of a character with Battle Meditation.");
@@ -82,10 +95,10 @@ class BattleMeditationManager extends ApplicationV2 {
       <input type="number" name="${name}" min="0" max="${max}" value="${n(s[name])}" ${max ? "" : "disabled"}> <span class="hint">of ${max}</span></label>`;
     const box = (name, on, label, hint = "") => on ? `<label class="check"><input type="checkbox" name="${name}" ${s[name] ? "checked" : ""}> ${label}${hint ? ` <span class="hint">${hint}</span>` : ""}</label>` : "";
 
-    const all = orderedTargets(game.actors.filter((a) => a.visible), s.showAdv);
+    const all = orderedTargets(targetPool(), s.showAdv);
     const rows = all.map((a) => `
       <li><label class="check"><input type="checkbox" name="target" value="${a.uuid}" ${s.targets.has(a.uuid) ? "checked" : ""}>
-        <img src="${esc(a.img)}" alt=""> ${esc(a.name)} <span class="hint">${esc(a.type)}${a.uuid === actor.uuid ? ", user" : ""}</span></label></li>`).join("");
+        <img src="${esc(a.img)}" alt=""> ${esc(a.token?.name ?? a.name)} <span class="hint">${esc(a.type)}${a.isToken ? ", token" : ""}${a.uuid === actor.uuid ? ", user" : ""}</span></label></li>`).join("");
 
     const skillKeys = Object.keys(actor.system.skills ?? {}).sort((a, b) => a.localeCompare(b));
     const skillOpts = skillKeys.map((k) => `<option value="${esc(k)}" ${s.skill === k ? "selected" : ""}>${esc(game.i18n.localize(actor.system.skills[k].label ?? k))}</option>`).join("");
@@ -177,7 +190,7 @@ class BattleMeditationManager extends ApplicationV2 {
     return `
       <section>
         <h3>Battle Meditation is active</h3>
-        <div class="summary">${active.summary ?? ""}</div>
+        <div class="summary">${summaryHTML(active.summaryRows)}</div>
       </section>
       <footer><button type="button" data-action="end"><i class="fas fa-stop"></i> End Battle Meditation</button></footer>`;
   }
@@ -270,26 +283,27 @@ class BattleMeditationManager extends ApplicationV2 {
       skill && "Mastery", talent && MELD_LABEL,
     ].filter(Boolean);
     const skillLabel = skill ? game.i18n.localize(this.actor.system.skills[skill.key]?.label ?? skill.key) : "";
-    const li = (k, v) => `<li><b>${k}:</b> ${v}</li>`;
-    const summary = `<ul class="swbm-summary">
-      ${li("Pips rolled", `${s.light} light, ${s.dark} dark`)}
-      ${li("Pips spent", `${p.lightUsed} light, ${p.darkUsed} dark`)}
-      ${li("Upgrades", upgrades.length ? esc(upgrades.join(", ")) : "none")}
-      ${li("Range", esc(rangeLabel(s.range, s.planetary)))}
-      ${li("Targets", esc(p.targets.map((a) => a.name).join(", ")))}
-      ${li("Successes", `+${p.successes} automatic on every check`)}
-      ${skill ? li("Shared skill", `${esc(skillLabel)} rank ${skill.rank}${p.darkUsed ? " (dark pips spent, outside Mastery's rule)" : ""}`) : ""}
-      ${talent ? li("Shared talent", `${esc(talent.name)}${talent.ranked ? ` rank ${talent.rank}` : ""}`) : ""}
-      ${li("Destiny", talent ? "1 light point flipped to dark" : "none")}
-      ${li("Strain", s.planetary ? "4 suffered" : "none")}
-      ${li("Force dice committed", s.duration ? "3" : "none")}
-      ${p.darkUsed ? li(`Dark side cost for ${esc(this.actor.name)} (report only, not applied)`, `using ${p.darkUsed} dark pip${p.darkUsed === 1 ? "" : "s"} as a light side user: flip 1 light side Destiny point to dark, suffer ${p.darkUsed} strain, gain ${p.darkUsed} Conflict`) : ""}
-      ${p.darkUsed ? li("Dark pips spent", `each target's Willpower is 1 lower (minimum 1) until the end of the encounter, stacking with other Battle Meditations${skill || lim.mastery ? "; a target must pass an Easy Discipline check to refuse your orders" : ""}`) : ""}
-    </ul>`;
+    // plain [label, text] rows: stored in a flag and escaped when shown, never stored as HTML
+    const summaryRows = [
+      ["Pips rolled", `${s.light} light, ${s.dark} dark`],
+      ["Pips spent", `${p.lightUsed} light, ${p.darkUsed} dark`],
+      ["Upgrades", upgrades.length ? upgrades.join(", ") : "none"],
+      ["Range", rangeLabel(s.range, s.planetary)],
+      ["Targets", p.targets.map((a) => a.token?.name ?? a.name).join(", ")],
+      ["Successes", `+${p.successes} automatic on every check`],
+      skill && ["Shared skill", `${skillLabel} rank ${skill.rank}${p.darkUsed ? " (dark pips spent, outside Mastery's rule)" : ""}`],
+      talent && ["Shared talent", `${talent.name}${talent.ranked ? ` rank ${talent.rank}` : ""}`],
+      ["Destiny", talent ? "1 light point flipped to dark" : "none"],
+      ["Strain", s.planetary ? "4 suffered" : "none"],
+      ["Force dice committed", s.duration ? "3" : "none"],
+      p.darkUsed && [`Dark side cost for ${this.actor.name} (report only, not applied)`, `using ${p.darkUsed} dark pip${p.darkUsed === 1 ? "" : "s"} as a light side user: flip 1 light side Destiny point to dark, suffer ${p.darkUsed} strain, gain ${p.darkUsed} Conflict`],
+      p.darkUsed && ["Dark pips spent", `each target's Willpower is 1 lower (minimum 1) until the end of the encounter, stacking with other Battle Meditations${skill || lim.mastery ? "; a target must pass an Easy Discipline check to refuse your orders" : ""}`],
+    ].filter(Boolean);
+    const summary = summaryHTML(summaryRows);
     try {
       await runAsGM("apply", {
         casterUuid: this.actor.uuid, targets: p.targets.map((a) => a.uuid), successes: p.successes, skill, talent,
-        commit: s.duration && lim.duration, strain: s.planetary && lim.planetary, destiny: !!talent, summary,
+        commit: s.duration && lim.duration, strain: s.planetary && lim.planetary, destiny: !!talent, summaryRows,
       });
     } catch (err) {
       return ui.notifications.error(err.message);

@@ -19,7 +19,7 @@ Needs a GM logged in when a player applies or ends it: changes to other actors a
 - Pip cost: 1 to activate, 1 per Magnitude and Range rank used, 2 for Strength. Apply stays greyed out with the shortfall shown until the pips cover it.
 - Under the upgrades, a short list shows pips to spend (light and dark), range, targets and successes per check.
 - Sections run in order: Roll, Upgrades, Targets, Share (the Mastery highest rank comes from the targets picked).
-- Target list: player characters first, each followed by other actors the same player owns, then everyone else. Rivals, nemeses and minions are hidden until you tick the toggle. You can include yourself.
+- Target list: player characters first, each followed by other actors the same player owns, then everyone else. Rivals, nemeses and minions are hidden until you tick the toggle. You can include yourself. Unlinked tokens on the scene you're viewing are listed one by one, so only that token is affected.
 - Target limit: Presence, plus Presence per Magnitude rank used. You don't count towards it.
 
 ## Apply

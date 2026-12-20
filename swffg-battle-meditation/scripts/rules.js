@@ -53,14 +53,14 @@ export function orderedTargets(actors, showAdversaries) {
   const out = [];
   const used = new Set();
   for (const pc of pcs) {
-    if (used.has(pc.id)) continue;
-    out.push(pc); used.add(pc.id);
+    if (used.has(pc.uuid)) continue;
+    out.push(pc); used.add(pc.uuid);
     const owner = ownerOf(pc);
-    for (const a of usable.filter((x) => !used.has(x.id) && x.testUserPermission(owner, "OWNER")).sort(byName)) {
-      out.push(a); used.add(a.id);
+    for (const a of usable.filter((x) => !used.has(x.uuid) && x.testUserPermission(owner, "OWNER")).sort(byName)) {
+      out.push(a); used.add(a.uuid);
     }
   }
-  return out.concat(usable.filter((a) => !used.has(a.id)).sort(byName));
+  return out.concat(usable.filter((a) => !used.has(a.uuid)).sort(byName));
 }
 
 const MODES = CONST.ACTIVE_EFFECT_MODES;

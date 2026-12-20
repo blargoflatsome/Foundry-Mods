@@ -21,21 +21,21 @@ function buildPool(data, skillName) {
   return pool;
 }
 
+/** Data to roll initiative from, or null when there is none (a vehicle with no crew member in the initiative role). */
 function findActor(c) {
-  let data = c.actor.system;
-  if (c.actor.type === "vehicle") {
-    const crew = c.actor.getFlag("starwarsffg", "crew");
-    if (Array.isArray(crew)) {
-      let role = "Pilot";
-      if (game.settings.get("swffg-table-fixes", "crewRole")) {
-        role = game.settings.get("starwarsffg", "initiativeCrewRole")?.role_name || "Pilot";
-      }
-      const member = crew.find((m) => m.role === role);
-      const realActor = member && game.actors.get(member.actor_id);
-      if (realActor?.system) data = realActor.system;
-    } else {
-      ui.notifications.warn("You must set a crew member with the initiative role to roll initiative for a vehicle");
-    }
+  if (!c?.actor) return null;
+  if (c.actor.type !== "vehicle") return c.actor.system;
+  // vehicles have no skills of their own, so without that crew member there is nothing to roll
+  const crew = c.actor.getFlag("starwarsffg", "crew");
+  let role = "Pilot";
+  if (game.settings.get("swffg-table-fixes", "crewRole")) {
+    role = game.settings.get("starwarsffg", "initiativeCrewRole")?.role_name || "Pilot";
+  }
+  const member = Array.isArray(crew) ? crew.find((m) => m.role === role) : null;
+  const data = member ? game.actors.get(member.actor_id)?.system : null;
+  if (!data?.skills) {
+    ui.notifications.warn(`${c.name}: set a crew member with the ${role} role to roll initiative for this vehicle.`);
+    return null;
   }
   return data;
 }
@@ -74,48 +74,40 @@ function attachPreview(html, data, id) {
 
 export function makeCombatClass(Base) {
   return class CombatFFGFixed extends Base {
-  /** @override */
+    /** @override Always settles: resolves on roll, Cancel or close; rejects if rolling fails. */
     async rollInitiative(ids, { formula = null, updateTurn = true, messageOptions = {} } = {}) {
-    let initiative = this;
+      const initiative = this;
+      ids = typeof ids === "string" ? [ids] : [...(ids ?? [])];
+      if (!ids.length) return initiative; // Roll All / Roll NPCs with nobody left to roll
 
-    let promise = new Promise(async function (resolve, reject) {
       const id = foundry.utils.randomID();
-
       let whosInitiative = initiative.combatant?.name;
       let previewData = null;
-      let dicePools = [];
+      const dicePools = [];
       let vigilanceDicePool = new DicePoolFFG({});
       let coolDicePool = new DicePoolFFG({});
-      let addDicePool = new DicePoolFFG({});
+      const addDicePool = new DicePoolFFG({});
 
       const defaultInitiativeFormula = formula || initiative._getInitiativeFormula();
-      if (Array.isArray(ids) && ids.length > 1) {
+      if (ids.length > 1) {
         whosInitiative = "Multiple Combatants";
       } else {
-        // Make sure we are dealing with an array of ids
-        ids = typeof ids === "string" ? [ids] : ids;
-        const c = initiative.getCombatantByToken(
-            initiative.combatants.map(combatant => combatant)
-            .filter(combatantData => combatantData._id == ids[0])[0]
-            .tokenId);
-        //const data = c.actor.system;
+        const c = initiative.combatants.get(ids[0]);
         const data = findActor(c);
+        if (!data) return initiative;
         previewData = data;
         whosInitiative = c.actor.name;
 
         vigilanceDicePool = buildPool(data, "Vigilance");
         coolDicePool = buildPool(data, "Cool");
 
-        const initSkills = Object.keys(data.skills).filter((skill) => data.skills[skill].useForInitiative);
-
-        initSkills.forEach((skill) => {
-          if (dicePools.find((p) => p.name === skill)) return;
-
+        for (const skill of Object.keys(data.skills).filter((k) => data.skills[k].useForInitiative)) {
+          if (dicePools.find((p) => p.name === skill)) continue;
           const skillPool = buildPool(data, skill);
           skillPool.label = data.skills[skill].label;
           skillPool.name = skill;
           dicePools.push(skillPool);
-        });
+        }
       }
 
       if (dicePools.findIndex((p) => p.name === "Vigilance") < 0) {
@@ -140,115 +132,90 @@ export function makeCombatClass(Base) {
 
       const title = game.i18n.localize("SWFFG.InitiativeRoll") + ` ${whosInitiative}...`;
       const content = await renderTemplate("systems/starwarsffg/templates/dialogs/ffg-initiative.html", {
-        id,
-        dicePools,
-        addDicePool,
-        defaultInitiativeFormula,
-        diceSymbols,
+        id, dicePools, addDicePool, defaultInitiativeFormula, diceSymbols,
       });
 
-      new Dialog({
-        title,
-        content,
-        render: (html) => attachPreview(html, previewData, id),
-        buttons: {
-          one: {
-            icon: '<i class="fas fa-check"></i>',
-            label: game.i18n.localize("SWFFG.InitiativeRoll"),
-            callback: async () => {
-              const container = document.getElementById(id);
-              const currentId = initiative.combatant?.id;
+      const roll = async () => {
+        const container = document.getElementById(id);
+        const currentId = initiative.combatant?.id;
+        const baseFormulaType = container.querySelector('input[name="skill"]:checked').value;
+        const addPool = DicePoolFFG.fromContainer(container.querySelector(".addDicePool"));
+        const updates = [];
+        const messages = [];
 
-              const baseFormulaType = container.querySelector('input[name="skill"]:checked').value;
+        for (const [i, cid] of ids.entries()) {
+          const c = initiative.combatants.get(cid);
+          if (!c?.isOwner) continue;
+          const data = findActor(c);
+          if (!data?.skills?.[baseFormulaType]) continue; // skip this combatant, not the whole roll
 
-              // Iterate over Combatants, performing an initiative roll for each
-              const [updates, messages] = await ids.reduce(
-                async (results, id, i) => {
-                  let [updates, messages] = await results;
-                  // Get Combatant data
-                  const c = initiative.getCombatantByToken(
-                    initiative.combatants.map(combatant => combatant)
-                    .filter(combatantData => combatantData._id == id)[0]
-                    .tokenId);
-                  if (!c || !c.isOwner) return [updates, messages]; // upstream resolve(results) broke the reduce chain
+          const pool = buildPool(data, baseFormulaType);
+          pool.success += +addPool.success;
+          pool.advantage += +addPool.advantage;
+          pool.failure += +addPool.failure;
+          pool.threat += +addPool.threat;
+          pool.boost += +addPool.boost;
+          pool.setback += +addPool.setback;
+          pool.force += +addPool.force;
+          pool.upgrade(addPool.upgrades);
 
-                  // Detemine Formula
-                  const data = findActor(c);
-                  let pool = buildPool(data, baseFormulaType);
+          const rollData = c.actor ? c.actor.getRollData() : {};
+          const r = await new RollFFG(pool.renderDiceExpression(), rollData, { success: pool.success, advantage: pool.advantage, failure: pool.failure, threat: pool.threat, triumph: pool.triumph, despair: pool.despair, light: pool.light, dark: pool.dark }).roll();
+          const total = r.ffg.success + r.ffg.advantage * 0.01;
+          r._result = total;
+          r._total = total;
+          updates.push({ _id: cid, initiative: r.total });
 
-                  const addPool = DicePoolFFG.fromContainer(container.querySelector(`.addDicePool`));
-                  pool.success += +addPool.success;
-                  pool.advantage += +addPool.advantage;
-                  pool.failure += +addPool.failure;
-                  pool.threat += +addPool.threat;
-                  pool.boost += +addPool.boost;
-                  pool.setback += +addPool.setback;
-                  pool.force += +addPool.force;
-                  pool.upgrade(addPool.upgrades)
+          let rollMode = messageOptions.rollMode || game.settings.get("core", "rollMode");
+          if ((c.token?.hidden || c.hidden) && rollMode === "roll") rollMode = "gmroll";
 
-                  const rollData = c.actor ? c.actor.getRollData() : {};
-                  let roll = await new RollFFG(pool.renderDiceExpression(), rollData, { success: pool.success, advantage: pool.advantage, failure: pool.failure, threat: pool.threat, triumph: pool.triumph, despair: pool.despair, light: pool.light, dark: pool.dark }).roll();
-                  const total = roll.ffg.success + roll.ffg.advantage * 0.01;
-                  roll._result = total;
-                  roll._total = total;
+          const alias = c.token?.name ?? c.name;
+          const messageData = foundry.utils.mergeObject(
+            {
+              // no viewed scene (or canvas disabled) and token-less combatants are both possible
+              speaker: { scene: canvas.scene?.id ?? initiative.scene?.id ?? null, actor: c.actor?.id ?? null, token: c.token?.id ?? null, alias },
+              flavor: `${alias} ${game.i18n.localize("SWFFG.InitiativeRoll")} (${game.i18n.localize(`SWFFG.SkillsName${baseFormulaType.replace(/[: ]/g, "")}`)})`,
+              flags: { "core.initiativeRoll": true },
+            },
+            messageOptions
+          );
+          const chatData = await r.toMessage(messageData, { create: false, rollMode });
+          if (i > 0) chatData.sound = null; // one sound for the whole set
+          messages.push(chatData);
+        }
+        if (!updates.length) return;
 
-                  // Roll initiative
-                  updates.push({ _id: id, initiative: roll.total });
+        await initiative.updateEmbeddedDocuments("Combatant", updates);
+        if (updateTurn && !!currentId) {
+          await initiative.update({ turn: initiative.turns.findIndex((t) => t.id === currentId) });
+        }
+        await CONFIG.ChatMessage.documentClass.create(messages);
+      };
 
-                  // Determine the roll mode
-                  let rollMode = messageOptions.rollMode || game.settings.get("core", "rollMode");
-                  if ((c.token.hidden || c.hidden) && rollMode === "roll") rollMode = "gmroll";
-
-                  // Construct chat message data
-                  let messageData = foundry.utils.mergeObject(
-                    {
-                      speaker: {
-                        scene: canvas.scene.id,
-                        actor: c.actor ? c.actor.id : null,
-                        token: c.token.id,
-                        alias: c.token.name,
-                      },
-                      flavor: `${c.token.name} ${game.i18n.localize("SWFFG.InitiativeRoll")} (${game.i18n.localize(`SWFFG.SkillsName${baseFormulaType.replace(/[: ]/g, "")}`)})`,
-                      flags: { "core.initiativeRoll": true },
-                    },
-                    messageOptions
-                  );
-                  const chatData = await roll.toMessage(messageData, { create: false, rollMode });
-
-                  // Play 1 sound for the whole rolled set
-                  if (i > 0) chatData.sound = null;
-                  messages.push(chatData);
-
-                  // Return the Roll and the chat data
-                  return results;
-                },
-                [[], []]
-              );
-              if (!updates.length) return initiative;
-
-              // Update multiple combatants
-              await initiative.updateEmbeddedDocuments("Combatant", updates);
-
-              // Ensure the turn order remains with the same combatant if there was one active
-              if (updateTurn && !!currentId) {
-                await initiative.update({ turn: initiative.turns.findIndex((t) => t.id === currentId) });
-              }
-
-              // Create multiple chat messages
-              await CONFIG.ChatMessage.documentClass.create(messages);
-
-              resolve(initiative);
+      return new Promise((resolve, reject) => {
+        // the dialog closes as soon as the button is pressed, before the roll finishes; only an unsubmitted close resolves here
+        let submitted = false;
+        new Dialog({
+          title,
+          content,
+          render: (html) => attachPreview(html, previewData, id),
+          buttons: {
+            one: {
+              icon: '<i class="fas fa-check"></i>',
+              label: game.i18n.localize("SWFFG.InitiativeRoll"),
+              callback: () => {
+                submitted = true;
+                roll().then(() => resolve(initiative), reject);
+              },
+            },
+            two: {
+              icon: '<i class="fas fa-times"></i>',
+              label: game.i18n.localize("SWFFG.Cancel"),
             },
           },
-          two: {
-            icon: '<i class="fas fa-times"></i>',
-            label: game.i18n.localize("SWFFG.Cancel"),
-          },
-        },
-      }).render(true);
-    });
-
-    return await promise;
-  }
+          close: () => { if (!submitted) resolve(initiative); },
+        }).render(true);
+      });
+    }
   };
 }

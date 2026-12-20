@@ -31,13 +31,14 @@ export function runAsGM(action, data) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { pending.delete(reqId); reject(new Error("The GM's client did not answer.")); }, 15000);
     pending.set(reqId, { resolve, reject, timer });
-    game.socket.emit(`module.${ID}`, { type: "request", reqId, userId: game.user.id, action, data });
+    game.socket.emit(`module.${ID}`, { type: "request", reqId, action, data });
   });
 }
 
 /** Socket listener: the active GM runs requests, the requester gets the answer. */
 export function registerSocket() {
-  game.socket.on(`module.${ID}`, async (msg) => {
+  // senderId comes from Foundry's server; msg.userId is written by the sender and could name anyone, the GM included
+  game.socket.on(`module.${ID}`, async (msg, senderId) => {
     if (msg?.type === "response") {
       const p = pending.get(msg.reqId);
       if (!p) return;
@@ -47,7 +48,8 @@ export function registerSocket() {
     if (msg?.type !== "request" || !game.users.activeGM?.isSelf || !OPS[msg.action]) return;
     const reply = (body) => game.socket.emit(`module.${ID}`, { type: "response", reqId: msg.reqId, ...body });
     try {
-      const user = game.users.get(msg.userId);
+      const user = game.users.get(senderId);
+      if (!user) throw new Error("Unknown user.");
       reply({ ok: true, result: await serial(() => OPS[msg.action](msg.data, user)) });
     } catch (err) {
       console.error(`${ID} |`, err);
@@ -64,16 +66,19 @@ async function casterFor(uuid, user) {
 }
 
 /** Talent item data for a Battle Meld copy at the given rank. */
-async function meldItemData(talent) {
+async function meldItemData(talent, { stripEffects = false } = {}) {
   let data;
   if (talent.source?.itemUuid) {
     data = (await fromUuid(talent.source.itemUuid))?.toObject();
   }
   if (!data) {
     const t = talent.source?.spec ?? {};
-    data = { type: "talent", system: { description: t.description ?? "", activation: { value: t.activation ?? "Passive" }, isForceTalent: true, ranks: { ranked: !!t.isRanked, current: 1 } } };
+    // attributes carry the talent's modifiers: the system reads them from spec talents and talent items alike
+    data = { type: "talent", system: { description: t.description ?? "", activation: { value: t.activation ?? "Passive" }, attributes: foundry.utils.deepClone(t.attributes ?? {}), isForceTalent: true, ranks: { ranked: !!t.isRanked, current: 1 } } };
   }
   delete data._id;
+  // the target already has its own copy of the talent, whose effects still apply; copying them again would double them
+  if (stripEffects) data.effects = [];
   data.name = `${talent.name} (${MELD_LABEL})`;
   data.system.ranks = { ...(data.system.ranks ?? {}), ranked: talent.ranked, current: talent.ranked ? talent.rank : 1 };
   foundry.utils.setProperty(data, `flags.${ID}`, { source: talent.casterUuid, meld: talent.name, holders: [{ uuid: talent.casterUuid, rank: talent.rank }] });
@@ -97,9 +102,9 @@ const meldUpdate = (item, holders) => ({
 });
 
 /** One Battle Meld copy per talent per target: join another caster's copy instead of adding a second one. */
-async function addMeld(actor, talent, casterUuid) {
+async function addMeld(actor, talent, casterUuid, { ownsTalent = false } = {}) {
   const copy = actor.items.find((i) => i.getFlag(ID, "meld") === talent.name);
-  if (!copy) return actor.createEmbeddedDocuments("Item", [await meldItemData({ ...talent, casterUuid })]);
+  if (!copy) return actor.createEmbeddedDocuments("Item", [await meldItemData({ ...talent, casterUuid }, { stripEffects: ownsTalent })]);
   const holders = meldHolders(copy).filter((h) => h.uuid !== casterUuid).concat({ uuid: casterUuid, rank: talent.rank });
   return actor.updateEmbeddedDocuments("Item", [meldUpdate(copy, holders)]);
 }
@@ -114,6 +119,17 @@ async function apply(data, user) {
   if (data.destiny && n(game.settings.get("starwarsffg", "dPoolLight")) < 1) throw new Error("No light side Destiny point to flip for Battle Meld.");
 
   const targets = (await Promise.all(data.targets.map((u) => fromUuid(u)))).filter(Boolean);
+  // a Meld copy may only come from an item the caster or a target holds, not any item the requester can name
+  const itemUuid = data.talent?.source?.itemUuid;
+  if (itemUuid) {
+    const owner = (await fromUuid(itemUuid))?.parent?.uuid;
+    if (owner !== caster.uuid && !targets.some((a) => a.uuid === owner)) throw new Error("That talent does not belong to the caster or a target.");
+  }
+  const summaryRows = Array.isArray(data.summaryRows) ? data.summaryRows.filter((r) => Array.isArray(r) && r.length === 2).map(([k, v]) => [String(k), String(v)]) : [];
+
+  // Written before any target changes, so a failure part way still leaves End to clean up what was made
+  await caster.update({ [`flags.${ID}.active`]: { targets: targets.map((a) => a.uuid), committed: 0, summaryRows, startedBy: user.id } });
+
   for (const actor of targets) {
     const changes = Object.keys(actor.system.skills ?? {}).map((key) => ({
       key: `system.skills.${key}.success`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(data.successes),
@@ -130,7 +146,7 @@ async function apply(data, user) {
     if (data.talent) {
       const own = forceTalents(actor).get(data.talent.name);
       if (!own || (data.talent.ranked && own.rank < data.talent.rank)) {
-        await addMeld(actor, data.talent, caster.uuid);
+        await addMeld(actor, data.talent, caster.uuid, { ownsTalent: !!own });
       }
     }
   }
@@ -140,7 +156,7 @@ async function apply(data, user) {
   const committed = data.commit ? 3 : 0;
   if (committed) update["system.stats.forcePool.value"] = n(caster._source.system.stats?.forcePool?.value) + committed;
   if (data.strain) update["system.stats.strain.value"] = n(caster._source.system.stats?.strain?.value) + 4;
-  update[`flags.${ID}.active`] = { targets: targets.map((a) => a.uuid), committed, summary: data.summary, startedBy: user.id };
+  update[`flags.${ID}.active.committed`] = committed;
   await caster.update(update);
   if (data.destiny) {
     await game.settings.set("starwarsffg", "dPoolLight", n(game.settings.get("starwarsffg", "dPoolLight")) - 1);

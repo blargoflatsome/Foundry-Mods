@@ -10,11 +10,11 @@ const TYPES = ["character", "rival", "nemesis"];
 /** The actor's temporary-boost effect, if any. */
 const tempEffect = (actor) => actor.effects.find((e) => e.getFlag(ID, "temp"));
 
-/** Temporary bonus per characteristic, e.g. { Intellect: 2 }. Disabled effect counts as none. */
-export function tempBoosts(actor) {
+/** Temporary bonus per characteristic, e.g. { Intellect: 2 }. Disabled effect counts as none unless includeDisabled. */
+export function tempBoosts(actor, { includeDisabled = false } = {}) {
   const ae = tempEffect(actor);
   const out = {};
-  if (!ae || ae.disabled) return out;
+  if (!ae || (ae.disabled && !includeDisabled)) return out;
   for (const ch of ae.changes) {
     const m = ch.key.match(/^system\.characteristics\.(\w+)\.value$/);
     if (m) out[m[1]] = (out[m[1]] ?? 0) + (Number(ch.value) || 0);
@@ -22,8 +22,17 @@ export function tempBoosts(actor) {
   return out;
 }
 
-async function setBoost(actor, characteristic, amount) {
-  const boosts = { ...tempBoosts(actor), [characteristic]: amount };
+// One write at a time per actor: two quick clicks would otherwise both find no effect and create two.
+const pending = new Map();
+function setBoost(actor, characteristic, amount) {
+  const run = (pending.get(actor.uuid) ?? Promise.resolve()).then(() => writeBoost(actor, characteristic, amount));
+  pending.set(actor.uuid, run.catch(() => {}));
+  return run;
+}
+
+async function writeBoost(actor, characteristic, amount) {
+  // keep the other boosts of a disabled effect: clicking a control re-enables it rather than dropping them
+  const boosts = { ...tempBoosts(actor, { includeDisabled: true }), [characteristic]: amount };
   const changes = [];
   for (const [c, v] of Object.entries(boosts)) {
     if (!v) continue;
