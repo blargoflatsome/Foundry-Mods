@@ -42,6 +42,24 @@ async function setBoost(actor, characteristic, amount) {
   }]);
 }
 
+/**
+ * XP purchase reads the characteristic with Active Effects applied, so a temp boost would inflate
+ * the cost and can trip the max-rank check. Hide our boost while it reads the value; the rest of the
+ * method (the purchase effect, the XP log) then works from the natural value.
+ */
+export function patchCharacteristicPurchase(Sheet) {
+  const orig = Sheet.prototype._buyCharacteristicRank;
+  if (!orig) return console.warn(`${ID} | _buyCharacteristicRank not found; temp boosts may affect XP purchases.`);
+  Sheet.prototype._buyCharacteristicRank = function (characteristic) {
+    const ch = this.actor.system.characteristics?.[characteristic];
+    const temp = tempBoosts(this.actor)[characteristic] ?? 0;
+    if (!ch || !temp) return orig.call(this, characteristic);
+    ch.value -= temp;
+    // the original reads the value before its first await, so restoring right after the call is safe
+    try { return orig.call(this, characteristic); } finally { ch.value += temp; }
+  };
+}
+
 /** Adds a −/+ temporary boost control under each characteristic and a "Natural N" reminder while boosted. */
 export function registerTempBoost() {
   Hooks.on("renderActorSheet", (sheet, html) => {

@@ -2,7 +2,7 @@ import { makeCombatClass } from "./initiative.js";
 import { registerDiceMacro } from "./dice-macro.js";
 import { registerAmmo, isConsumable } from "./ammo.js";
 import { registerTalentFilter, refreshGroupHeads } from "./talent-filter.js";
-import { registerTempBoost } from "./temp-boost.js";
+import { registerTempBoost, patchCharacteristicPurchase } from "./temp-boost.js";
 import { registerCarried, registerCarriedGroups, patchEncumbrance } from "./carried.js";
 
 const ID = "swffg-table-fixes";
@@ -39,9 +39,11 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
-  if (!enabled || !game.settings.get(ID, "sorting")) return;
-  ammoOn = game.settings.get(ID, "ammo");
+  if (!enabled) return;
   const { ActorSheetFFG } = await import("/systems/starwarsffg/modules/actors/actor-sheet-ffg.js");
+  if (game.settings.get(ID, "tempBoost")) patchCharacteristicPurchase(ActorSheetFFG);
+  if (!game.settings.get(ID, "sorting")) return;
+  ammoOn = game.settings.get(ID, "ammo");
   patchSheet(ActorSheetFFG);
 });
 
