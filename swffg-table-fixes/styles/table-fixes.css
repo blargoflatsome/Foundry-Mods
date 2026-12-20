@@ -41,7 +41,7 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-natural { font-size: .75em; font-style: italic; text-align: center; color: #fff; padding-bottom: 4px; }
 
 /* Roll flavor text stands out as a heading on the chat card */
-.chat-message .dice-roll .dice-additional-flavor { font-size: 16px; font-weight: bold; font-style: normal; color: rgb(110, 18, 16); text-align: center; padding: 7px 0 9px; margin-bottom: 9px; border-bottom: 1px solid currentColor; }
+.chat-message .dice-roll .dice-additional-flavor { font-family: "Bruno Ace", "Signika", sans-serif; font-size: 11px; font-weight: normal; letter-spacing: 1px; font-style: normal; color: rgb(110, 18, 16); text-align: center; padding: 7px 0 9px; margin-bottom: 9px; border-bottom: 1px solid currentColor; }
 
 /* Carried toggle: not-carried items don't count toward encumbrance */
 .swtf-carry-head, .swtf-carry { flex: 0 0 56px; text-align: center; }
