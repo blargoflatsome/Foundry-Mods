@@ -1,1 +1,22 @@
-/* SW FFG Crafting */
+/* SW FFG Crafting: the Craft window and its chat cards */
+.swcraft .window-content { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.swcraft section { border: 1px solid var(--color-border-light-tertiary, #7a7971); border-radius: 4px; padding: 6px 8px; }
+.swcraft h3 { margin: 0 0 4px; font-size: 1.05em; border: none; }
+.swcraft .hint { opacity: 0.75; font-size: 0.9em; }
+.swcraft .warn { color: #b3261e; font-weight: bold; margin: 4px 0; }
+.swcraft button { min-height: 32px; }
+.swcraft footer { display: flex; gap: 6px; }
+.swcraft .swcraft-form { display: grid; grid-template-columns: 7em 1fr; gap: 6px 10px; align-items: center; }
+.swcraft .swcraft-form > label { font-weight: bold; justify-self: end; }
+.swcraft .swcraft-stats { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; }
+.swcraft .swcraft-stats dt { font-weight: bold; }
+.swcraft .swcraft-stats dd { margin: 0; }
+.swcraft .swcraft-results { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.swcraft .swcraft-picks { margin: 0; padding-left: 1.1em; }
+.swcraft .swcraft-picks a { cursor: pointer; margin-left: 4px; }
+.swcraft .swcraft-features ul { list-style: none; margin: 0; padding: 0; }
+.swcraft .swcraft-features li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 4px 2px; border-top: 1px solid var(--color-border-light-tertiary, #7a7971); }
+.swcraft .swcraft-features li.owned { background: rgba(58, 123, 213, 0.1); }
+.swcraft .swcraft-buy { display: flex; flex-direction: column; gap: 2px; }
+.swcraft .swcraft-buy button { min-width: 4.5em; min-height: 26px; line-height: 1; }
+.swcraft-chat ul { margin: 0; padding-left: 1.1em; }

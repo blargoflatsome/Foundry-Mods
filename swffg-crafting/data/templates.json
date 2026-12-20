@@ -1,0 +1,24 @@
+[
+  {
+    "id": "energy-pistol",
+    "name": "Energy Pistol",
+    "category": "ranged",
+    "parts": 200,
+    "rarity": 3,
+    "skills": [
+      "Mechanics"
+    ],
+    "difficulty": 3,
+    "hours": 12,
+    "itemType": "weapon",
+    "featureTable": "ranged",
+    "profile": {
+      "skill": "Ranged: Light",
+      "damage": 6,
+      "crit": 3,
+      "range": "Medium",
+      "encumbrance": 1,
+      "hardpoints": 3
+    }
+  }
+]
