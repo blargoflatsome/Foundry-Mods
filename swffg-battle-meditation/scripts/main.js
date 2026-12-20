@@ -1,6 +1,7 @@
 import { ID, POWER, powerItem, naturalRank, applyMastery } from "./rules.js";
 import { registerSocket } from "./effects.js";
 import { openManager } from "./manager.js";
+import { playPulse } from "./pulse.js";
 
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.910; module.json allows 1.906-1.910
 const MACRO_NAME = "Battle Meditation Manager";
@@ -28,7 +29,7 @@ Hooks.once("init", () => {
 /** API, sheet button, skill markers and token control. Exported so a running world can load it for testing. */
 export function registerHooks() {
   const mod = game.modules.get(ID);
-  if (mod) mod.api = { open: (actor) => openManager(actor ?? pickActor()) };
+  if (mod) mod.api = { open: (actor) => openManager(actor ?? pickActor()), pulse: playPulse };
 
   Hooks.on("applyActiveEffect", applyMastery);
 
