@@ -29,6 +29,7 @@ Needs a GM logged in when a player applies or ends it: changes to other actors a
 - **Duration** commits 3 Force dice on your sheet. **Planetary Scale** makes you suffer 4 strain.
 - Spending dark pips shows a warning and is only reported in chat: each target's Willpower is 1 lower until the end of the encounter (doesn't stack with other Battle Meditations), and with Mastery a target must pass an Easy Discipline check to refuse orders. Mastery still shares the skill but the chat card marks it.
 - Spending dark pips also adds a report-only line for your own dark side cost as a light side user: flip a Destiny point light to dark, suffer strain and gain Conflict equal to the dark pips spent. Nothing is applied to your sheet.
+- Players whose characters are targeted see a blue glow pulse around the edges of their screen for about 2.5 seconds, then it clears. A GM only sees it when their assigned character is a target. Gentler with the system's reduce-motion setting.
 - A chat card lists pips rolled and spent, upgrades, range, targets, successes, shared skill and talent, Destiny, strain and committed dice.
 
 ## Two casters at once
