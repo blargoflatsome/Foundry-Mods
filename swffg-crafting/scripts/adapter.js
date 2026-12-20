@@ -277,8 +277,54 @@ export function itemSummary(item) {
   return { name: item.name, type: item.type, system: s, price: s.price?.value, rarity: s.rarity?.value, hardpoints: s.hardpoints?.value };
 }
 
-/** Adds the finished item to the crafter's inventory. */
+// Single-use weapons (grenades, micro-rockets) carry Limited Ammo 1; same test as swffg-table-fixes' Ammo list.
+const LIMITED_1 = /limited\s*ammo\s*1(?!\d)/i;
+
+/** Ammo and plain gear stack by quantity; weapons, armour, attachments, hilts and vehicle components stay one per row. */
+function stackable(data) {
+  const f = data.flags?.[ID] ?? {};
+  if (f.hilt || f.component) return false;
+  if (data.type === "gear") return true;
+  if (data.type !== "weapon") return false;
+  if (LIMITED_1.test(data.system?.special?.value ?? "")) return true;
+  return (data.system?.itemmodifier ?? []).some((q) => LIMITED_1.test(`${q.name ?? ""} ${q.system?.rank ?? ""}`));
+}
+
+/** JSON with sorted keys, so two objects with the same content compare equal whatever their key order. */
+function canon(v) {
+  if (Array.isArray(v)) return `[${v.map(canon).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`;
+  return JSON.stringify(v ?? null);
+}
+
+/**
+ * What makes two items "the same" for stacking: name, type and game stats. Quantity, price, description (it holds the
+ * crafted-by note and date) and flags (log ids) are left out; qualities and attachments compare by name and rank only.
+ */
+function stackKey(data) {
+  const { description, price, quantity, itemmodifier, itemattachment, ...rest } = data.system ?? {};
+  const quals = (itemmodifier ?? []).map((q) => `${q.name}:${Number(q.system?.rank) || 1}`.toLowerCase()).sort();
+  const atts = (itemattachment ?? []).map((a) => (a.name ?? "").toLowerCase()).sort();
+  return canon({ name: data.name, type: data.type, rest, quals, atts });
+}
+
+/**
+ * Adds the finished item to the crafter's inventory. Ammo and gear that match an item already carried raise that
+ * item's quantity instead of adding a row; each craft adds 1 (2 with Doppelganger).
+ */
 export async function createItem(actor, data, copies = 1) {
+  if (stackable(data)) {
+    // Normalise through the document class so the new data has the same defaults as items already on the sheet.
+    const key = stackKey(new CONFIG.Item.documentClass(foundry.utils.deepClone(data)).toObject());
+    const match = actor.items.find((i) => i.type === data.type && i.name === data.name && stackKey(i.toObject()) === key);
+    if (match) {
+      await match.update({ "system.quantity.value": (Number(match.system.quantity?.value) || 0) + copies });
+      return match;
+    }
+    foundry.utils.setProperty(data, "system.quantity.value", copies);
+    const [item] = await actor.createEmbeddedDocuments("Item", [data]);
+    return item;
+  }
   const [item] = await actor.createEmbeddedDocuments("Item", Array.from({ length: copies }, () => data));
   return item;
 }
