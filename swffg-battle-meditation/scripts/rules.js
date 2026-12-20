@@ -1,0 +1,111 @@
+// Battle Meditation rules that need no Foundry document writes: limits, costs, target order, highest ranks.
+// Rule text: Zeptor Nafolo's "Battle Meditation" and "Battle Meld (Advanced)" items (spec: wiki battle-meditation-manager).
+export const ID = "swffg-battle-meditation";
+export const POWER = "Battle Meditation";
+export const MELD = "Battle Meld (Advanced)";
+export const MELD_LABEL = "Battle Meld";
+export const ADVERSARY = ["rival", "nemesis", "minion"];
+
+const n = (v) => Number(v) || 0;
+
+/** The actor's Battle Meditation force power item, if any. */
+export const powerItem = (actor) => actor?.items.find((i) => i.type === "forcepower" && i.name === POWER);
+
+/** Learned upgrade limits read from the power's upgrade names. */
+export function limits(actor) {
+  const item = powerItem(actor);
+  const learned = Object.values(item?.system.upgrades ?? {}).filter((u) => u.islearned).map((u) => (u.name ?? "").trim());
+  const count = (re) => learned.filter((nm) => re.test(nm)).length;
+  return {
+    hasPower: !!item,
+    magnitude: count(/^Magnitude\b/i),
+    range: count(/^Range\b/i),
+    strength: learned.some((nm) => /^Strength\b/i.test(nm)),
+    duration: learned.some((nm) => /^Duration\b/i.test(nm)),
+    orders: learned.some((nm) => /^Control:\s*Orders/i.test(nm)),
+    planetary: learned.some((nm) => /^Control:\s*Planetary/i.test(nm)),
+    mastery: learned.some((nm) => /^Mastery\b/i.test(nm)),
+    meld: !!actor?.items.find((i) => i.name === MELD),
+    presence: n(actor?.system.characteristics?.Presence?.value),
+  };
+}
+
+/** Light pips needed: 1 to activate, 1 per Magnitude and Range rank used, 2 for Strength. */
+export const lightCost = (sel) => 1 + n(sel.magnitude) + n(sel.range) + (sel.strength ? 2 : 0);
+
+/** Targets allowed besides the user: Presence, plus Presence per Magnitude rank used (rule text says "allies"). */
+export const maxTargets = (presence, magnitude) => presence * (1 + n(magnitude));
+
+const BANDS = ["Engaged", "Short", "Medium", "Long", "Extreme"];
+/** Range label for the number of Range ranks used. */
+export function rangeLabel(range, planetary) {
+  const band = BANDS[Math.min(n(range), BANDS.length - 1)];
+  return planetary ? `${band} (planetary scale)` : band;
+}
+
+/** Actors that can be targeted, in spec order: each PC then the rest its player owns, then everyone else. */
+export function orderedTargets(actors, showAdversaries) {
+  const usable = actors.filter((a) => a.system?.skills && (showAdversaries || !ADVERSARY.includes(a.type)));
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const players = game.users.filter((u) => !u.isGM);
+  const ownerOf = (a) => players.find((u) => a.testUserPermission(u, "OWNER"));
+  const pcs = usable.filter((a) => a.type === "character" && ownerOf(a)).sort(byName);
+  const out = [];
+  const used = new Set();
+  for (const pc of pcs) {
+    if (used.has(pc.id)) continue;
+    out.push(pc); used.add(pc.id);
+    const owner = ownerOf(pc);
+    for (const a of usable.filter((x) => !used.has(x.id) && x.testUserPermission(owner, "OWNER")).sort(byName)) {
+      out.push(a); used.add(a.id);
+    }
+  }
+  return out.concat(usable.filter((a) => !used.has(a.id)).sort(byName));
+}
+
+/** Highest natural rank of a skill among actors (the manager is only usable while nothing is applied). */
+export const highestSkill = (actors, key) => Math.max(0, ...actors.map((a) => n(a.system.skills?.[key]?.rank)));
+
+/**
+ * Force talents an actor has, by name: talent items plus learned specialization-tree talents.
+ * Ranked talents from several sources add up, as on the sheet; unranked count as 1.
+ */
+export function forceTalents(actor) {
+  const out = new Map();
+  const add = (name, ranked, rank, source) => {
+    const cur = out.get(name);
+    if (cur && ranked) cur.rank += rank;
+    else if (!cur) out.set(name, { name, ranked, rank: ranked ? rank : 1, source });
+  };
+  for (const it of actor.items) {
+    if (it.getFlag(ID, "source")) continue; // our own Battle Meld copies
+    if (it.type === "talent" && it.system.isForceTalent) add(it.name, !!it.system.ranks?.ranked, n(it.system.ranks?.current) || 1, { itemUuid: it.uuid });
+    if (it.type === "specialization") {
+      for (const t of Object.values(it.system.talents ?? {})) {
+        if (t.islearned && t.isForceTalent) add(t.name, !!t.isRanked, n(t.rank) || 1, { spec: t });
+      }
+    }
+  }
+  return out;
+}
+
+/** Union of Force talents across actors, each with its highest rank, one source to copy from, and who has it. */
+export function meldOptions(actors) {
+  const out = new Map();
+  const seen = new Set();
+  for (const a of actors) {
+    if (seen.has(a.uuid)) continue;
+    seen.add(a.uuid);
+    for (const t of forceTalents(a).values()) {
+      const cur = out.get(t.name);
+      const holder = { name: a.name, rank: t.rank };
+      if (!cur) out.set(t.name, { ...t, holders: [holder] });
+      else {
+        cur.holders.push(holder);
+        if (t.rank > cur.rank) Object.assign(cur, { ranked: t.ranked, rank: t.rank, source: t.source });
+      }
+    }
+  }
+  for (const t of out.values()) t.holders.sort((x, y) => y.rank - x.rank || x.name.localeCompare(y.name));
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
