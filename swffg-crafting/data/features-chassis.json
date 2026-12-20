@@ -1,0 +1,415 @@
+[
+  {
+    "id": "armor-plating",
+    "name": "Armor Plating",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.soak",
+        "value": 1
+      }
+    ],
+    "text": "Increase the droid’s soak by 1 (this can only be selected once)."
+  },
+  {
+    "id": "chassis-schematic",
+    "name": "Chassis Schematic",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Creates a schematic that permanently reduces the difficulty of creating droid chassis of this template by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "deflective-carapace",
+    "name": "Deflective Carapace",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.defMelee",
+        "value": 1,
+        "max": 2
+      }
+    ],
+    "text": "Increase the droid’s melee defense by 1 (to a maximum of 2)."
+  },
+  {
+    "id": "doppelganger",
+    "name": "Doppelganger",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "duplicate"
+      }
+    ],
+    "text": "Build 1 additional identical droid chassis as part of the construction process."
+  },
+  {
+    "id": "lessons-learned",
+    "name": "Lessons Learned",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "Reduce the difficulty of the character’s next crafting check by 1."
+  },
+  {
+    "id": "mechu-deru-droid",
+    "name": "Mechu-Deru: Droid",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "A droid can be imbued with a single Force Talent (but not a Force Power) possessed by the crafter. If “Force Rating” is chosen, the droid can detect Force-sensitives. The droid does not gain a Force die nor does it gain the ability to wield the Force in any way beyond what’s granted by the Talent. If the Talent grants a benefit based on Force Rating, consider it to be 1 for that specific purpose."
+  },
+  {
+    "id": "modular-hardware",
+    "name": "Modular Hardware",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Choose one cybernetic implant. The droid is already installed with this cybernetic implant at no additional cost (this can only be selected once)."
+  },
+  {
+    "id": "narrow-profile",
+    "name": "Narrow Profile",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.defRanged",
+        "value": 1,
+        "max": 2
+      }
+    ],
+    "text": "Increase the droid’s ranged defense by 1 (to a maximum of 2)."
+  },
+  {
+    "id": "practice-makes-perfect",
+    "name": "Practice Makes Perfect",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [],
+    "text": "The character learns something valuable and gains ■ on the next check she makes with the same skill before the end of the session."
+  },
+  {
+    "id": "reinforced-chassis",
+    "name": "Reinforced Chassis",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.wounds",
+        "value": 1
+      }
+    ],
+    "text": "Increase the droid’s Wound Threshold by 1."
+  },
+  {
+    "id": "superior-hardware-agility",
+    "name": "Superior Hardware (Agility)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Agility",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Agility by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "superior-hardware-brawn",
+    "name": "Superior Hardware (Brawn)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Brawn",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Brawn by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "superior-hardware-cunning",
+    "name": "Superior Hardware (Cunning)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Cunning",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Cunning by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "superior-hardware-intellect",
+    "name": "Superior Hardware (Intellect)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Intellect",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Intellect by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "superior-hardware-presence",
+    "name": "Superior Hardware (Presence)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Presence",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Presence by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "superior-hardware-willpower",
+    "name": "Superior Hardware (Willpower)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "advantage": 4
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.characteristics.Willpower",
+        "value": 1,
+        "max": 6
+      }
+    ],
+    "text": "Increase Willpower by 1 (to a maximum of 6)."
+  },
+  {
+    "id": "unobtrusive",
+    "name": "Unobtrusive",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "talent",
+        "name": "Indistinguishable",
+        "rank": 1
+      }
+    ],
+    "text": "The droid gains 1 rank of the Indistinguishable talent (pg 137 EotE) (this can only be selected once)."
+  },
+  {
+    "id": "unusual-size-larger",
+    "name": "Unusual Size (Larger)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.silhouette",
+        "value": 1
+      }
+    ],
+    "text": "Increase the droid’s silhouette by 1 (this can only be selected once).",
+    "group": "unusual-size"
+  },
+  {
+    "id": "unusual-size-smaller",
+    "name": "Unusual Size (Smaller)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "add",
+        "path": "flags.swffg-crafting.droid.stats.silhouette",
+        "value": -1,
+        "min": 0
+      }
+    ],
+    "text": "Decrease the droid’s silhouette by 1 (to a minimum of 0) (this can only be selected once).",
+    "group": "unusual-size"
+  }
+]

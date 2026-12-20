@@ -105,6 +105,9 @@ export function qualityEntry(name, rank) {
 const IMG = {
   weapon: "icons/weapons/guns/gun-pistol-brass.webp", armour: "icons/equipment/chest/breastplate-banded-steel.webp",
   gear: "icons/tools/hand/wrench-steel.webp", itemattachment: "icons/commodities/tech/cog-steel.webp",
+  shipattachment: "icons/commodities/tech/cog-brass.webp", component: "icons/commodities/tech/circuit-board.webp",
+  lightsaber: "icons/weapons/swords/sword-flanged-lightning.webp",
+  droid: "icons/environment/settlement/scarecrow.webp", vehicle: "icons/environment/settlement/wagon.webp",
 };
 
 /** New item data from a template's base profile (Crafting Guide), by Foundry item type. */
@@ -122,10 +125,113 @@ export function itemData(name, template) {
     });
   } else if (template.itemType === "armour") {
     Object.assign(system, { soak: { value: p.soak }, defence: { value: p.defence }, hardpoints: { value: p.hardpoints } });
-  } else if (template.itemType === "itemattachment") {
+  } else if (["itemattachment", "shipattachment"].includes(template.itemType)) {
     Object.assign(system, { hardpoints: { value: template.hardpoints ?? 0 }, type: "all" });
   }
-  return { name, type: template.itemType, img: IMG[template.itemType], system };
+  const data = { name, type: template.itemType, img: IMG[template.category === "lightsaber" ? "lightsaber" : template.itemType], system };
+  if (template.category === "lightsaber") {
+    // Spec: Lightsabers, stage 1. The hilt is a Lightsaber-skill weapon with no damage until a crystal goes in.
+    data.flags = { [ID]: { hilt: { crystal: null, crystalDamage: p.crystal ?? 0, attachCost: p.attachCost ?? 1, hands: p.hands ?? 1 } } };
+  }
+  return data;
+}
+
+/** Vehicle component (frame, engine or hull) as a gear item; its stats stay in flags until Assembly. */
+export function componentData(name, template) {
+  const stats = foundry.utils.deepClone(template.profile ?? {});
+  if (template.category === "hull") stats.silhouette = template.silhouette;
+  return {
+    name, type: "gear", img: IMG.component,
+    system: { encumbrance: { value: 0 }, rarity: { value: template.rarity }, price: { value: template.parts }, description: "" },
+    flags: { [ID]: { component: { kind: template.category, template: template.id, stats } } },
+  };
+}
+
+/** Droid chassis before the actor exists: stats in flags so the features can change them (spec: Droids, stage 1). */
+export function droidPreview(name, template) {
+  return { name, type: "droid", system: {}, flags: { [ID]: { droid: { stats: foundry.utils.deepClone(template.profile) } } } };
+}
+
+/** A world item of this type by name (the junker world has no compendiums), as data without its id; or null. */
+export function worldItem(type, name) {
+  const found = game.items.find((i) => i.type === type && i.name.toLowerCase() === name.toLowerCase());
+  if (!found) return null;
+  const data = found.toObject();
+  delete data._id;
+  delete data.folder;
+  delete data.ownership;
+  return data;
+}
+
+/** Talent item data for a droid, rank set; null when the world has no talent of that name (spec: Phase 4 risks). */
+export function talentData(name, rank = 1) {
+  const data = worldItem("talent", name);
+  if (data && Number(rank) > 1) foundry.utils.setProperty(data, "system.ranks.current", Number(rank));
+  return data;
+}
+
+/**
+ * Droid actor data from chassis stats (spec: Droids). Minion, rival or nemesis per the template; offline until a
+ * directive is programmed. talents: talent item data (Unobtrusive).
+ */
+export function droidActorData(name, template, stats, crafterUuid, talents = []) {
+  const type = stats.actorType;
+  const characteristics = Object.fromEntries(Object.entries(stats.characteristics).map(([k, v]) => [k, { value: v }]));
+  const system = {
+    characteristics,
+    stats: {
+      soak: { value: stats.soak }, wounds: { value: 0, max: stats.wounds }, strain: { value: 0, max: stats.strain ?? 0 },
+      defence: { melee: stats.defMelee ?? 0, ranged: stats.defRanged ?? 0 },
+    },
+    biography: `<p>Droid built on a ${template.name}. Silhouette ${stats.silhouette}. Offline until a directive is programmed.</p>`,
+  };
+  if (type === "minion") Object.assign(system, { unit_wounds: { value: stats.wounds }, quantity: { value: 1, max: 1 } });
+  return {
+    name, type, img: IMG.droid, system, items: talents,
+    prototypeToken: { name, actorLink: type !== "minion" },
+    flags: { [ID]: { droid: { chassis: template.id, chassisName: template.name, crafter: crafterUuid, silhouette: stats.silhouette, directives: [], online: false, minion: type === "minion" } } },
+  };
+}
+
+/** A mod option on an attachment: an itemmodifier entry, not installed (system.active false) until a Mods check succeeds. */
+export function modEntry(name, attributes = {}, description = "", effect = null) {
+  const data = new Item.implementation({ name, type: "itemmodifier", system: { type: "all", rank: 1, active: false, description, attributes } }).toObject();
+  data._id = data.id = foundry.utils.randomID();
+  if (effect) data.flags = { [ID]: { effect } }; // vehicle mods: what installing it changes (rules.js vehicleMod)
+  return data;
+}
+
+/**
+ * Vehicle actor data from combined stats (spec: Vehicles, Assembly). Base stats go in the vehicle's base fields; the
+ * engine's and hull's Modification Options become built-in ship attachments with their mods not yet installed.
+ */
+export function vehicleActorData(name, stats, extra) {
+  const s = stats;
+  const system = {
+    stats: {
+      silhouette: { value: s.silhouette }, speed: { value: s.speed, max: s.speed }, handling: { value: s.handling },
+      hullTrauma: { value: 0, max: s.hullTrauma }, systemStrain: { value: 0, max: s.systemStrain },
+      shields: { ...s.defense }, armour: { value: s.armour }, sensorRange: { value: s.sensor },
+      passengerCapacity: { value: s.passengers }, encumbrance: { value: 0, max: s.encumbrance },
+      cost: { value: extra.cost }, rarity: { value: extra.rarity }, customizationHardPoints: { value: s.hardpoints },
+    },
+    spaceShip: s.silhouette >= 3 && !s.maxAltitude,
+    biography: extra.biography,
+  };
+  return {
+    name, type: "vehicle", img: IMG.vehicle, system, items: extra.items,
+    prototypeToken: { name, actorLink: true },
+    flags: { [ID]: { vehicle: extra.flags } },
+  };
+}
+
+/** Ship attachment data holding a component's mod options. */
+export function shipAttachmentData(name, mods, description) {
+  return {
+    name, type: "shipattachment", img: IMG.shipattachment,
+    system: { hardpoints: { value: 0 }, itemmodifier: mods, description },
+    flags: { [ID]: { builtIn: true } },
+  };
 }
 
 /** Data of an existing item to craft from: it keeps its name, image, description and stats (spec: craft from an existing item). */

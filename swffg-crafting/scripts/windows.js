@@ -1,6 +1,6 @@
 // The Crafting log window (sort, filter, CSV) and the Schematics window (spec: Crafting log; Phase 3 decisions).
 import { ID, known, setKnown } from "./adapter.js";
-import { CATEGORIES, sortEntries, filterEntries, toCSV } from "./logdata.js";
+import { LOG_CATEGORIES as CATEGORIES, sortEntries, filterEntries, toCSV } from "./logdata.js";
 import { loadData } from "./rules.js";
 import { visibleEntries, queued, logJournal } from "./log.js";
 
@@ -9,7 +9,7 @@ const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const opt = (value, label, sel) => `<option value="${esc(value)}" ${value === sel ? "selected" : ""}>${esc(label)}</option>`;
 
 /** Base for this module's windows: plain HTML strings, click/change wiring by data attributes. */
-class SimpleWindow extends ApplicationV2 {
+export class SimpleWindow extends ApplicationV2 {
   _replaceHTML(result, content) {
     content.innerHTML = result;
   }
@@ -24,7 +24,7 @@ class SimpleWindow extends ApplicationV2 {
 }
 
 // Columns the window shows; the CSV has every column (logdata COLUMNS).
-const SHOWN = [["date", "Date"], ["actor", "Character"], ["item", "Item"], ["template", "Template"], ["category", "Category"],
+const SHOWN = [["date", "Date"], ["actor", "Character"], ["item", "Item"], ["project", "Project"], ["template", "Template"], ["category", "Category"],
   ["difficulty", "Diff."], ["roll", "Roll"], ["features", "Features"], ["parts", "Cost"], ["refund", "Back"], ["value", "Value"],
   ["hours", "Hours"], ["outcome", "Outcome"]];
 
@@ -42,7 +42,7 @@ class LogWindow extends SimpleWindow {
     position: { width: 960, height: 600 },
   };
 
-  filters = { actor: "", category: "", from: "", to: "" };
+  filters = { actor: "", category: "", project: "", from: "", to: "" };
   sort = { key: "date", dir: "desc" };
 
   /** Written entries plus this user's entries still waiting for a GM. */
@@ -59,6 +59,7 @@ class LogWindow extends SimpleWindow {
     const all = this.entries();
     const list = this.shown();
     const actors = [...new Map(all.map((e) => [e.actorId, e.actor])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const projects = [...new Set(all.map((e) => e.project).filter(Boolean))].sort();
     const f = this.filters;
     const head = SHOWN.map(([k, label]) => {
       const key = k === "roll" ? "success" : k;
@@ -81,6 +82,7 @@ class LogWindow extends SimpleWindow {
       <section class="swcraft-filters">
         <label>Character <select data-field="actor">${opt("", "All", f.actor)}${actors.map(([id, name]) => opt(id, name, f.actor)).join("")}</select></label>
         <label>Category <select data-field="category">${opt("", "All", f.category)}${Object.entries(CATEGORIES).map(([k, l]) => opt(k, l, f.category)).join("")}</select></label>
+        ${projects.length ? `<label>Project <select data-field="project">${opt("", "All", f.project)}${projects.map((p) => opt(p, p, f.project)).join("")}</select></label>` : ""}
         <label>From <input type="date" data-field="from" value="${esc(f.from)}"></label>
         <label>To <input type="date" data-field="to" value="${esc(f.to)}"></label>
         <button type="button" data-action="csv"><i class="fas fa-file-csv"></i> Export CSV</button>

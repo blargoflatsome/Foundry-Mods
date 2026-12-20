@@ -8,11 +8,17 @@ const SOCKET = `module.${ID}`;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const isActiveGM = () => game.user.isGM && game.user === game.users.activeGM;
 let busy = Promise.resolve();
+// Entries this client wrote recently. The same GM can be connected in two windows, and both write the log; a stale
+// write from the other window can drop an entry, so a dropped entry (or an undone regrouping) is written again.
+const recent = new Map();
+const RECENT_MS = 5 * 60 * 1000;
 
 /** Socket listener and the GM's catch-up on load; called on ready. */
 export function registerLog() {
   game.socket.on(SOCKET, (msg) => { if (msg?.type === "log") drain(); });
-  Hooks.on("updateUser", (user, changes) => { if (changes.flags?.[ID]?.queue?.length) drain(); });
+  // Another user's queue changed; this user's own entries are written by the client that queued them.
+  Hooks.on("updateUser", (user, changes) => { if (user !== game.user && changes.flags?.[ID]?.queue?.length) drain(); });
+  Hooks.on("updateJournalEntryPage", (page, changes) => heal(page, changes));
   Hooks.on("userConnected", (user, connected) => {
     if (connected && user.isGM && !game.user.isGM && queued().length) game.socket.emit(SOCKET, { type: "log" });
   });
@@ -24,10 +30,28 @@ export function queued() {
   return game.user.getFlag(ID, "queue") ?? [];
 }
 
+/** Re-writes entries this client wrote that a later page update dropped or regrouped back. */
+function heal(page, changes) {
+  const list = changes.flags?.[ID]?.entries;
+  const actorId = page.getFlag(ID, "actor");
+  if (!list || !actorId || !isActiveGM()) return;
+  const now = Date.now();
+  for (const [id, r] of recent) if (now - r.t > RECENT_MS) recent.delete(id);
+  const byId = new Map(list.map((e) => [e.id, e]));
+  const lost = [...recent.values()].map((r) => r.entry).filter((e) => e.actorId === actorId
+    && (!byId.has(e.id) || (e.relink ?? []).some((id) => byId.has(id) && byId.get(id).project !== e.project)));
+  if (!lost.length) return;
+  busy = busy.then(async () => { for (const e of lost) await writeEntry(e, true); }).catch((err) => console.error(`${ID} | crafting log`, err));
+}
+
 /** Queues a log entry and asks the active GM to write it. */
 export async function writeLog(entry) {
+  if (game.user.isGM) {
+    // The GM writes straight away (the queue is for players, whose entries need a GM's client).
+    busy = busy.then(() => writeEntry(entry)).catch((err) => console.error(`${ID} | crafting log`, err));
+    return busy;
+  }
   await game.user.update({ [`flags.${ID}.queue`]: [...queued(), entry] });
-  if (game.user.isGM) return drain();
   if (!game.users.activeGM) return ui.notifications.info("No GM is connected: the crafting log entry is saved and will be written when a GM joins.");
   game.socket.emit(SOCKET, { type: "log" });
 }
@@ -82,8 +106,23 @@ function pageOwnership(actorId) {
   return out;
 }
 
-async function writeEntry(entry) {
+/**
+ * Moves earlier stage entries under a finished project's name (spec: Phase 4, "The log groups entries by project").
+ * Vehicle components are logged under their own names because they can be built before anyone knows the vehicle.
+ */
+async function relink(journal, ids, project) {
+  for (const page of journal.pages) {
+    const entries = page.getFlag(ID, "entries") ?? [];
+    if (!entries.some((e) => ids.includes(e.id) && e.project !== project)) continue;
+    const next = entries.map((e) => (ids.includes(e.id) ? { ...e, project } : e));
+    await page.update({ "text.content": pageHTML(next), [`flags.${ID}.entries`]: next });
+  }
+}
+
+async function writeEntry(entry, healing = false) {
+  recent.set(entry.id, { entry, t: healing ? recent.get(entry.id)?.t ?? Date.now() : Date.now() });
   const journal = await ensureJournal();
+  if (entry.relink?.length) await relink(journal, entry.relink, entry.project);
   const page = journal.pages.find((p) => p.getFlag(ID, "actor") === entry.actorId);
   if (!page) {
     await journal.createEmbeddedDocuments("JournalEntryPage", [{
@@ -105,7 +144,7 @@ export async function syncPageOwnership() {
   await journal.updateEmbeddedDocuments("JournalEntryPage", journal.pages.map((p) => ({ _id: p.id, ownership: pageOwnership(p.getFlag(ID, "actor")) })));
 }
 
-const PAGE_COLUMNS = ["date", "item", "template", "skill", "difficulty", "pool", "features", "parts", "deducted", "refund", "value", "hours", "outcome", "learned"];
+const PAGE_COLUMNS = ["date", "item", "project", "template", "skill", "difficulty", "pool", "features", "parts", "deducted", "refund", "value", "hours", "outcome", "learned"];
 
 /** The page's readable history, newest first, so the log reads without the module. */
 function pageHTML(entries) {

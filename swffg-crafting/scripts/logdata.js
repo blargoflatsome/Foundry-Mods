@@ -1,12 +1,18 @@
 // Crafting log entries: columns, sorting, filtering and CSV. No Foundry document calls (spec: Crafting log).
 
 /** Template categories and their labels, in menu order. */
-export const CATEGORIES = { armor: "Armor", melee: "Brawl and Melee", ranged: "Ranged", ordnance: "Bombs", gadget: "Gadgets", cybernetic: "Cybernetics", attachment: "Attachments", code: "Code" };
+export const CATEGORIES = {
+  armor: "Armor", melee: "Brawl and Melee", ranged: "Ranged", ordnance: "Bombs", gadget: "Gadgets", cybernetic: "Cybernetics", attachment: "Attachments", code: "Code",
+  lightsaber: "Lightsabers", chassis: "Droid chassis", directive: "Droid directives", frame: "Vehicle frames", engine: "Vehicle engines",
+  hull: "Vehicle hulls", assembly: "Vehicle assembly", eqvehicle: "Equipment-scale vehicles",
+};
+/** Log-only categories: Mods checks and project summaries (spec: Phase 4). */
+export const LOG_CATEGORIES = { ...CATEGORIES, mod: "Mods", project: "Project summaries" };
 
 /** Log columns in display and CSV order: [key, label]. */
 export const COLUMNS = [
   ["date", "Date"], ["time", "Time"], ["gameDay", "Game day"], ["actor", "Character"], ["user", "Player"],
-  ["item", "Item"], ["copies", "Copies"], ["template", "Template"], ["categoryLabel", "Category"], ["skill", "Skill"],
+  ["item", "Item"], ["project", "Project"], ["copies", "Copies"], ["template", "Template"], ["categoryLabel", "Category"], ["skill", "Skill"],
   ["difficulty", "Difficulty"], ["schematics", "Schematics used"], ["pool", "Dice pool"], ["success", "Success"],
   ["advantage", "Advantage"], ["triumph", "Triumph"], ["threat", "Threat"], ["despair", "Despair"],
   ["features", "Features"], ["parts", "Material cost"], ["deducted", "Credits deducted"], ["refund", "Credits back"],
@@ -32,10 +38,10 @@ export function sortEntries(entries, key = "date", dir = "desc") {
   });
 }
 
-/** Entries matching the filters: { actor, category, from, to } where from/to are YYYY-MM-DD and empty means any. */
-export function filterEntries(entries, { actor = "", category = "", from = "", to = "" } = {}) {
+/** Entries matching the filters: { actor, category, project, from, to } where from/to are YYYY-MM-DD and empty means any. */
+export function filterEntries(entries, { actor = "", category = "", project = "", from = "", to = "" } = {}) {
   return entries.filter((e) => (!actor || e.actorId === actor) && (!category || e.category === category)
-    && (!from || e.date >= from) && (!to || e.date <= to));
+    && (!project || e.project === project) && (!from || e.date >= from) && (!to || e.date <= to));
 }
 
 /** One CSV field, quoted when it holds a comma, quote or line break (RFC 4180). */

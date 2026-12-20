@@ -36,3 +36,6 @@
 .swcraft-log .swcraft-sort { all: unset; cursor: pointer; font-weight: bold; color: inherit; }
 .swcraft-log .swcraft-sort:focus-visible { outline: 2px solid var(--color-shadow-highlight, #ff6400); }
 .swcraft-log td { vertical-align: top; }
+.swcraft .swcraft-dropzone { border: 1px dashed var(--color-border-light-tertiary, #7a7971); border-radius: 4px; padding: 4px; }
+.swcraft .swcraft-known li > div { flex: 1; }
+.swcraft .swcraft-form > span { align-self: center; }

@@ -1,35 +1,40 @@
 // The Craft window: choose a template, roll, spend Advantage and Triumph, create the item.
 import { ID, buildPool, rollCraft, skillData, skillLabel, itemData, itemFrom, itemQualities, itemSummary, finishItem, createItem, credits, addCredits, known, setKnown, schematicCount } from "./adapter.js";
-import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned } from "./rules.js";
+import { loadData, spent, blocked, craftTemplate, craftHours, salePrice, applyFeatures, suggestTemplate, costLabel, schematicDifficulty, featureList, sourceSpecial, refund, learned, assemblyFor, skillsOfType } from "./rules.js";
 import { CATEGORIES, gameDay } from "./logdata.js";
 import { writeLog } from "./log.js";
 import { openSchematics } from "./windows.js";
+import { KIND, stageText, stagePreview, stageCreate, stageFailure, componentsOf, droidsOf, choiceFor } from "./stages.js";
+import { advanceTime } from "./gm.js";
+import { openProjects, openMods } from "./projects.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
-const DROPPABLE = ["weapon", "armour", "gear", "itemattachment"];
+const DROPPABLE = ["weapon", "armour", "gear", "itemattachment", "shipattachment"];
 const NEEDS = { attachment: "an attachment", code: "a program" };
 
 /** One-line profile of item data, by item type. */
 function profileText(data) {
+  const stage = stageText(data);
+  if (stage) return stage;
   const s = data.system;
   if (data.type === "weapon") {
     const dam = s.characteristic?.value === "Brawn" ? `Brawn +${s.damage.value}` : s.damage.value;
     return `${s.skill.value}, Damage ${dam}, Crit ${s.crit.value}, ${s.range.value}, Encumbrance ${s.encumbrance.value}, Hard points ${s.hardpoints.value}`;
   }
   if (data.type === "armour") return `Soak ${s.soak.value}, Defense ${s.defence.value}, Encumbrance ${s.encumbrance.value}, Hard points ${s.hardpoints.value}`;
-  if (data.type === "itemattachment") return `Hard points required ${s.hardpoints.value}`;
+  if (["itemattachment", "shipattachment"].includes(data.type)) return `Hard points required ${s.hardpoints.value}`;
   return `Encumbrance ${s.encumbrance.value}`;
 }
 
-/** Opens (or brings forward) the Craft window for an actor. */
-export async function openCraft(actor) {
+/** Opens (or brings forward) the Craft window for an actor. preset: { templateId, droidId, frameId } (Projects window). */
+export async function openCraft(actor, preset = null) {
   if (!actor) return ui.notifications.warn("Select a token or assign a character to craft.");
   if (!actor.isOwner) return ui.notifications.warn(`You don't own ${actor.name}.`);
   const existing = foundry.applications.instances.get(`${ID}-${actor.id}`);
-  if (existing) return existing.render({ force: true });
-  const data = await loadData();
-  return new CraftWindow(actor, data).render({ force: true });
+  const win = existing ?? new CraftWindow(actor, await loadData());
+  if (preset && win.s.step === "choose") win.preset(preset);
+  return win.render({ force: true });
 }
 
 class CraftWindow extends ApplicationV2 {
@@ -45,7 +50,8 @@ class CraftWindow extends ApplicationV2 {
     this.data = data;
     const t = data.templates[0];
     this.source = null; // item dragged in to craft from
-    this.s = { step: "choose", templateId: t.id, skill: t.skills[0], name: t.name, results: null, picks: [], item: null, suggestion: null };
+    this.s = { step: "choose", templateId: t.id, skill: t.skills[0], name: t.name, results: null, picks: [], item: null, suggestion: null,
+      silhouette: null, droidId: "", choices: [], frameId: "", engineId: "", hullId: "", team: false };
     // Schematics, qualities and credits can change while the window is open (GM edits, another craft).
     this.hookId = Hooks.on("updateActor", (a) => { if (a === actor && this.s.step === "choose") this.render(); });
   }
@@ -56,19 +62,99 @@ class CraftWindow extends ApplicationV2 {
   }
 
   get title() { return `Craft: ${this.actor.name}`; }
+
+  /** Starts on a given template and target (Program directive, Assemble). */
+  preset({ templateId, droidId, frameId }) {
+    this.source = null;
+    Object.assign(this.s, { templateId, droidId: droidId ?? this.s.droidId, frameId: frameId ?? this.s.frameId, choices: [], suggestion: null });
+    this.s.skill = this.baseTemplate.skills[0];
+    this.s.name = this.kind === "directive" ? this.baseTemplate.name : (this.kind === "vehicle" ? "New vehicle" : this.baseTemplate.name);
+    if (this.kind === "vehicle") this.s.templateId = this.template.id;
+  }
+
+  /** Inputs a project stage needs before the roll, and why the roll can't be made yet ("" when it can). */
+  stageHTML() {
+    const t = this.template;
+    const opts = (list, sel) => list.map(([v, label]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? "selected" : ""}>${esc(label)}</option>`).join("");
+    if (this.kind === "component" && t.category === "hull") {
+      const sils = Array.from({ length: 10 }, (_, i) => [i, `Silhouette ${i}`]);
+      return { html: `<label for="swc-sil">Vehicle silhouette</label><select id="swc-sil" data-field="silhouette">${opts(sils, this.silhouette)}</select>`, why: "" };
+    }
+    if (this.kind === "directive") {
+      const droids = droidsOf(this.actor);
+      if (!droids.length) return { html: "", why: `${this.actor.name} has no droid to program. Craft a droid chassis first.` };
+      if (!this.droid) this.s.droidId = droids[0].id;
+      const d = this.droid;
+      let html = `<label for="swc-droid">Droid</label><select id="swc-droid" data-field="droidId">${opts(droids.map((x) => [x.id, x.name]), d.id)}</select>`;
+      const choose = t.profile?.choose;
+      let why = "";
+      if (choose && choose[0] !== "all") {
+        const fixed = Object.keys(t.profile.skills ?? {});
+        const keys = skillsOfType(d.system.skills, choose[2]).filter((k) => !fixed.includes(k));
+        for (let i = 0; i < choose[0]; i++) {
+          this.s.choices[i] ??= keys.find((k) => !this.s.choices.includes(k)) ?? keys[0];
+          html += `<label for="swc-ch${i}">${choose[2]} skill ${i + 1} (${choose[1]} rank${choose[1] > 1 ? "s" : ""})</label><select id="swc-ch${i}" data-field="choice-${i}">${opts(keys.map((k) => [k, skillLabel(d, k)]), this.s.choices[i])}</select>`;
+        }
+        this.s.choices.length = choose[0];
+        if (new Set(this.s.choices).size < this.s.choices.length) why = "Choose different skills.";
+      }
+      return { html, why };
+    }
+    if (this.kind === "vehicle") {
+      const pick = (kind, field) => {
+        const list = componentsOf(this.actor, kind);
+        if (!list.find((i) => i.id === this.s[field])) this.s[field] = list[0]?.id ?? "";
+        const label = kind[0].toUpperCase() + kind.slice(1);
+        return list.length ? `<label for="swc-${kind}">${label}</label><select id="swc-${kind}" data-field="${field}">${opts(list.map((i) => [i.id, i.name]), this.s[field])}</select>`
+          : `<span>${label}</span><span class="warn">None in ${esc(this.actor.name)}'s inventory</span>`;
+      };
+      let html = pick("frame", "frameId") + pick("engine", "engineId") + pick("hull", "hullId");
+      if (this.s.frameId && this.baseTemplate.id !== this.template.id) this.s.templateId = this.template.id;
+      let why = !(this.s.frameId && this.s.engineId && this.s.hullId) ? "Assembly needs a frame, an engine and a hull in the crafter's inventory." : "";
+      if (t.profile?.team) {
+        html += `<label for="swc-team">Team</label><span><input id="swc-team" type="checkbox" data-field="team" ${this.s.team ? "checked" : ""}> ${esc(t.profile.team)} is helping</span>`;
+        if (!why && !this.s.team) why = `Confirm ${t.profile.team} is helping.`;
+      }
+      return { html, why };
+    }
+    return { html: "", why: "" };
+  }
   get baseTemplate() { return this.data.templates.find((t) => t.id === this.s.templateId); }
+  /** Project stage kind of the chosen template: item, component, droid, directive or vehicle (spec: Phase 4). */
+  get kind() { return KIND[this.baseTemplate.category] ?? "item"; }
+  get droid() { return game.actors.get(this.s.droidId) ?? null; }
+  /** Hull silhouette: chosen, else the first frame in the crafter's inventory, else 3. */
+  get silhouette() {
+    return Number(this.s.silhouette) || componentsOf(this.actor, "frame")[0]?.getFlag(ID, "component").stats.silhouette || 3;
+  }
   /** The template for this craft, its difficulty lowered by the crafter's schematics (spec: Phase 3 decisions). Fixed once rolled. */
   get template() {
     if (this.s.craft) return this.s.craft;
-    const t = craftTemplate(this.baseTemplate, this.source && itemSummary(this.source));
+    let base = this.baseTemplate;
+    if (base.category === "assembly") {
+      // Assembly is set by the frame's silhouette (Crafting Guide: Assembling Vehicles and Starships).
+      const sil = this.actor.items.get(this.s.frameId)?.getFlag(ID, "component")?.stats.silhouette;
+      base = (sil !== undefined && assemblyFor(this.data.templates, sil)) || base;
+    }
+    const t = craftTemplate(base, this.source && itemSummary(this.source), this.silhouette);
     const schematics = Math.min(schematicCount(this.actor, t.id), t.difficulty);
-    return { ...t, baseDifficulty: t.difficulty, schematics, difficulty: schematicDifficulty(t.difficulty, schematics) };
+    // Each directive after the first upgrades the check once (Crafting Guide: Step 4: Program Directives).
+    const upgrades = t.category === "directive" ? (this.droid?.getFlag(ID, "droid")?.directives?.length ?? 0) : 0;
+    // Learning Experience: a boost on the next hilt attempt (spec: Phase 4 decisions).
+    const boost = Number(this.actor.getFlag(ID, `boost.${t.category}`)) || 0;
+    return { ...t, baseDifficulty: t.difficulty, schematics, difficulty: schematicDifficulty(t.difficulty, schematics), upgrades, boost };
   }
   get deducting() { return game.settings.get(ID, "deductCredits"); }
   /** Players keep a suggested template; the GM can override it (spec: craft from an existing item). */
   get locked() { return !!(this.source && this.s.suggestion?.id && !game.user.isGM); }
   get rows() { return this.data.tables[this.template.featureTable] ?? []; }
-  get features() { return featureList(this.rows, this.data.tables.general, known(this.actor).qualities, this.source?.name, this.specialRows); }
+  get features() {
+    const list = featureList(this.rows, this.data.tables.general, known(this.actor).qualities, this.source?.name, this.specialRows);
+    const minion = this.droid?.getFlag(ID, "droid")?.minion;
+    return list.filter((f) => !(f.notMinion && minion));
+  }
+  /** Limits on features that depend on the craft (Layered Plating up to the silhouette). */
+  get limits() { return { silhouette: this.template.silhouette }; }
   /** Special Quality rows from every feature table used by templates of this item type. */
   get specialRows() {
     const tables = new Set(this.data.templates.filter((t) => t.itemType === this.template.itemType).map((t) => t.featureTable));
@@ -119,7 +205,12 @@ class CraftWindow extends ApplicationV2 {
       this.s.templateId = el.value;
       this.s.skill = this.baseTemplate.skills[0];
       if (!this.source) this.s.name = this.baseTemplate.name;
-    } else this.s[f] = el.value;
+      this.s.choices = [];
+    } else if (f.startsWith("choice-")) this.s.choices[Number(f.slice(7))] = el.value;
+    else if (f === "team") this.s.team = el.checked;
+    else this.s[f] = el.value;
+    if (f === "droidId") this.s.choices = [];
+    if (f === "frameId" && this.kind === "vehicle") this.s.templateId = this.template.id;
     this.render();
   }
 
@@ -130,7 +221,10 @@ class CraftWindow extends ApplicationV2 {
     if (a === "buy") {
       const feature = this.features.find((f) => f.id === el.dataset.feature);
       const cost = feature.costs[Number(el.dataset.cost)];
-      if (!blocked(feature, cost, this.s.picks, this.s.results)) this.s.picks.push({ feature, cost });
+      if (blocked(feature, cost, this.s.picks, this.s.results, this.limits)) return;
+      const choice = await choiceFor(feature, this); // skill, talent or quirk features ask which (spec: Phase 4 decisions)
+      if (choice === null) return;
+      this.s.picks.push({ feature, cost, choice });
     } else if (a === "unbuy") this.s.picks.splice(Number(el.dataset.index), 1);
     else if (a === "create") return this.create();
     else if (a === "clear") {
@@ -138,10 +232,12 @@ class CraftWindow extends ApplicationV2 {
       Object.assign(this.s, { suggestion: null, name: this.baseTemplate.name });
     } else if (a === "again") {
       this.source = null;
-      Object.assign(this.s, { step: "choose", results: null, picks: [], item: null, suggestion: null, craft: null, deducted: 0, name: this.baseTemplate.name });
+      Object.assign(this.s, { step: "choose", results: null, picks: [], item: null, suggestion: null, craft: null, deducted: 0, name: this.baseTemplate.name, team: false, creating: false, failure: null });
     }
     else if (a === "close") return this.close();
     else if (a === "schematics") return openSchematics(this.actor);
+    else if (a === "projects") return openProjects(this.actor);
+    else if (a === "mods") return openMods(this.actor);
     this.render();
   }
 
@@ -158,8 +254,11 @@ class CraftWindow extends ApplicationV2 {
     const sug = this.s.suggestion;
     const sugText = !this.source ? "" : sug?.id ? `Suggested from the ${esc(sug.source)}.` : sug?.source === "catalogue" ? "The E&A Catalogue lists this item as not craftable." : "No matching template: pick one.";
     const noncraft = this.source && sug?.source === "catalogue" && !sug.id && !game.user.isGM;
-    const preview = needs ? null : this.preview().data;
+    const stage = this.stageHTML();
+    const preview = needs || stage.why ? null : this.preview().data;
     const broke = !needs && this.deducting && credits(this.actor) < t.parts;
+    const extra = [t.upgrades ? `, upgraded ${t.upgrades} time${t.upgrades > 1 ? "s" : ""} (one per directive after the first)` : "",
+      t.boost ? `, ${t.boost} boost from Learning Experience` : ""].join("");
     const schem = t.schematics ? ` (${t.baseDifficulty} less ${t.schematics} schematic${t.schematics > 1 ? "s" : ""})` : "";
     const money = this.deducting ? `The cost comes off ${esc(this.actor.name)}'s credits when you roll (${credits(this.actor)} credits now).` : "Materials are settled with the GM at the table.";
     return `
@@ -177,7 +276,9 @@ class CraftWindow extends ApplicationV2 {
           <input id="swc-name" type="text" maxlength="100" data-field="name" value="${esc(this.s.name)}">
           <label for="swc-skill">Skill</label>
           <select id="swc-skill" data-field="skill">${opts(t.skills, this.s.skill, (k) => skillLabel(this.actor, k))}</select>
+          ${stage.html}
         </div>
+        ${stage.why ? `<p class="warn">${esc(stage.why)}</p>` : ""}
         ${missing ? `<p class="warn">${esc(this.actor.name)} has no ${esc(this.s.skill)} skill.</p>` : ""}
         ${needs ? `<p class="warn">Drag ${NEEDS[t.category]} item here: its price and ${t.category === "code" ? "rarity" : "hard points"} set the check.</p>` : ""}
         ${noncraft ? '<p class="warn">Not craftable. Ask the GM.</p>' : ""}
@@ -185,7 +286,7 @@ class CraftWindow extends ApplicationV2 {
       <section>
         <h3>${esc(t.name)}</h3>
         <dl class="swcraft-stats">
-          <dt>Check</dt><dd>${esc(skillLabel(this.actor, this.s.skill))}, difficulty ${needs ? "from the item" : `${t.difficulty}${schem}`}</dd>
+          <dt>Check</dt><dd>${esc(skillLabel(this.actor, this.s.skill))}, difficulty ${needs ? "from the item" : `${t.difficulty}${schem}${extra}`}</dd>
           <dt>Materials</dt><dd>${needs ? "from the item" : `${t.parts} credits`}</dd>
           <dt>Time</dt><dd>${needs ? "from the item" : `${t.hours} hours`}</dd>
           <dt>Rarity</dt><dd>${needs ? "from the item" : t.rarity}</dd>
@@ -194,16 +295,21 @@ class CraftWindow extends ApplicationV2 {
         ${broke ? `<p class="warn">${esc(this.actor.name)} needs ${t.parts} credits for the materials.</p>` : ""}
         <p class="hint">A Triumph can pay for an Advantage cost. ${money} Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
       </section>
-      <footer><button type="button" data-action="roll" ${missing || needs || noncraft || broke ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll construction check</button>
-        <button type="button" data-action="schematics"><i class="fas fa-scroll"></i> Schematics</button></footer>`;
+      <footer><button type="button" data-action="roll" ${missing || needs || noncraft || broke || stage.why ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll ${this.kind === "directive" ? "programming" : this.kind === "vehicle" ? "assembly" : "construction"} check</button>
+        <button type="button" data-action="schematics"><i class="fas fa-scroll"></i> Schematics</button>
+        <button type="button" data-action="projects"><i class="fas fa-diagram-project"></i> Projects</button>
+        <button type="button" data-action="mods"><i class="fas fa-screwdriver-wrench"></i> Mods</button></footer>`;
   }
 
   async roll() {
     const t = this.template;
     const pool = buildPool(this.actor, this.s.skill, t.difficulty);
+    if (t.upgrades) pool.upgradeDifficulty(t.upgrades);
+    if (t.boost) pool.boost += t.boost;
     const label = skillLabel(this.actor, this.s.skill);
     const results = await rollCraft(this.actor, pool, `Crafting ${this.s.name || t.name}: ${label}`, label);
     if (!results) return;
+    if (t.boost) await this.actor.unsetFlag(ID, `boost.${t.category}`); // used up by this attempt
     this.s.craft = t;
     this.s.deducted = 0;
     if (this.deducting && t.parts) {
@@ -213,7 +319,7 @@ class CraftWindow extends ApplicationV2 {
     this.s.results = results;
     this.s.picks = [];
     this.s.step = results.success > 0 ? "spend" : "failed";
-    if (this.s.step === "failed") await this.postFailure();
+    if (this.s.step === "failed") this.s.failure = await this.postFailure();
     this.render();
   }
 
@@ -227,6 +333,10 @@ class CraftWindow extends ApplicationV2 {
   /** The item as it will be created with the current picks. */
   preview() {
     const t = this.template;
+    if (this.kind !== "item") {
+      const data = stagePreview(this, this.s.name || t.name);
+      return { data, ...applyFeatures(data, this.s.picks, []) };
+    }
     const data = this.source ? itemFrom(this.source) : itemData(t.name, t);
     data.name = this.s.name || data.name;
     const base = this.source ? itemQualities(data) : (t.profile?.qualities ?? []).map(([name, rank]) => ({ name, rank }));
@@ -240,12 +350,12 @@ class CraftWindow extends ApplicationV2 {
     const rows = this.features.filter((f) => f.side === "positive").map((f) => {
       const owned = this.s.picks.filter((p) => p.feature.id === f.id).length;
       const buttons = f.costs.map((c, i) => {
-        const why = blocked(f, c, this.s.picks, r);
+        const why = blocked(f, c, this.s.picks, r, this.limits);
         return `<button type="button" data-action="buy" data-feature="${esc(f.id)}" data-cost="${i}" ${why ? `disabled title="${esc(why)}"` : ""} aria-label="Buy ${esc(f.name)} for ${esc(costLabel(c))}">${esc(costLabel(c))}</button>`;
       }).join("");
       return `<li class="${owned ? "owned" : ""}"><div><b>${esc(f.name)}</b>${owned ? ` ×${owned}` : ""}${f.once ? ' <small>(once)</small>' : ""}<div class="hint">${esc(f.text)}</div></div><div class="swcraft-buy">${buttons}</div></li>`;
     }).join("");
-    const picks = this.s.picks.map((p, i) => `<li>${esc(p.feature.name)} <small>(${esc(costLabel(p.cost))})</small> <a role="button" tabindex="0" data-action="unbuy" data-index="${i}" aria-label="Remove ${esc(p.feature.name)}"><i class="fas fa-xmark"></i></a></li>`).join("");
+    const picks = this.s.picks.map((p, i) => `<li>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""} <small>(${esc(costLabel(p.cost))})</small> <a role="button" tabindex="0" data-action="unbuy" data-index="${i}" aria-label="Remove ${esc(p.feature.name)}"><i class="fas fa-xmark"></i></a></li>`).join("");
     const { data, qualities, duplicate, specials } = this.preview();
     const back = refund(t, this.s.picks);
     const learn = this.learnText();
@@ -256,7 +366,7 @@ class CraftWindow extends ApplicationV2 {
         ${picks ? `<ul class="swcraft-picks">${picks}</ul>` : '<p class="hint">Nothing yet.</p>'}
         <dl class="swcraft-stats">
           <dt>Result</dt><dd>${esc(profileText(data))}${duplicate ? ", 2 copies" : ""}</dd>
-          <dt>Qualities</dt><dd>${qualities.map((q) => esc(`${q.name} ${q.rank}`)).join(", ") || "None"}</dd>
+          ${this.kind === "item" ? `<dt>Qualities</dt><dd>${qualities.map((q) => esc(`${q.name} ${q.rank}`)).join(", ") || "None"}</dd>` : ""}
           <dt>Time</dt><dd>${craftHours(t, r.success, this.s.picks)} hours</dd>
           ${specials.length ? `<dt>Special</dt><dd>${specials.map((q) => esc(q.name)).join(", ")}</dd>` : ""}
           <dt>Value</dt><dd>${salePrice(t, this.s.picks, r)} credits</dd>
@@ -269,41 +379,70 @@ class CraftWindow extends ApplicationV2 {
   }
 
   async create() {
-    if (this.s.item) return;
+    if (this.s.item || this.s.creating) return;
+    this.s.creating = true;
     const t = this.template;
     const r = this.s.results;
-    const { data, qualities, duplicate, specials } = this.preview();
-    finishItem(data, qualities);
-    data.system.price.value = salePrice(t, this.s.picks, r);
     const hours = craftHours(t, r.success, this.s.picks);
+    const value = salePrice(t, this.s.picks, r);
     const date = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time, not UTC
-    const list = this.s.picks.map((p) => `<li>${esc(p.feature.name)} (${esc(costLabel(p.cost))})</li>`).join("");
-    const effect = t.profile?.effect ? `<p>${esc(t.profile.effect)}</p>` : "";
-    const special = specials.map((q) => `<p><b>Special quality (${esc(q.name)}):</b> ${esc(q.text)}</p>`).join("");
-    if (specials.length && data.type === "weapon") {
-      data.system.special.value = [data.system.special.value, ...specials.map((q) => q.name)].filter(Boolean).join(", ");
-    }
-    data.system.description = `${this.source ? data.system.description ?? "" : effect}<h3>Crafted by ${esc(this.actor.name)}</h3><p>Template: ${esc(t.name)}. Date: ${date}. Time: ${hours} hours.</p>${list ? `<ul>${list}</ul>` : ""}${special}`;
-    data.flags = { [ID]: {
+    const list = this.s.picks.map((p) => `<li>${esc(p.feature.name)}${p.choice ? `: ${esc(p.choice)}` : ""} (${esc(costLabel(p.cost))})</li>`).join("");
+    const crafted = `<h3>Crafted by ${esc(this.actor.name)}</h3><p>Template: ${esc(t.name)}. Date: ${date}. Time: ${hours} hours.</p>${list ? `<ul>${list}</ul>` : ""}`;
+    const flags = {
       template: t.id, crafter: this.actor.uuid, date, hours,
-      roll: { ...r }, features: this.s.picks.map((p) => ({ id: p.feature.id, cost: p.cost })),
+      roll: { ...r }, features: this.s.picks.map((p) => ({ id: p.feature.id, cost: p.cost, ...(p.choice ? { choice: p.choice } : {}) })),
       ...(this.source ? { from: this.source.uuid } : {}),
-    } };
-    this.s.item = await createItem(this.actor, data, duplicate ? 2 : 1);
+    };
+    const logId = foundry.utils.randomID();
+    let made;
+    try {
+      made = this.kind === "item" ? await this.createItemStage({ hours, value, crafted, flags, logId }) : await stageCreate(this, { hours, value, crafted, flags, logId });
+    } catch (err) {
+      console.error(`${ID} | create`, err);
+      ui.notifications.error(`Couldn't create ${this.s.name || t.name}: ${err.message}`);
+      this.s.creating = false;
+      return this.render();
+    }
+    this.s.item = made.doc;
     this.s.step = "done";
     const back = refund(t, this.s.picks);
     if (back && this.deducting) await addCredits(this.actor, back);
     const learn = this.learnText();
     await this.learn();
     await writeLog(this.logEntry("Success", {
-      item: data.name, itemUuid: this.s.item.uuid, copies: duplicate ? 2 : 1, hours, value: data.system.price.value, refund: back, learned: learn,
-      features: this.s.picks.map((p) => `${p.feature.name} (${costLabel(p.cost)})`).join("; "),
+      id: logId, item: made.name, itemUuid: made.doc?.uuid ?? "", copies: made.copies ?? 1, hours, value: made.value ?? value, refund: back, learned: learn,
+      features: this.s.picks.map((p) => `${p.feature.name}${p.choice ? `: ${p.choice}` : ""} (${costLabel(p.cost)})`).join("; "),
+      project: made.project ?? "", ...(made.log ?? {}),
     }));
+    for (const entry of made.summaries ?? []) await writeLog(entry);
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} crafted ${esc(data.name)}</h3><p>${esc(t.name)}, ${hours} hours, value ${data.system.price.value} credits${duplicate ? ", 2 copies" : ""}${back ? `, ${back} credits back` : ""}.</p>${list ? `<ul>${list}</ul>` : ""}${learn ? `<p>Learned ${esc(learn)}.</p>` : ""}</div>`,
+      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} ${made.verb ?? "crafted"} ${esc(made.name)}</h3><p>${esc(t.name)}, ${hours} hours, value ${made.value ?? value} credits${(made.copies ?? 1) > 1 ? `, ${made.copies} copies` : ""}${back ? `, ${back} credits back` : ""}.</p>${list ? `<ul>${list}</ul>` : ""}${made.chat ?? ""}${learn ? `<p>Learned ${esc(learn)}.</p>` : ""}</div>`,
     });
+    await advanceTime(hours);
     this.render();
+  }
+
+  /** Single-roll item crafts (Phases 1 to 3) and lightsaber hilts: the item goes into the crafter's inventory. */
+  async createItemStage({ value, crafted, flags, logId }) {
+    const t = this.template;
+    const { data, qualities, duplicate, specials, flags: picked } = this.preview();
+    finishItem(data, qualities);
+    data.system.price.value = value;
+    const effect = t.profile?.effect ? `<p>${esc(t.profile.effect)}</p>` : "";
+    const special = specials.map((q) => `<p><b>Special quality (${esc(q.name)}):</b> ${esc(q.text)}</p>`).join("");
+    if (specials.length && data.type === "weapon") {
+      data.system.special.value = [data.system.special.value, ...specials.map((q) => q.name)].filter(Boolean).join(", ");
+    }
+    const hilt = t.category === "lightsaber";
+    const note = hilt ? "<p><b>Lightsaber hilt.</b> It can't be used until a kyber crystal is installed: drag one onto it in the Projects window.</p>" : "";
+    data.system.description = `${this.source ? data.system.description ?? "" : effect}${note}${crafted}${special}`;
+    const own = data.flags?.[ID] ?? {};
+    data.flags = { [ID]: { ...own, ...flags, logId } };
+    if (hilt) Object.assign(data.flags[ID].hilt ??= {}, picked); // Personalized Design and Inlay, read by Mods
+    const copies = duplicate ? 2 : 1;
+    const doc = await createItem(this.actor, data, copies);
+    return { doc, name: data.name, copies, project: hilt ? data.name : "" };
   }
 
   /** What the picks teach: schematics for this template and the dragged item's special quality. */
@@ -341,25 +480,37 @@ class CraftWindow extends ApplicationV2 {
       categoryLabel: CATEGORIES[t.category], skill: skillLabel(this.actor, this.s.skill), difficulty: t.difficulty,
       schematics: t.schematics ?? 0, pool: r.pool, success: r.success ?? 0, advantage: r.advantage ?? 0, triumph: r.triumph ?? 0,
       threat: r.threat ?? 0, despair: r.despair ?? 0, features: "", parts: t.parts, deducted: this.s.deducted ?? 0,
-      refund: 0, value: 0, hours: 0, outcome, learned: "", ...extra,
+      refund: 0, value: 0, hours: 0, outcome, learned: "", project: "", ...extra,
     };
   }
 
+  /** Logs and announces a failed check; project stages have their own failure rules (stages.js). Returns the failure text. */
   async postFailure() {
-    await writeLog(this.logEntry("Failure, materials lost", {}));
+    const t = this.template;
+    const f = await stageFailure(this);
+    if (f.refund && this.s.deducted) await addCredits(this.actor, f.refund); // Learning Experience keeps the materials
+    await writeLog(this.logEntry(f.outcome, { project: f.project ?? "" }));
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} failed to craft ${esc(this.s.name || this.template.name)}</h3><p>The materials are lost.</p></div>`,
+      content: `<div class="swcraft-chat"><h3>${esc(this.actor.name)} failed to ${f.verb ?? "craft"} ${esc(this.s.name || t.name)}</h3><p>${esc(f.text)}</p></div>`,
     });
+    if (f.gm) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this.actor }), whisper: ChatMessage.getWhisperRecipients("GM"),
+        content: `<div class="swcraft-chat"><h3>${esc(f.gm.title)}</h3><p>${esc(f.gm.text)}</p></div>`,
+      });
+    }
+    return f.text;
   }
 
   failedHTML() {
-    return `<section>${this.resultsHTML()}<p class="warn">The check failed. The craft ends and the materials are lost.</p></section>
+    return `<section>${this.resultsHTML()}<p class="warn">${esc(this.s.failure ?? "The check failed. The craft ends and the materials are lost.")}</p></section>
       <footer><button type="button" data-action="again">Craft something else</button></footer>`;
   }
 
   doneHTML() {
-    return `<section><p><b>${esc(this.s.item?.name)}</b> is in ${esc(this.actor.name)}'s inventory.</p></section>
+    const where = this.s.item?.documentName === "Actor" ? `is ready in the Actors directory${this.kind === "directive" ? " and online" : ""}` : `is in ${esc(this.actor.name)}'s inventory`;
+    return `<section><p><b>${esc(this.s.item?.name)}</b> ${where}.</p></section>
       <footer><button type="button" data-action="again">Craft another</button><button type="button" data-action="close">Close</button></footer>`;
   }
 }

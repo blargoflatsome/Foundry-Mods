@@ -1,0 +1,323 @@
+[
+  {
+    "id": "adaptive-programming",
+    "name": "Adaptive Programming",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "skill",
+        "choose": "droid",
+        "add": 1
+      }
+    ],
+    "text": "Add 1 rank to any skill the droid possesses. This cannot be applied to minion droids.",
+    "notMinion": true
+  },
+  {
+    "id": "archival-functions-core-worlds",
+    "name": "Archival Functions (Core Worlds)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Core Worlds",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Core Worlds) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-education",
+    "name": "Archival Functions (Education)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Education",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Education) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-lore",
+    "name": "Archival Functions (Lore)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Lore",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Lore) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-outer-rim",
+    "name": "Archival Functions (Outer Rim)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Outer Rim",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Outer Rim) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-underworld",
+    "name": "Archival Functions (Underworld)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Underworld",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Underworld) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-warfare",
+    "name": "Archival Functions (Warfare)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Warfare",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Warefare) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "archival-functions-xenology",
+    "name": "Archival Functions (Xenology)",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "skill": "Knowledge: Xenology",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add rank of Knowledge (Xenology) to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "behavioral-optimization",
+    "name": "Behavioral Optimization",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [],
+    "text": "Add 1 rank to any ranked talent the droid possesses (this can only be selected once)."
+  },
+  {
+    "id": "broad-utility",
+    "name": "Broad Utility",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "choose": "General",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add one new General Skill to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "defensive-programming",
+    "name": "Defensive Programming",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 3
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "skill",
+        "choose": "Combat",
+        "rank": 1,
+        "new": true
+      }
+    ],
+    "text": "Add one new Combat Skill to the droid’s list of skills at rank 1 (this can only be selected once)."
+  },
+  {
+    "id": "personalized-training",
+    "name": "Personalized Training",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 1
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "talent",
+        "choose": "crafter"
+      }
+    ],
+    "text": "The droid gains one Talent the character possesses, as long as it’s a Talent droids can possess."
+  },
+  {
+    "id": "positive-quirk",
+    "name": "Positive Quirk",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 2
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "quirk"
+      }
+    ],
+    "text": "Add one positive personality trait of the crafter’s invention or choice from the Droid Personality Traits table to the droid (this can only be selected once)."
+  },
+  {
+    "id": "program-pattern",
+    "name": "Program Pattern",
+    "side": "positive",
+    "costs": [
+      {
+        "triumph": 2
+      }
+    ],
+    "once": false,
+    "apply": [
+      {
+        "op": "schematic"
+      }
+    ],
+    "text": "Create a program that permanently reduces the difficulty of programming droids with this directive by 1 (to a minimum of Simple [-])."
+  },
+  {
+    "id": "random-positive-quirk",
+    "name": "Random Positive Quirk",
+    "side": "positive",
+    "costs": [
+      {
+        "advantage": 1
+      },
+      {
+        "triumph": 1
+      }
+    ],
+    "once": true,
+    "apply": [
+      {
+        "op": "quirk"
+      }
+    ],
+    "text": "Add one positive personality trait randomly from the Droid Personality Traits table to the droid (this can only be selected once)."
+  }
+]

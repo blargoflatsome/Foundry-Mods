@@ -2,6 +2,8 @@ import { ID } from "./adapter.js";
 import { openCraft } from "./wizard.js";
 import { registerLog, syncPageOwnership } from "./log.js";
 import { openLog } from "./windows.js";
+import { registerGM } from "./gm.js";
+import { openProjects, openMods } from "./projects.js";
 
 const SYSTEM_OK = /^1\.9\d\d$/; // spec targets 1.906; module.json allows 1.906-1.910
 
@@ -40,14 +42,24 @@ function registerSettings() {
     choices: { own: "Own crafts only", all: "Everyone's crafts" },
     onChange: () => syncPageOwnership(),
   });
+  game.settings.register(ID, "advanceTime", {
+    name: "Advance world time by craft time", scope: "world", config: true, type: Boolean, default: false,
+    hint: "Each finished craft, project stage or mod moves the world clock forward by its hours.",
+  });
 }
 
 /** API and the Craft button in the token controls, beside Battle Meditation. Exported so a running world can load it for testing. */
 export function registerHooks() {
   const mod = game.modules.get(ID);
-  if (mod) mod.api = { open: (actor) => openCraft(actor ?? pickActor()), log: openLog };
-  if (game.ready) registerLog();
-  else Hooks.once("ready", registerLog);
+  if (mod) {
+    mod.api = {
+      open: (actor) => openCraft(actor ?? pickActor()), log: openLog,
+      projects: (actor) => openProjects(actor ?? pickActor()), mods: (actor) => openMods(actor ?? pickActor()),
+    };
+  }
+  const ready = () => { registerLog(); registerGM(); };
+  if (game.ready) ready();
+  else Hooks.once("ready", ready);
   Hooks.on("updateActor", (actor, changes) => { if (changes.ownership) syncPageOwnership(); });
 
   Hooks.on("getSceneControlButtons", (controls) => {

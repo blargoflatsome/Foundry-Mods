@@ -4,12 +4,13 @@ Features of this module. Install and the module list: [repo README](../README.md
 
 > **Work in progress.** This module is still being built and tested. Expect missing features and changes between versions; don't rely on it in the live game yet.
 
-Phase 3 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments and programs can be crafted. Droids, lightsabers, vehicles and vehicle attachments come later. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
+Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments, programs, lightsabers, droids, vehicles, equipment-scale vehicles and vehicle attachments can be crafted, and Mods can be installed. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
 
 ## Craft button
 - A hammer button in the token controls on the left toolbar, beside Battle Meditation, opens the Craft window.
 - It crafts for the selected token. With none selected it uses your assigned character, or your only character.
 - A book button beside it opens the Crafting log.
+- The Craft window also has Projects and Mods buttons.
 
 ## Crafting
 - Pick a template (grouped by category), name the item and choose the skill. A preview shows the check, materials, time, rarity and base profile from the Crafting Guide.
@@ -30,11 +31,28 @@ Phase 3 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 - Special Quality features (Glop, Mercy, Nomad Greatcoat and so on) only show once your character knows that quality, on any item of the matching type (a grenade can take Glop). Learn one with Acquire Special Quality (1 Triumph) while crafting from an item that has it, or ask the GM.
 - The Schematics button in the Craft window lists what your character knows. The GM can add or remove schematics and qualities there, or give a schematic to another character (to share or sell it). Special qualities can't be given.
 
+## Multi-stage projects
+- The Projects window lists your lightsabers, droids, vehicle components and vehicles, with what each still needs.
+- **Lightsabers.** Craft the hilt (Lightsaber template), then drop a lightsaber crystal attachment on the hilt in the Projects window. The crystal sets the base damage; the hilt's features change it. The lightsaber is then complete.
+- A failed hilt with a Triumph refunds the materials and adds a boost die to your next hilt. A Despair whispers the GM a Critical Injury (+20).
+- **Droids.** Crafting a droid chassis creates a minion droid actor, owned by the crafter's players. Then use Program directive to add directives (each one after the first is upgraded once more). Directives set group skills, talents and quirks; a quirk is typed in. Talents the world doesn't have are listed for the GM to add.
+- Memory backup in the Projects window rolls a Computers check at the droid's most complex directive and records the backup date.
+- **Vehicles.** Craft a frame, an engine and a hull (the hull's silhouette defaults to a frame you own, and its features scale with silhouette). Then Assemble picks the three parts and rolls the assembly check for that silhouette, or the team does it (the team box skips the roll). Assembly creates a vehicle actor with the combined stats, the built-in attachments and the parts listed; the parts are used up. A failed assembly keeps the parts.
+- Equipment-scale vehicles (speeder bikes and the like) are single-stage crafts.
+- Vehicle attachments are crafted from a dragged ship attachment: check equal to its hard points, 8 hours per hard point.
+- Every stage is logged with its project; finishing a project writes a summary entry.
+
+## Mods
+- The Mods window lists every attachment on your weapons, armor and gear, and on the vehicles you own, with its Mods.
+- Try mod rolls the Mods check: Average, +1 per earlier attempt on that attachment, to Formidable; past that each step is an upgrade. 100 credits and 2 hours (1000 and 4 for vehicles). Your own lightsaber is 2 easier, a Personalized Inlay crystal and a Modifiable vehicle 1 easier each, to Easy at least.
+- On a success the next mod becomes active. Vehicle mods change the vehicle's stats directly, because the system doesn't apply ship attachment mods.
+- Failed results apply.
+
 ## Crafting log
 - Every craft, success or failure, is logged: date and game day, character, player, item (with a link), template, skill, difficulty and schematics used, dice pool, roll results, features, material cost, credits taken and given back, value, hours, outcome and anything learned.
 - The Crafting Log journal has one page per character, readable without the module. By default players see only their own characters' pages; the GM can let everyone see all of them.
-- The Crafting log window sorts by any column and filters by character, category and date. Export CSV saves what's shown.
+- The Crafting log window sorts by any column and filters by character, category, project and date. Export CSV saves what's shown.
 - If no GM is connected, your log entry waits and is written as soon as a GM joins. The log window shows it as waiting.
 
 ## Settings
-- Deduct credits automatically (off), Players can craft from existing items (on), Log visibility for players (own crafts only).
+- Deduct credits automatically (off), Players can craft from existing items (on), Log visibility for players (own crafts only), Advance world time by craft time (off).
