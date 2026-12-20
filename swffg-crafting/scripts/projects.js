@@ -6,6 +6,7 @@ import { writeLog } from "./log.js";
 import { advanceTime } from "./gm.js";
 import { SimpleWindow } from "./windows.js";
 import { componentsOf, droidsOf, stageText } from "./stages.js";
+import { L, Ln } from "./i18n.js";
 
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -16,7 +17,7 @@ function entry(actor, fields) {
   return {
     id: foundry.utils.randomID(), date: today(), time: now.toTimeString().slice(0, 5), gameDay: gameDay(game.time.worldTime),
     actorId: actor.id, actor: actor.name, user: game.user.name, item: "", itemUuid: "", copies: 1, template: "", templateId: "",
-    category: "project", categoryLabel: "Project", skill: "", difficulty: 0, schematics: 0, pool: "", success: 0, advantage: 0,
+    category: "project", categoryLabel: L("Category.projectOne"), skill: "", difficulty: 0, schematics: 0, pool: "", success: 0, advantage: 0,
     triumph: 0, threat: 0, despair: 0, features: "", parts: 0, deducted: 0, refund: 0, value: 0, hours: 0, outcome: "", learned: "", project: "",
     ...fields,
   };
@@ -54,7 +55,7 @@ class ProjectsWindow extends SimpleWindow {
       .map(([h, f]) => [h, Hooks.on(h, f)]);
   }
 
-  get title() { return `Projects: ${this.actor.name}`; }
+  get title() { return L("Projects.Title", { name: this.actor.name }); }
 
   async close(options) {
     for (const [h, id] of this.hooks) Hooks.off(h, id);
@@ -74,42 +75,42 @@ class ProjectsWindow extends SimpleWindow {
     const hilts = a.items.filter((i) => i.getFlag(ID, "hilt"));
     const sabers = hilts.map((h) => {
       const f = h.getFlag(ID, "hilt");
-      const status = f.crystal ? `Complete: ${esc(f.crystal)} installed` : "Needs a kyber crystal";
-      return `<li class="${f.crystal ? "" : "swcraft-dropzone"}" ${f.crystal ? "" : `data-hilt="${h.id}"`}><div><b>${esc(h.name)}</b><div class="hint">${status}${f.attachCost > 1 ? ". Attachments cost double (double-bladed hilt)" : ""}</div></div>${f.crystal ? "" : '<span class="hint">Drop a crystal here</span>'}</li>`;
+      const status = f.crystal ? L("Projects.Complete", { crystal: esc(f.crystal) }) : L("Projects.NeedsCrystal");
+      return `<li class="${f.crystal ? "" : "swcraft-dropzone"}" ${f.crystal ? "" : `data-hilt="${h.id}"`}><div><b>${esc(h.name)}</b><div class="hint">${status}${f.attachCost > 1 ? L("Projects.Double") : ""}</div></div>${f.crystal ? "" : `<span class="hint">${L("Projects.DropHere")}</span>`}</li>`;
     }).join("");
     const directive = (await loadData()).templates.find((t) => t.category === "directive");
     const droids = droidsOf(a).map((d) => {
       const f = d.getFlag(ID, "droid");
-      const dirs = (f.directives ?? []).map((x) => esc(x.name)).join(", ") || "none";
-      return `<li><div><b>${esc(d.name)}</b> <small>(${esc(f.chassisName)}, ${f.online ? "online" : "offline"})</small>
-        <div class="hint">Directives: ${dirs}. ${f.backup ? `Backup ${esc(f.backup)}.` : "No backup."}${f.quirks?.length ? ` Quirks: ${esc(f.quirks.join("; "))}.` : ""}</div></div>
+      const dirs = (f.directives ?? []).map((x) => esc(x.name)).join(", ") || L("Projects.NoDirectives");
+      return `<li><div><b>${esc(d.name)}</b> <small>(${esc(f.chassisName)}, ${f.online ? L("Projects.Online") : L("Projects.Offline")})</small>
+        <div class="hint">${L("Projects.Directives", { list: dirs })} ${f.backup ? L("Projects.Backup", { date: esc(f.backup) }) : L("Projects.NoBackup")}${f.quirks?.length ? ` ${L("Projects.Quirks", { list: esc(f.quirks.join("; ")) })}` : ""}</div></div>
         <span class="swcraft-row-actions">
-          <button type="button" data-action="program" data-id="${d.id}" ${directive ? "" : "disabled"}>Program directive</button>
-          <button type="button" data-action="backup" data-id="${d.id}" ${f.directives?.length ? "" : 'disabled title="Program a directive first"'}>Memory backup</button>
-          <button type="button" data-action="sheet" data-id="${d.id}" aria-label="Open ${esc(d.name)}"><i class="fas fa-user"></i></button>
+          <button type="button" data-action="program" data-id="${d.id}" ${directive ? "" : "disabled"}>${L("Projects.Program")}</button>
+          <button type="button" data-action="backup" data-id="${d.id}" ${f.directives?.length ? "" : `disabled title="${L("Projects.ProgramFirst")}"`}>${L("Projects.MemoryBackup")}</button>
+          <button type="button" data-action="sheet" data-id="${d.id}" aria-label="${L("Projects.Open", { name: esc(d.name) })}"><i class="fas fa-user"></i></button>
         </span></li>`;
     }).join("");
     const kinds = ["frame", "engine", "hull"];
     const comps = kinds.flatMap((k) => componentsOf(a, k));
-    const crafter = async (i) => (await fromUuid(i.getFlag(ID, "crafter") ?? ""))?.name ?? "unknown";
+    const crafter = async (i) => (await fromUuid(i.getFlag(ID, "crafter") ?? ""))?.name ?? L("Projects.Unknown");
     const names = await Promise.all(comps.map(crafter));
-    const compRows = comps.map((i, n) => `<li><div><b>${esc(i.name)}</b> <small>built by ${esc(names[n])}, ${Number(i.getFlag(ID, "parts")) || 0} credits, ${Number(i.getFlag(ID, "hours")) || 0} hours</small><div class="hint">${esc(stageText(i))}</div></div></li>`).join("");
+    const compRows = comps.map((i, n) => `<li><div><b>${esc(i.name)}</b> <small>${L("Projects.BuiltBy", { name: esc(names[n]), credits: Number(i.getFlag(ID, "parts")) || 0, hours: Number(i.getFlag(ID, "hours")) || 0 })}</small><div class="hint">${esc(stageText(i))}</div></div></li>`).join("");
     const have = kinds.filter((k) => componentsOf(a, k).length);
     const cost = comps.reduce((n, i) => n + (Number(i.getFlag(ID, "parts")) || 0), 0);
     const hours = comps.reduce((n, i) => n + (Number(i.getFlag(ID, "hours")) || 0), 0);
-    const vehicles = game.actors.filter((v) => v.getFlag(ID, "vehicle") && v.isOwner).map((v) => `<li><div><b>${esc(v.name)}</b><div class="hint">${esc((v.getFlag(ID, "vehicle").components ?? []).join(", "))}</div></div><button type="button" data-action="sheet" data-id="${v.id}" aria-label="Open ${esc(v.name)}"><i class="fas fa-shuttle-space"></i></button></li>`).join("");
+    const vehicles = game.actors.filter((v) => v.getFlag(ID, "vehicle") && v.isOwner).map((v) => `<li><div><b>${esc(v.name)}</b><div class="hint">${esc((v.getFlag(ID, "vehicle").components ?? []).join(", "))}</div></div><button type="button" data-action="sheet" data-id="${v.id}" aria-label="${L("Projects.Open", { name: esc(v.name) })}"><i class="fas fa-shuttle-space"></i></button></li>`).join("");
     return `
-      <section><h3>Lightsabers</h3>
-        <p class="hint">Stage 1 crafts a hilt. Stage 2: drag a kyber crystal attachment onto a hilt below. No check is needed.</p>
-        ${sabers ? `<ul class="swcraft-known">${sabers}</ul>` : '<p class="hint">No hilts.</p>'}</section>
-      <section><h3>Droids</h3>
-        <p class="hint">Stage 1 crafts a chassis (a droid actor, offline). Stage 2 programs a directive and brings it online; each directive after the first upgrades the check once.</p>
-        ${droids ? `<ul class="swcraft-known">${droids}</ul>` : '<p class="hint">No droids.</p>'}</section>
-      <section><h3>Vehicle components</h3>
-        <p class="hint">Craft a frame, an engine and a hull in any order, even by different characters, then assemble them. Components are items, so they can be traded.</p>
-        ${compRows ? `<ul class="swcraft-known">${compRows}</ul><p>So far: ${cost} credits, ${hours} hours.</p>` : '<p class="hint">No components.</p>'}
-        <button type="button" data-action="assemble" ${have.length === 3 ? "" : `disabled title="Needs ${kinds.filter((k) => !have.includes(k)).join(", ")}"`}>Assemble</button></section>
-      <section><h3>Vehicles</h3>${vehicles ? `<ul class="swcraft-known">${vehicles}</ul>` : '<p class="hint">None assembled.</p>'}</section>`;
+      <section><h3>${L("Projects.Lightsabers")}</h3>
+        <p class="hint">${L("Projects.LightsabersHint")}</p>
+        ${sabers ? `<ul class="swcraft-known">${sabers}</ul>` : `<p class="hint">${L("Projects.NoHilts")}</p>`}</section>
+      <section><h3>${L("Projects.Droids")}</h3>
+        <p class="hint">${L("Projects.DroidsHint")}</p>
+        ${droids ? `<ul class="swcraft-known">${droids}</ul>` : `<p class="hint">${L("Projects.NoDroids")}</p>`}</section>
+      <section><h3>${L("Projects.Components")}</h3>
+        <p class="hint">${L("Projects.ComponentsHint")}</p>
+        ${compRows ? `<ul class="swcraft-known">${compRows}</ul><p>${L("Projects.SoFar", { credits: cost, hours })}</p>` : `<p class="hint">${L("Projects.NoComponents")}</p>`}
+        <button type="button" data-action="assemble" ${have.length === 3 ? "" : `disabled title="${L("Projects.Needs", { list: kinds.filter((k) => !have.includes(k)).map((k) => L(`Projects.Kind.${k}`)).join(", ") })}"`}>${L("Projects.Assemble")}</button></section>
+      <section><h3>${L("Projects.Vehicles")}</h3>${vehicles ? `<ul class="swcraft-known">${vehicles}</ul>` : `<p class="hint">${L("Projects.NoVehicles")}</p>`}</section>`;
   }
 
   async onAction(el) {
@@ -128,7 +129,7 @@ class ProjectsWindow extends SimpleWindow {
     const drop = TextEditor.getDragEventData(ev);
     if (drop?.type !== "Item") return;
     const crystal = await fromUuid(drop.uuid);
-    if (crystal?.type !== "itemattachment") return ui.notifications.warn("Drag a kyber crystal attachment item.");
+    if (crystal?.type !== "itemattachment") return ui.notifications.warn(L("Projects.DropCrystal"));
     const hilt = this.actor.items.get(hiltId);
     const f = hilt?.getFlag(ID, "hilt");
     if (!f || f.crystal) return;
@@ -139,17 +140,18 @@ class ProjectsWindow extends SimpleWindow {
     if (f.crystalDamage) update["system.attributes.crafthilt"] = { mod: "damage", modtype: "Weapon Stat", value: f.crystalDamage, isCheckbox: false };
     update[`flags.${ID}.hilt.crystal`] = crystal.name;
     update[`flags.${ID}.hilt.crystalId`] = data._id;
-    update["system.description"] = (hilt.system.description ?? "").replace(/<p><b>Lightsaber hilt\.<\/b>.*?<\/p>/, `<p><b>Lightsaber.</b> Kyber crystal: ${esc(crystal.name)}.</p>`);
+    const note = new RegExp(`<p><b>${L("Wizard.HiltHead").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</b>.*?</p>`); // the hilt note the Craft window wrote
+    update["system.description"] = (hilt.system.description ?? "").replace(note, `<p><b>${L("Projects.LightsaberDone")}</b> ${L("Projects.Crystal", { name: esc(crystal.name) })}</p>`);
     await hilt.update(update);
     if (crystal.parent === this.actor) await crystal.delete(); // the crystal moves from the inventory into the hilt
     const project = hilt.name;
-    const stage = entry(this.actor, { item: hilt.name, itemUuid: hilt.uuid, template: "Kyber crystal", category: "lightsaber", categoryLabel: "Lightsabers", outcome: "Crystal installed", features: crystal.name, project });
+    const stage = entry(this.actor, { item: hilt.name, itemUuid: hilt.uuid, template: L("Projects.CrystalTemplate"), category: "lightsaber", categoryLabel: L("Category.lightsaber"), outcome: L("Outcome.CrystalInstalled"), features: crystal.name, project });
     await writeLog(stage);
     await writeLog(entry(this.actor, {
-      item: hilt.name, itemUuid: hilt.uuid, template: `${hilt.getFlag(ID, "template") ?? "Hilt"} + ${crystal.name}`, outcome: "Project complete: lightsaber",
+      item: hilt.name, itemUuid: hilt.uuid, template: `${hilt.getFlag(ID, "template") ?? L("Projects.Hilt")} + ${crystal.name}`, outcome: L("Outcome.Lightsaber"),
       parts: Number(hilt.system.price?.value) || 0, hours: Number(hilt.getFlag(ID, "hours")) || 0, project, relink: [hilt.getFlag(ID, "logId")].filter(Boolean),
     }));
-    await chat(this.actor, `${this.actor.name} finished ${hilt.name}`, `<p>${esc(crystal.name)} installed. The lightsaber is usable.${f.crystalDamage ? ` The hilt gives ${f.crystalDamage} damage to the crystal.` : ""}${f.attachCost > 1 ? " Attachments on this hilt cost double." : ""}</p>`);
+    await chat(this.actor, L("Projects.Finished", { actor: this.actor.name, item: hilt.name }), `<p>${L("Projects.CrystalChat", { name: esc(crystal.name) })}${f.crystalDamage ? L("Projects.CrystalDamage", { n: f.crystalDamage }) : ""}${f.attachCost > 1 ? L("Projects.AttachDouble") : ""}</p>`);
   }
 
   /** Memory backup: Computers check at the droid's most complex directive; records the date (spec: Droids). */
@@ -158,12 +160,12 @@ class ProjectsWindow extends SimpleWindow {
     const difficulty = Math.max(...f.directives.map((d) => d.difficulty || 0));
     const pool = buildPool(this.actor, "Computers", difficulty);
     const label = skillLabel(this.actor, "Computers");
-    const r = await rollCraft(this.actor, pool, `Memory backup of ${droid.name}: ${label}`, label);
+    const r = await rollCraft(this.actor, pool, L("Projects.BackupFlavor", { name: droid.name, skill: label }), label);
     if (!r) return;
     const ok = r.success > 0;
     if (ok) await droid.setFlag(ID, "droid.backup", today());
-    await writeLog(entry(this.actor, { item: droid.name, itemUuid: droid.uuid, template: "Memory backup", skill: label, difficulty, outcome: ok ? "Backup made" : "Backup failed", project: droid.name, ...rollFields(r) }));
-    await chat(this.actor, `${this.actor.name} ${ok ? "backed up" : "failed to back up"} ${droid.name}`, `<p>${ok ? `Backup dated ${today()}.` : "No viable backup."} Restoring a backup is narrative: the GM runs it.</p>`);
+    await writeLog(entry(this.actor, { item: droid.name, itemUuid: droid.uuid, template: L("Projects.BackupTemplate"), skill: label, difficulty, outcome: ok ? L("Outcome.BackupMade") : L("Outcome.BackupFailed"), project: droid.name, ...rollFields(r) }));
+    await chat(this.actor, L(ok ? "Projects.BackedUp" : "Projects.BackupFail", { actor: this.actor.name, droid: droid.name }), `<p>${ok ? L("Projects.BackupDated", { date: today() }) : L("Projects.NoViable")} ${L("Projects.Narrative")}</p>`);
   }
 }
 
@@ -206,7 +208,7 @@ class ModsWindow extends SimpleWindow {
     this.hooks = [["updateItem", rerender], ["updateActor", rerender]].map(([h, f]) => [h, Hooks.on(h, f)]);
   }
 
-  get title() { return `Mods: ${this.actor.name}`; }
+  get title() { return L("Mods.Title", { name: this.actor.name }); }
 
   async close(options) {
     for (const [h, id] of this.hooks) Hooks.off(h, id);
@@ -223,17 +225,17 @@ class ModsWindow extends SimpleWindow {
     const hilt = slot.host.getFlag?.(ID, "hilt");
     let n = 0;
     const why = [];
-    if (hilt && slot.host.getFlag(ID, "crafter") === this.actor.uuid) { n += 2; why.push("own lightsaber −2"); }
-    if (hilt?.inlay && slot.attachment._id === hilt.crystalId) { n -= hilt.inlay; why.push(`Personalized Inlay −${-hilt.inlay}`); }
+    if (hilt && slot.host.getFlag(ID, "crafter") === this.actor.uuid) { n += 2; why.push(L("Mods.OwnSaber")); }
+    if (hilt?.inlay && slot.attachment._id === hilt.crystalId) { n -= hilt.inlay; why.push(L("Mods.Inlay", { n: -hilt.inlay })); }
     const modifiable = Number(slot.vehicle?.getFlag(ID, "vehicle")?.modifiable) || 0;
-    if (modifiable) { n += modifiable; why.push(`Modifiable −${modifiable}`); }
+    if (modifiable) { n += modifiable; why.push(L("Mods.Modifiable", { n: modifiable })); }
     return { n, why };
   }
 
   async _renderHTML() {
     const list = slots(this.actor);
     const s = this.slot;
-    if (!s) return '<section><p class="hint">No attachments with mod options on this character\'s weapons, armor or gear, or on vehicles you own.</p></section>';
+    if (!s) return `<section><p class="hint">${L("Mods.None")}</p></section>`;
     this.key = s.key;
     const rec = s.attachment.flags?.[ID]?.mods ?? {};
     const failed = rec.failed ?? [];
@@ -241,19 +243,19 @@ class ModsWindow extends SimpleWindow {
     const check = modCheck(rec.attempts ?? 0, !!s.vehicle, red.n);
     const useless = s.attachment.flags?.[ID]?.useless;
     const rows = s.mods.map((m) => {
-      const state = m.system?.active ? "Installed" : failed.includes(m._id) ? "Failed: can't be tried again" : "";
-      return `<li><span>${esc(m.name)}</span>${state ? `<span class="hint">${state}</span>` : `<button type="button" data-action="try" data-id="${esc(m._id)}" ${useless ? "disabled" : ""}>Try</button>`}</li>`;
+      const state = m.system?.active ? L("Mods.Installed") : failed.includes(m._id) ? L("Mods.FailedMod") : "";
+      return `<li><span>${esc(m.name)}</span>${state ? `<span class="hint">${state}</span>` : `<button type="button" data-action="try" data-id="${esc(m._id)}" ${useless ? "disabled" : ""}>${L("Mods.Try")}</button>`}</li>`;
     }).join("");
     const opts = list.map((x) => `<option value="${esc(x.key)}" ${x.key === s.key ? "selected" : ""}>${esc(x.label)}</option>`).join("");
-    const money = game.settings.get(ID, "deductCredits") ? `${check.cost} credits come off ${esc(this.actor.name)}'s credits (${credits(this.actor)} now).` : `${check.cost} credits, settled with the GM.`;
+    const money = game.settings.get(ID, "deductCredits") ? L("Mods.MoneyDeduct", { n: check.cost, name: esc(this.actor.name), credits: credits(this.actor) }) : L("Mods.MoneyTable", { n: check.cost });
     return `
-      <section><div class="swcraft-form"><label for="swc-slot">Attachment</label><select id="swc-slot" data-field="slot">${opts}</select></div>
-        ${useless ? '<p class="warn">This attachment is useless after a Despair.</p>' : ""}</section>
-      <section><h3>Next mod check</h3>
-        <dl class="swcraft-stats"><dt>Check</dt><dd>Mechanics, difficulty ${check.difficulty}${check.upgrades ? `, upgraded ${check.upgrades}` : ""} (${rec.attempts ?? 0} tried before${red.why.length ? `; ${red.why.join(", ")}` : ""})</dd>
-        <dt>Cost</dt><dd>${money}</dd><dt>Time</dt><dd>${check.hours} hours (at least ${check.minHours})</dd></dl>
-        <p class="hint">Each mod tried makes the next one harder, success or not. A failed mod can't be tried again on this attachment; a failure with Despair makes the attachment useless.</p></section>
-      <section><h3>Mod options</h3><ul class="swcraft-known">${rows}</ul></section>`;
+      <section><div class="swcraft-form"><label for="swc-slot">${L("Mods.Attachment")}</label><select id="swc-slot" data-field="slot">${opts}</select></div>
+        ${useless ? `<p class="warn">${L("Mods.Useless")}</p>` : ""}</section>
+      <section><h3>${L("Mods.Next")}</h3>
+        <dl class="swcraft-stats"><dt>${L("Mods.Check")}</dt><dd>${L("Mods.CheckLine", { difficulty: check.difficulty, upgrades: check.upgrades ? L("Mods.Upgraded", { n: check.upgrades }) : "", attempts: rec.attempts ?? 0, why: red.why.length ? `; ${red.why.join(", ")}` : "" })}</dd>
+        <dt>${L("Mods.Cost")}</dt><dd>${money}</dd><dt>${L("Mods.Time")}</dt><dd>${L("Mods.Hours", { n: check.hours, min: check.minHours })}</dd></dl>
+        <p class="hint">${L("Mods.Hint")}</p></section>
+      <section><h3>${L("Mods.Options")}</h3><ul class="swcraft-known">${rows}</ul></section>`;
   }
 
   onField(el) {
@@ -273,11 +275,11 @@ class ModsWindow extends SimpleWindow {
     const red = this.reduction(s);
     const check = modCheck(rec.attempts ?? 0, !!s.vehicle, red.n);
     const deduct = game.settings.get(ID, "deductCredits");
-    if (deduct && credits(this.actor) < check.cost) return ui.notifications.warn(`${this.actor.name} needs ${check.cost} credits.`);
+    if (deduct && credits(this.actor) < check.cost) return ui.notifications.warn(L("Mods.NeedsCredits", { name: this.actor.name, n: check.cost }));
     const pool = buildPool(this.actor, "Mechanics", check.difficulty);
     if (check.upgrades) pool.upgradeDifficulty(check.upgrades);
     const label = skillLabel(this.actor, "Mechanics");
-    const r = await rollCraft(this.actor, pool, `Mod ${mod.name} on ${s.label}: ${label}`, label);
+    const r = await rollCraft(this.actor, pool, L("Mods.Flavor", { mod: mod.name, slot: s.label, skill: label }), label);
     if (!r) return;
     this.busy = true;
     try {
@@ -290,7 +292,8 @@ class ModsWindow extends SimpleWindow {
       m.mods = { attempts: (rec.attempts ?? 0) + 1, failed: ok ? rec.failed ?? [] : [...(rec.failed ?? []), modId] };
       if (useless) m.useless = true;
       const mods = s.mods.map((x) => (x._id === modId && ok ? foundry.utils.mergeObject(foundry.utils.deepClone(x), { system: { active: true } }) : x));
-      const name = useless && !s.attachment.name.endsWith("(useless)") ? `${s.attachment.name} (useless)` : s.attachment.name;
+      const suffix = L("Mods.UselessSuffix");
+      const name = useless && !s.attachment.name.endsWith(suffix) ? `${s.attachment.name} ${suffix}` : s.attachment.name;
       if (s.vehicle) {
         await s.host.update({ name, flags, "system.itemmodifier": mods });
         if (ok) await this.applyVehicleMod(s.vehicle, mod);
@@ -301,14 +304,14 @@ class ModsWindow extends SimpleWindow {
         await s.host.update({ "system.itemattachment": atts });
       }
       const hilt = s.host.getFlag?.(ID, "hilt");
-      const outcome = ok ? "Mod installed" : useless ? "Mod failed, attachment useless" : "Mod failed";
+      const outcome = ok ? L("Outcome.ModInstalled") : useless ? L("Outcome.ModUseless") : L("Outcome.ModFailed");
       await writeLog(entry(this.actor, {
-        item: s.label, itemUuid: s.host.uuid, template: `Mod: ${mod.name}`, category: "mod", categoryLabel: "Mods", skill: label,
+        item: s.label, itemUuid: s.host.uuid, template: L("Mods.Template", { name: mod.name }), category: "mod", categoryLabel: L("Category.mod"), skill: label,
         difficulty: check.difficulty, parts: check.cost, deducted: deduct ? check.cost : 0, hours: ok ? hours : 0, outcome, ...rollFields(r),
         project: hilt ? s.host.name : s.vehicle?.name ?? "",
       }));
-      await chat(this.actor, `${this.actor.name}: ${outcome}`, `<p>${esc(mod.name)} on ${esc(s.label)}${ok ? `, ${hours} hour${hours === 1 ? "" : "s"}` : ""}.${useless ? " The attachment is useless." : ""}</p>`);
-      if (useless && hilt) await gmNote(this.actor, `Kyber crystal at risk: ${this.actor.name}`, `A mod on ${s.host.name} failed with Despair. Decide whether its kyber crystal is destroyed.`);
+      await chat(this.actor, L("Mods.ChatTitle", { actor: this.actor.name, outcome }), `<p>${L("Mods.ChatOn", { mod: esc(mod.name), slot: esc(s.label) })}${ok ? `, ${Ln("Mods.ChatHours", hours)}` : ""}.${useless ? L("Mods.ChatUseless") : ""}</p>`);
+      if (useless && hilt) await gmNote(this.actor, L("Mods.RiskTitle", { name: this.actor.name }), L("Mods.RiskText", { item: s.host.name }));
       if (ok) await advanceTime(hours);
     } finally {
       this.busy = false;

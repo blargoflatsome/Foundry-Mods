@@ -4,7 +4,7 @@ Features of this module. Install and the module list: [repo README](../README.md
 
 > **Work in progress.** This module is still being built and tested. Expect missing features and changes between versions; don't rely on it in the live game yet.
 
-Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments, programs, lightsabers, droids, vehicles, equipment-scale vehicles and vehicle attachments can be crafted, and Mods can be installed. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
+All 5 phases are built. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments, programs, lightsabers, droids, vehicles, equipment-scale vehicles and vehicle attachments can be crafted, and Mods can be installed. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
 
 ## Craft button
 - A hammer button in the token controls on the left toolbar, beside Battle Meditation, opens the Craft window.
@@ -61,3 +61,15 @@ Phase 4 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cy
 
 ## Settings
 - Deduct credits automatically (off), Players can craft from existing items (on), Log visibility for players (own crafts only), Advance world time by craft time (off).
+- The GM's Open template editor and Create macros buttons are under the module's settings.
+
+## Template editor (GM)
+- Open it from the module settings or the Templates button in the Craft window.
+- Change any template: name, category, feature table, skills, difficulty, hours, materials, rarity and base profile. Edited templates show Edited; Reset puts one back as the module ships it.
+- New starts a template from the first template of the chosen category; Copy as new starts from the one you're viewing. Weapons, armor and gear have fields for their profile; droids, directives and vehicle parts use a JSON box.
+- Hide takes a template out of the Craft window without deleting it; Show brings it back. Templates you made can be deleted.
+- Export saves your changes as a file; Import loads one into another world (same-named templates are replaced).
+- Changes are saved in the world and show in open Craft windows at once.
+
+## Macros
+- Create macros (GM, in module settings) makes Craft, Crafting log, Crafting projects and Crafting mods macros in a Crafting macro folder. Players can drag them to their hotbar. Running it again updates them instead of making copies.

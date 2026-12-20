@@ -1,23 +1,31 @@
 // Crafting log entries: columns, sorting, filtering and CSV. No Foundry document calls (spec: Crafting log).
 
-/** Template categories and their labels, in menu order. */
-export const CATEGORIES = {
-  armor: "Armor", melee: "Brawl and Melee", ranged: "Ranged", ordnance: "Bombs", gadget: "Gadgets", cybernetic: "Cybernetics", attachment: "Attachments", code: "Code",
-  lightsaber: "Lightsabers", chassis: "Droid chassis", directive: "Droid directives", frame: "Vehicle frames", engine: "Vehicle engines",
-  hull: "Vehicle hulls", assembly: "Vehicle assembly", eqvehicle: "Equipment-scale vehicles",
-};
-/** Log-only categories: Mods checks and project summaries (spec: Phase 4). */
-export const LOG_CATEGORIES = { ...CATEGORIES, mod: "Mods", project: "Project summaries" };
+import { L } from "./i18n.js";
 
-/** Log columns in display and CSV order: [key, label]. */
-export const COLUMNS = [
-  ["date", "Date"], ["time", "Time"], ["gameDay", "Game day"], ["actor", "Character"], ["user", "Player"],
-  ["item", "Item"], ["project", "Project"], ["copies", "Copies"], ["template", "Template"], ["categoryLabel", "Category"], ["skill", "Skill"],
-  ["difficulty", "Difficulty"], ["schematics", "Schematics used"], ["pool", "Dice pool"], ["success", "Success"],
-  ["advantage", "Advantage"], ["triumph", "Triumph"], ["threat", "Threat"], ["despair", "Despair"],
-  ["features", "Features"], ["parts", "Material cost"], ["deducted", "Credits deducted"], ["refund", "Credits back"],
-  ["value", "Value"], ["hours", "Hours"], ["outcome", "Outcome"], ["learned", "Learned"],
-];
+/**
+ * An object of key -> label whose labels are read from strings.js when used.
+ */
+function labels(keys, prefix) {
+  const out = {};
+  for (const k of keys) Object.defineProperty(out, k, { get: () => L(`${prefix}.${k}`), enumerable: true });
+  return out;
+}
+
+const CATEGORY_KEYS = ["armor", "melee", "ranged", "ordnance", "gadget", "cybernetic", "attachment", "code", "lightsaber", "chassis", "directive",
+  "frame", "engine", "hull", "assembly", "eqvehicle"];
+/** Template categories and their labels, in menu order. */
+export const CATEGORIES = labels(CATEGORY_KEYS, "Category");
+/** Log-only categories: Mods checks and project summaries (spec: Phase 4). */
+export const LOG_CATEGORIES = labels([...CATEGORY_KEYS, "mod", "project"], "Category");
+
+/** Log column keys in display and CSV order. */
+export const COLUMN_KEYS = ["date", "time", "gameDay", "actor", "user", "item", "project", "copies", "template", "categoryLabel", "skill",
+  "difficulty", "schematics", "pool", "success", "advantage", "triumph", "threat", "despair", "features", "parts", "deducted", "refund",
+  "value", "hours", "outcome", "learned"];
+/** Log columns: [key, label]. */
+export function columns() {
+  return COLUMN_KEYS.map((k) => [k, L(`Column.${k}`)]);
+}
 
 const NUMERIC = new Set(["copies", "difficulty", "schematics", "success", "advantage", "triumph", "threat", "despair", "parts", "deducted", "refund", "value", "hours", "gameDay"]);
 
@@ -45,7 +53,7 @@ export function filterEntries(entries, { actor = "", category = "", project = ""
 }
 
 /** Date range presets for the log window, in menu order. */
-export const RANGES = { week: "Last 7 days", month: "Last month", quarter: "Last 3 months", year: "Last 12 months", all: "All time", custom: "Custom dates" };
+export const RANGES = labels(["week", "month", "quarter", "year", "all", "custom"], "Range");
 
 /** { from, to } as YYYY-MM-DD (local time) for a preset; to is empty (today and later). */
 export function rangeDates(range, now = new Date()) {
@@ -66,6 +74,6 @@ function field(v) {
 
 /** CSV text of the entries, with a header row. */
 export function toCSV(entries) {
-  const rows = [COLUMNS.map(([, label]) => label), ...entries.map((e) => COLUMNS.map(([k]) => e[k]))];
+  const rows = [columns().map(([, label]) => label), ...entries.map((e) => COLUMN_KEYS.map((k) => e[k]))];
   return rows.map((r) => r.map(field).join(",")).join("\r\n");
 }

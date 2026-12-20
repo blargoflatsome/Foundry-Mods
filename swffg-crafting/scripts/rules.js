@@ -1,17 +1,29 @@
 // Crafting rules from the Crafting Guide: data loading, spend checks, feature effects, time and price. No Foundry document calls.
 import { ID } from "./adapter.js";
+import { mergeTemplates } from "./templates.js";
 
-const RANGES = ["Engaged", "Short", "Medium", "Long", "Extreme"];
+export const RANGES = ["Engaged", "Short", "Medium", "Long", "Extreme"];
 let cache;
 
-/** Templates and feature tables from data/*.json, loaded once. */
+/**
+ * Templates and feature tables from data/*.json, loaded once, with the GM's template edits merged in (spec: Phase 5).
+ * builtIn keeps the shipped templates for the editor.
+ */
 export async function loadData() {
   if (cache) return cache;
   const get = async (f) => (await fetch(`modules/${ID}/data/${f}`)).json();
-  const templates = await get("templates.json");
+  const builtIn = await get("templates.json");
   const tables = {};
-  for (const t of new Set([...templates.map((x) => x.featureTable), "general"])) tables[t] = await get(`features-${t}.json`);
-  cache = { templates, tables, catalogue: await get("catalogue.json") };
+  for (const t of new Set([...builtIn.map((x) => x.featureTable), "general"])) tables[t] = await get(`features-${t}.json`);
+  cache = { builtIn, templates: [], tables, catalogue: await get("catalogue.json") };
+  refreshTemplates();
+  return cache;
+}
+
+/** Re-merges the GM's edits after the setting changes; open windows share the cache object, so they see the new list. */
+export function refreshTemplates() {
+  if (!cache) return null;
+  cache.templates = mergeTemplates(cache.builtIn, game.settings.get(ID, "templateEdits"));
   return cache;
 }
 
