@@ -71,6 +71,8 @@ class BattleMeditationManager extends ApplicationV2 {
     const active = activeState(actor);
     if (active) return this.activeHTML(active);
     const s = this.sel;
+    // Unticking the only target who had the picked talent drops it, rather than Apply silently skipping Battle Meld
+    if (s.talent && !meldOptions([actor, ...this.targetActors()]).some((t) => t.name === s.talent)) s.talent = "";
     const p = this.plan();
     const { lim } = p;
     const fp = actor.system.stats?.forcePool ?? {};
@@ -184,12 +186,16 @@ class BattleMeditationManager extends ApplicationV2 {
     content.innerHTML = result;
   }
 
+  /** .window-content survives re-renders, so its change listener is added once, not on every render. */
+  _onFirstRender() {
+    this.element.querySelector(".window-content").addEventListener("change", (ev) => { if (!ev.target.classList.contains("swbm-filter")) this.onChange(ev.target); });
+  }
+
   _onRender() {
     const root = this.element;
     root.querySelector('[data-action="roll"]')?.addEventListener("click", () => this.roll());
     root.querySelector('[data-action="apply"]')?.addEventListener("click", () => this.apply());
     root.querySelector('[data-action="end"]')?.addEventListener("click", () => this.end());
-    root.querySelector(".window-content").addEventListener("change", (ev) => { if (!ev.target.classList.contains("swbm-filter")) this.onChange(ev.target); });
     root.querySelector(".swbm-filter")?.addEventListener("input", (ev) => this.filterTalents(ev.target.value));
     this.filterTalents(this.sel.talentFilter ?? "");
     const list = root.querySelector(".swbm-talents");
