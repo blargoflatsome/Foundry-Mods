@@ -2,7 +2,9 @@
 
 Features of this module. Install and the module list: [repo README](../README.md).
 
-In development (Phase 2). Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments and programs can be crafted. Droids, lightsabers, vehicles and vehicle attachments come later. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
+> **Work in progress.** This module is still being built and tested. Expect missing features and changes between versions; don't rely on it in the live game yet.
+
+Phase 2 of 5. Armor, brawl and melee weapons, ranged weapons, bombs, gadgets, cybernetics, attachments and programs can be crafted. Droids, lightsabers, vehicles and vehicle attachments come later. On any system version other than StarWarsFFG 1.9xx the module turns itself off and shows a warning.
 
 ## Craft button
 - A hammer button in the token controls on the left toolbar, beside Battle Meditation, opens the Craft window.
