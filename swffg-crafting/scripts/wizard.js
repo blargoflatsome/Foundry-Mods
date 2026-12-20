@@ -102,7 +102,7 @@ class CraftWindow extends ApplicationV2 {
           <dt>Rarity</dt><dd>${t.rarity}</dd>
           <dt>Profile</dt><dd>${esc(p.skill)}, Damage ${p.damage}, Crit ${p.crit}, ${esc(p.range)}, Encumbrance ${p.encumbrance}, Hard points ${p.hardpoints}</dd>
         </dl>
-        <p class="hint">Materials are settled with the GM at the table. Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
+        <p class="hint">A Triumph can pay for an Advantage cost. Materials are settled with the GM at the table. Add boosts, setbacks and upgrades for talents the sheet doesn't apply in the dice window.</p>
       </section>
       <footer><button type="button" data-action="roll" ${missing ? "disabled" : ""}><i class="fas fa-dice-d20"></i> Roll construction check</button></footer>`;
   }
@@ -122,7 +122,7 @@ class CraftWindow extends ApplicationV2 {
 
   resultsHTML() {
     const r = this.s.results;
-    const used = spent(this.s.picks);
+    const used = spent(this.s.picks, r);
     const box = (k, label) => `<span class="swcraft-res"><b>${label}</b> ${r[k] ?? 0}${k in used ? ` <small>(${(r[k] ?? 0) - used[k]} left)</small>` : ""}</span>`;
     return `<div class="swcraft-results">${box("success", "Success")}${box("advantage", "Advantage")}${box("triumph", "Triumph")}${box("threat", "Threat")}${box("despair", "Despair")}</div>`;
   }
@@ -160,7 +160,7 @@ class CraftWindow extends ApplicationV2 {
           <dt>Result</dt><dd>${esc(sys.skill.value)}, Damage ${sys.damage.value}, Crit ${sys.crit.value}, ${esc(sys.range.value)}, Encumbrance ${sys.encumbrance.value}, Hard points ${sys.hardpoints.value}</dd>
           <dt>Qualities</dt><dd>${qualities.map((q) => esc(`${q.name} ${q.rank}`)).join(", ") || "None"}</dd>
           <dt>Time</dt><dd>${craftHours(t, r.success)} hours</dd>
-          <dt>Value</dt><dd>${salePrice(t, this.s.picks)} credits</dd>
+          <dt>Value</dt><dd>${salePrice(t, this.s.picks, r)} credits</dd>
         </dl>
         ${pending ? `<p class="hint">${r.threat || 0} Threat and ${r.despair || 0} Despair are saved on the item for the GM.</p>` : ""}
       </section>
@@ -174,7 +174,7 @@ class CraftWindow extends ApplicationV2 {
     const r = this.s.results;
     const { data, qualities } = this.preview();
     data.system.itemmodifier = qualities.map((q) => qualityEntry(q.name, q.rank));
-    data.system.price.value = salePrice(t, this.s.picks);
+    data.system.price.value = salePrice(t, this.s.picks, r);
     const hours = craftHours(t, r.success);
     const date = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time, not UTC
     const list = this.s.picks.map((p) => `<li>${esc(p.feature.name)} (${esc(costLabel(p.cost))})</li>`).join("");

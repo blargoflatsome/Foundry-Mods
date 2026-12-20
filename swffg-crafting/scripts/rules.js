@@ -2,7 +2,6 @@
 import { ID } from "./adapter.js";
 
 const RANGES = ["Engaged", "Short", "Medium", "Long", "Extreme"];
-const SPEND = ["advantage", "triumph", "light"];
 let cache;
 
 /** Templates and feature tables from data/*.json, loaded once. */
@@ -16,18 +15,29 @@ export async function loadData() {
   return cache;
 }
 
-/** Totals spent by the picks: [{ feature, cost }]. */
-export function spent(picks) {
+/**
+ * Dice used by the picks: [{ feature, cost }]. A Triumph can be spent as an Advantage (house rule), so Advantage costs
+ * use Advantage first and unspent Triumph after; Triumph counts are the dice used, both ways.
+ */
+export function spent(picks, results) {
   const out = { advantage: 0, triumph: 0, light: 0 };
-  for (const { cost } of picks) for (const k of SPEND) out[k] += cost[k] ?? 0;
+  let ad = 0;
+  for (const { cost } of picks) {
+    ad += cost.advantage ?? 0;
+    out.triumph += cost.triumph ?? 0;
+    out.light += cost.light ?? 0;
+  }
+  out.advantage = Math.min(ad, results?.advantage ?? 0);
+  out.triumph += ad - out.advantage;
   return out;
 }
 
 /** Why this purchase can't be made, or "" if it can. Checks once-only limits and what's left of each result. */
 export function blocked(feature, cost, picks, results) {
   if (feature.once && picks.some((p) => p.feature.id === feature.id)) return "Only once";
-  const used = spent(picks);
-  for (const k of SPEND) if ((cost[k] ?? 0) > (results[k] ?? 0) - used[k]) return `Not enough ${k}`;
+  const used = spent([...picks, { feature, cost }], results);
+  if (used.triumph > (results.triumph ?? 0)) return cost.advantage ? "Not enough advantage or triumph" : "Not enough triumph";
+  if (used.light > (results.light ?? 0)) return "Not enough light pips";
   return "";
 }
 
@@ -37,8 +47,8 @@ export function craftHours(template, success) {
 }
 
 /** Spec (Item created): material cost +5% per Advantage spent and +10% per Triumph spent. Threat and Despair adjust it when flaws are applied. */
-export function salePrice(template, picks) {
-  const s = spent(picks);
+export function salePrice(template, picks, results) {
+  const s = spent(picks, results);
   return Math.round(template.parts * (1 + 0.05 * s.advantage + 0.1 * s.triumph));
 }
 
