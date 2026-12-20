@@ -1,6 +1,6 @@
 // Document writes for Apply and End. They run on the GM's client (players reach it through the socket),
 // because targets are usually other players' actors and the Destiny pool is a world setting.
-import { ID, MELD_LABEL, forceTalents } from "./rules.js";
+import { ID, MELD_LABEL, forceTalents, naturalRank, masteryChange } from "./rules.js";
 
 const EFFECT_NAME = "Battle Meditation";
 const n = (v) => Number(v) || 0;
@@ -65,8 +65,32 @@ async function meldItemData(talent) {
   delete data._id;
   data.name = `${talent.name} (${MELD_LABEL})`;
   data.system.ranks = { ...(data.system.ranks ?? {}), ranked: talent.ranked, current: talent.ranked ? talent.rank : 1 };
-  foundry.utils.setProperty(data, `flags.${ID}`, { source: talent.casterUuid, meld: talent.name });
+  foundry.utils.setProperty(data, `flags.${ID}`, { source: talent.casterUuid, meld: talent.name, holders: [{ uuid: talent.casterUuid, rank: talent.rank }] });
   return data;
+}
+
+/** Casters sharing a Battle Meld copy and the rank each shared; copies made before holders existed have only source. */
+function meldHolders(item) {
+  const holders = item.getFlag(ID, "holders");
+  if (Array.isArray(holders)) return holders;
+  const rank = Number(item.system.ranks?.current) || 1;
+  return [{ uuid: item.getFlag(ID, "source"), rank }];
+}
+
+/** Rank and holders update for a shared copy: it shows the highest rank any remaining caster shared. */
+const meldUpdate = (item, holders) => ({
+  _id: item.id,
+  "system.ranks.current": item.system.ranks?.ranked ? Math.max(1, ...holders.map((h) => Number(h.rank) || 1)) : 1,
+  [`flags.${ID}.holders`]: holders,
+  [`flags.${ID}.source`]: holders[0].uuid,
+});
+
+/** One Battle Meld copy per talent per target: join another caster's copy instead of adding a second one. */
+async function addMeld(actor, talent, casterUuid) {
+  const copy = actor.items.find((i) => i.getFlag(ID, "meld") === talent.name);
+  if (!copy) return actor.createEmbeddedDocuments("Item", [await meldItemData({ ...talent, casterUuid })]);
+  const holders = meldHolders(copy).filter((h) => h.uuid !== casterUuid).concat({ uuid: casterUuid, rank: talent.rank });
+  return actor.updateEmbeddedDocuments("Item", [meldUpdate(copy, holders)]);
 }
 
 /**
@@ -84,10 +108,9 @@ async function apply(data, user) {
       key: `system.skills.${key}.success`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(data.successes),
     }));
     const flag = { source: caster.uuid };
-    const natural = n(actor.system.skills?.[data.skill?.key]?.rank);
+    const natural = data.skill ? naturalRank(actor, data.skill.key) : 0;
     if (data.skill && natural < data.skill.rank) {
-      // UPGRADE runs after the ADD effects XP purchases use, so the shared rank wins only when higher
-      changes.push({ key: `system.skills.${data.skill.key}.rank`, mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE, value: String(data.skill.rank) });
+      changes.push(masteryChange(data.skill.key, data.skill.rank));
       Object.assign(flag, { skill: data.skill.key, natural, rank: data.skill.rank });
     }
     await actor.createEmbeddedDocuments("ActiveEffect", [{
@@ -96,7 +119,7 @@ async function apply(data, user) {
     if (data.talent) {
       const own = forceTalents(actor).get(data.talent.name);
       if (!own || (data.talent.ranked && own.rank < data.talent.rank)) {
-        await actor.createEmbeddedDocuments("Item", [await meldItemData({ ...data.talent, casterUuid: caster.uuid })]);
+        await addMeld(actor, data.talent, caster.uuid);
       }
     }
   }
@@ -127,10 +150,19 @@ async function end(data, user) {
   let cleared = 0;
   for (const actor of actors.values()) {
     const effects = actor.effects.filter((e) => e.getFlag(ID, "source") === caster.uuid).map((e) => e.id);
-    const items = actor.items.filter((i) => i.getFlag(ID, "source") === caster.uuid).map((i) => i.id);
+    // a copy other casters also share stays, at the highest rank they shared
+    const items = [], updates = [];
+    for (const i of actor.items) {
+      if (!i.getFlag(ID, "meld") && !i.getFlag(ID, "source")) continue;
+      const holders = meldHolders(i);
+      if (!holders.some((h) => h.uuid === caster.uuid)) continue;
+      const rest = holders.filter((h) => h.uuid !== caster.uuid);
+      if (rest.length) updates.push(meldUpdate(i, rest)); else items.push(i.id);
+    }
     if (effects.length) await actor.deleteEmbeddedDocuments("ActiveEffect", effects);
     if (items.length) await actor.deleteEmbeddedDocuments("Item", items);
-    if (effects.length || items.length) cleared++;
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+    if (effects.length || items.length || updates.length) cleared++;
   }
   const update = { [`flags.${ID}.-=active`]: null };
   const committed = n(state?.committed);

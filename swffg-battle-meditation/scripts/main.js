@@ -1,4 +1,4 @@
-import { ID, POWER, powerItem } from "./rules.js";
+import { ID, POWER, powerItem, naturalRank, applyMastery } from "./rules.js";
 import { registerSocket } from "./effects.js";
 import { openManager } from "./manager.js";
 
@@ -29,6 +29,8 @@ Hooks.once("init", () => {
 export function registerHooks() {
   const mod = game.modules.get(ID);
   if (mod) mod.api = { open: (actor) => openManager(actor ?? pickActor()) };
+
+  Hooks.on("applyActiveEffect", applyMastery);
 
   Hooks.on("renderActorSheet", (sheet, html) => {
     const root = html[0] ?? html;
@@ -84,9 +86,14 @@ function addPowerButton(actor, root) {
 
 /** Skills raised by Mastery get an outline and a "BM" badge saying the rank is temporary. */
 function markSharedSkills(actor, root) {
+  const shared = new Map(); // skill -> highest rank any caster shared
   for (const e of actor.effects) {
     const key = e.getFlag(ID, "skill");
-    if (!key || e.disabled) continue;
+    if (key && !e.disabled) shared.set(key, Math.max(shared.get(key) ?? 0, Number(e.getFlag(ID, "rank")) || 0));
+  }
+  for (const [key, rank] of shared) {
+    const natural = naturalRank(actor, key);
+    if (rank <= natural) continue; // bought up past the shared rank while it ran
     const row = root.querySelector(`.skill[data-ability="${CSS.escape(key)}"]`);
     if (!row) continue;
     row.classList.add("swbm-shared");
@@ -95,7 +102,7 @@ function markSharedSkills(actor, root) {
     const badge = document.createElement("span");
     badge.className = "swbm-badge";
     badge.textContent = "BM";
-    badge.title = `Temporary rank ${e.getFlag(ID, "rank")} from Battle Meditation (natural ${e.getFlag(ID, "natural")})`;
+    badge.title = `Temporary rank ${rank} from Battle Meditation (natural ${natural})`;
     badge.setAttribute("aria-label", badge.title);
     nameBox.append(badge);
   }
@@ -110,11 +117,12 @@ function patchSkillPurchase(Sheet) {
   if (!orig) return console.warn(`${ID} | _buySkillRank not found; shared skill ranks may affect XP purchases.`);
   Sheet.prototype._buySkillRank = function (a) {
     const key = $(a).data("ability");
-    const e = this.actor.effects.find((x) => !x.disabled && x.getFlag(ID, "skill") === key);
+    const shared = this.actor.effects.some((x) => !x.disabled && x.getFlag(ID, "skill") === key);
     const skill = this.actor.system.skills?.[key];
-    if (!e || !skill) return orig.call(this, a);
+    if (!shared || !skill) return orig.call(this, a);
     const shown = skill.rank;
-    skill.rank = Number(e.getFlag(ID, "natural")) || 0;
+    // computed, not a flag: another caster's Mastery or a purchase made while it ran would make a flag wrong
+    skill.rank = naturalRank(this.actor, key);
     // the original reads the rank before its first await, so restoring right after the call is safe
     try { return orig.call(this, a); } finally { skill.rank = shown; }
   };

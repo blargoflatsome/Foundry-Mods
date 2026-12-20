@@ -63,8 +63,46 @@ export function orderedTargets(actors, showAdversaries) {
   return out.concat(usable.filter((a) => !used.has(a.id)).sort(byName));
 }
 
-/** Highest natural rank of a skill among actors (the manager is only usable while nothing is applied). */
-export const highestSkill = (actors, key) => Math.max(0, ...actors.map((a) => n(a.system.skills?.[key]?.rank)));
+const MODES = CONST.ACTIVE_EFFECT_MODES;
+/**
+ * A skill's rank without any Battle Meditation: the stored rank plus every other active effect on it
+ * (XP purchases are ADD effects). Another caster's Mastery is already in system.skills, so never read that.
+ */
+export function naturalRank(actor, key) {
+  const path = `system.skills.${key}.rank`;
+  const changes = [];
+  for (const e of actor?.allApplicableEffects?.() ?? []) {
+    if (!e.active || e.getFlag(ID, "source")) continue;
+    for (const c of e.changes) if (c.key === path) changes.push({ ...c, priority: c.priority ?? c.mode * 10 });
+  }
+  changes.sort((a, b) => a.priority - b.priority);
+  let v = n(foundry.utils.getProperty(actor?._source ?? {}, path));
+  for (const c of changes) {
+    const x = n(c.value);
+    if (c.mode === MODES.ADD) v += x;
+    else if (c.mode === MODES.MULTIPLY) v *= x;
+    else if (c.mode === MODES.OVERRIDE) v = x;
+    else if (c.mode === MODES.UPGRADE) v = Math.max(v, x);
+    else if (c.mode === MODES.DOWNGRADE) v = Math.min(v, x);
+  }
+  return v;
+}
+
+/**
+ * Mastery's rank change. Not UPGRADE: Foundry v12 sets the field to undefined when an UPGRADE is not higher
+ * than the current value (a second caster's lower rank, or a rank bought past it). CUSTOM, handled by
+ * applyMastery, after the ADD effects XP purchases use (priority 20), so the shared rank wins only when higher.
+ */
+export const masteryChange = (key, rank) => ({ key: `system.skills.${key}.rank`, mode: MODES.CUSTOM, value: String(rank), priority: 45 });
+
+/** applyActiveEffect hook: a Mastery change raises the rank to the shared rank, never lowers it. */
+export function applyMastery(actor, change, current, delta) {
+  if (change.mode !== MODES.CUSTOM || !change.effect?.getFlag?.(ID, "source") || !/^system\.skills\..+\.rank$/.test(change.key)) return;
+  foundry.utils.setProperty(actor, change.key, Math.max(n(current), n(delta)));
+}
+
+/** Highest natural rank of a skill among actors, ignoring any Battle Meditation already on them. */
+export const highestSkill = (actors, key) => Math.max(0, ...actors.map((a) => naturalRank(a, key)));
 
 /**
  * Force talents an actor has, by name: talent items plus learned specialization-tree talents.
@@ -78,7 +116,7 @@ export function forceTalents(actor) {
     else if (!cur) out.set(name, { name, ranked, rank: ranked ? rank : 1, source });
   };
   for (const it of actor.items) {
-    if (it.getFlag(ID, "source")) continue; // our own Battle Meld copies
+    if (it.getFlag(ID, "source")) continue; // Battle Meld copies, from any caster
     if (it.type === "talent" && it.system.isForceTalent) add(it.name, !!it.system.ranks?.ranked, n(it.system.ranks?.current) || 1, { itemUuid: it.uuid });
     if (it.type === "specialization") {
       for (const t of Object.values(it.system.talents ?? {})) {
