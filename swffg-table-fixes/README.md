@@ -8,6 +8,8 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Initiative from the combat tracker rolls the same full pool as a skill roll on the sheet: boosts, setbacks, removed setbacks, upgrades, Force dice and fixed results (success, advantage, triumph, despair, light, dark, failure, threat).
 - Force dice added in the initiative dialog are added to the skill's own Force dice instead of replacing them.
 - The initiative dialog shows a live preview of the dice pool as you pick a skill or add dice (single combatant only).
+- When an initiative roll has Force pips, its chat card lets the player (or GM) spend them: − / + for Light and Dark pips. Each pip spent adds 1 Success and the combat tracker reorders right away. Pips can be taken back.
+- Spending Dark pips shows a reminder of the cost for light side users (Destiny point, strain, Conflict). It is not applied for you.
 
 ## Vehicle initiative (setting: *Vehicle initiative uses the configured crew role*, off by default)
 - Vehicles roll initiative for the crew member in the system's configured initiative role, instead of always looking for "Pilot".
@@ -33,6 +35,14 @@ Each group can be switched on or off under **Configure Settings → Module Setti
 - Items not carried don't count toward encumbrance (needs the system's derived soak/encumbrance setting on).
 - Equipping an item marks it carried; leaving an item behind unequips it.
 - The layers icon on each of those headers groups every list into Carried / Not Carried, keeping the chosen sort inside each group. One setting per actor.
+
+## Gear inside gear (setting: *Gear inside gear*, needs *Sortable item and talent lists*)
+- Drag a weapon, armour, gear or ammo row onto the middle of another to put it inside, like a file into a folder: rations into a backpack, or an optics suite into a brain implant. It shows indented under its container with an arrow.
+- Drop on the top or bottom edge of a row to place the item before or after it instead. Dropping beside a loose item takes it out of its container, and so does the arrow button on the row.
+- Containers can go inside containers. A weapon inside gear still rolls, equips and edits as usual, and its numbers carry their own labels.
+- Contents still count toward encumbrance. Marking a container not carried leaves everything inside it behind and unequips it; equipping something in there takes it out.
+- Dragging a container to another character moves its contents too. Deleting a container leaves its contents loose on the sheet.
+- Searching for something inside a container also shows the container.
 
 ## Temporary characteristic boosts (setting: *Temporary characteristic boosts*)
 - Each characteristic on character, rival and nemesis sheets gets a Temp − / + control, for talents and Force powers that raise a characteristic for a while.

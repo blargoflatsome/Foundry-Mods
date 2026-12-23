@@ -54,3 +54,24 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .starwarsffg .items .items-list .item .swtf-carry-toggle.active { color: #191813; }
 .starwarsffg .items .items-list .item .swtf-carry-toggle.swtf-readonly { cursor: default; }
 .items-list .item.swtf-stowed .item-name { opacity: .55; font-style: italic; }
+
+
+/* Force pips on initiative cards */
+.swtf-init-pips { margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; text-align: center; }
+.swtf-pips-title, .swtf-pips-total { font-weight: bold; }
+.swtf-pips-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 3px 0; }
+.swtf-pips-row span { flex: 0 0 70px; text-align: right; }
+.swtf-pips-row b { flex: 0 0 44px; }
+.swtf-pips-row button { flex: 0 0 28px; width: 28px; height: 28px; padding: 0; line-height: 1; }
+.swtf-pips-row button i { margin: 0; }
+.swtf-pips-row button:disabled { opacity: .4; }
+.swtf-pips-note { font-size: .85em; font-style: italic; }
+
+/* Gear inside gear */
+.starwarsffg .items-list .item.swtf-nested .item-name { padding-left: calc(var(--swtf-depth) * 18px); }
+.swtf-nest-mark { flex: 0 0 auto; transform: rotate(90deg); margin-right: 6px; opacity: .7; font-size: .85em; }
+.swtf-nested > [data-swtf-label]::before { content: attr(data-swtf-label) " "; font-size: .75em; opacity: .75; }
+.starwarsffg .items .items-list .swtf-nested .item-controls { min-width: 80px; white-space: nowrap; }
+.items-list .item.swtf-drop-into { outline: 2px dashed currentColor; outline-offset: -2px; }
+.items-list .item.swtf-drop-before { box-shadow: 0 -3px 0 0 currentColor; }
+.items-list .item.swtf-drop-after { box-shadow: 0 3px 0 0 currentColor; }

@@ -4,6 +4,8 @@ import { registerAmmo, isConsumable } from "./ammo.js";
 import { registerTalentFilter, refreshGroupHeads } from "./talent-filter.js";
 import { registerTempBoost, patchCharacteristicPurchase } from "./temp-boost.js";
 import { registerCarried, registerCarriedGroups, patchEncumbrance } from "./carried.js";
+import { registerInitiativePips } from "./initiative-pips.js";
+import { registerNesting, patchTransfer, revealContainers, canNest, fitsIn, containerOf, rootOf, CONTAINER } from "./nesting.js";
 
 const ID = "swffg-table-fixes";
 const SYSTEM_OK = /^1\.9\d\d$/; // tested on 1.906-1.910
@@ -11,13 +13,14 @@ let enabled = false;
 let ammoOn = false;
 
 Hooks.once("init", () => {
-  game.settings.register(ID, "initiative", { name: "Fix initiative pool", hint: "Tracker initiative rolls the same full dice pool as the sheet skill roll.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
+  game.settings.register(ID, "initiative", { name: "Fix initiative pool", hint: "Tracker initiative rolls the same full dice pool as the sheet skill roll, and rolled Force pips can be spent as Success from the chat card.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "crewRole", { name: "Vehicle initiative uses the configured crew role", hint: "Instead of always looking for a crew member called \"Pilot\".", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ID, "diceMacro", { name: "Dice pool macros", hint: "Adds a Macro handle to the dice pool window: drag it to the macro bar to reopen the same pool later.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "sorting", { name: "Sortable item and talent lists", hint: "Adds a sort button to each sheet list (manual drag order or A-Z).", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "ammo", { name: "Ammo list", hint: "Moves single-use weapons (Limited Ammo 1, such as grenades and micro-rockets) into their own Ammo list with a quantity counter. At 0 the row greys out but stays on the sheet.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "tempBoost", { name: "Temporary characteristic boosts", hint: "Adds Temp −/+ under each characteristic for talents and Force powers that raise it for a while. Rolls use the boosted value and the sheet shows your natural value.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "carried", { name: "Carried toggle", hint: "Adds a Carried toggle to weapons, armour and gear. Items you leave behind don't count toward encumbrance, and each list can be grouped into Carried / Not Carried.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
+  game.settings.register(ID, "nesting", { name: "Gear inside gear", hint: "Drag a weapon, armour or gear onto another to put it inside, like a file into a folder. Needs Sortable item and talent lists.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "talentFilter", { name: "Talent filter", hint: "Adds an Affects dropdown above the Talents list to show only talents that affect a kind of check or a skill.", scope: "world", config: true, type: Boolean, default: true, requiresReload: true });
 
   const v = game.system.version;
@@ -29,12 +32,14 @@ Hooks.once("init", () => {
   enabled = true;
   if (game.settings.get(ID, "initiative")) {
     CONFIG.Combat.documentClass = makeCombatClass(CONFIG.Combat.documentClass);
+    registerInitiativePips();
   }
   if (game.settings.get(ID, "diceMacro")) registerDiceMacro();
   if (game.settings.get(ID, "talentFilter")) registerTalentFilter();
   if (game.settings.get(ID, "carried")) { registerCarried(); patchEncumbrance(CONFIG.Actor.documentClass); } // before Ammo, so it copies the column
   if (game.settings.get(ID, "ammo")) registerAmmo();
   if (game.settings.get(ID, "carried")) registerCarriedGroups(); // after Ammo, so ammo rows are grouped too
+  if (game.settings.get(ID, "nesting") && game.settings.get(ID, "sorting")) registerNesting((actor, item) => compareFor(actor, groupOf(item))); // last, so contents follow their container
   if (game.settings.get(ID, "tempBoost")) registerTempBoost();
 });
 
@@ -45,6 +50,7 @@ Hooks.once("ready", async () => {
   if (!game.settings.get(ID, "sorting")) return;
   ammoOn = game.settings.get(ID, "ammo");
   patchSheet(ActorSheetFFG);
+  if (game.settings.get(ID, "nesting")) patchTransfer(ActorSheetFFG);
 });
 
 const modeOf = (actor, key, dflt = "manual") => actor.getFlag(ID, "listSort")?.[key] ?? dflt;
@@ -56,6 +62,11 @@ const bySort = (a, b) => (a.sort - b.sort) || byName(a, b);
 // Ammo rows are weapons too, but get their own sort mode and order so the two lists sort independently.
 const groupOf = (it) => (ammoOn && isConsumable(it) ? "ammo" : it.type);
 
+const compareFor = (actor, group) => {
+  const m = modeOf(actor, group);
+  return m === "name" ? byName : m === "namedesc" ? byNameDesc : bySort;
+};
+
 function sortedItems(actor) {
   const groups = new Map();
   for (const it of actor.items) {
@@ -65,8 +76,7 @@ function sortedItems(actor) {
   }
   const out = [];
   for (const [type, list] of groups) {
-    const m = modeOf(actor, type);
-    list.sort(m === "name" ? byName : m === "namedesc" ? byNameDesc : bySort);
+    list.sort(compareFor(actor, type));
     out.push(...list);
   }
   return out;
@@ -132,8 +142,7 @@ function patchSheet(Sheet) {
     const group = groupOf(source);
     // dragging in an A-Z/Z-A list starts from the order on screen, then switches the list to Manual
     const mode = modeOf(this.actor, group);
-    const cmp = mode === "name" ? byName : mode === "namedesc" ? byNameDesc : bySort;
-    const list = this.actor.items.filter((i) => groupOf(i) === group).sort(cmp);
+    const list = this.actor.items.filter((i) => groupOf(i) === group).sort(compareFor(this.actor, group));
     const from = list.findIndex((i) => i.id === source.id);
     const to = list.findIndex((i) => i.id === target.id);
     list.splice(from, 1);
@@ -229,6 +238,33 @@ function enableTalentDrag(sheet, root) {
 
 // The system only wires drag data for weapon/armour/gear (and only for actor-to-actor transfer),
 // so same-sheet reordering gets its own drag type.
+// The middle of a row puts the dragged item inside; the top and bottom edges place it before or after.
+const ZONES = ["swtf-drop-into", "swtf-drop-before", "swtf-drop-after"];
+const clearZones = (row) => row.classList.remove(...ZONES);
+function dropZone(ev, row, source, target) {
+  if (!canNest(source) || !canNest(target)) return null; // plain reorder
+  const { top, height } = row.getBoundingClientRect();
+  const y = (ev.clientY - top) / height;
+  return y < 0.25 ? "swtf-drop-before" : y > 0.75 ? "swtf-drop-after" : "swtf-drop-into";
+}
+
+/** Put source next to target, in the same container as target (or loose, when target is loose). */
+async function placeBeside(actor, source, target, after) {
+  const container = containerOf(target);
+  if (container && !fitsIn(source, container)) return ui.notifications.warn(`${source.name} can't go inside itself.`);
+  const group = groupOf(rootOf(target));
+  // loose items of different types live in different lists, so there is no "beside": just take it out
+  if (!container && groupOf(source) !== group) return source.update({ [CONTAINER]: null });
+  const list = actor.items.filter((i) => i !== source && groupOf(rootOf(i)) === group).sort(compareFor(actor, group));
+  list.splice(list.indexOf(target) + (after ? 1 : 0), 0, source);
+  const updates = list.map((it, i) => ({ _id: it.id, sort: (i + 1) * 100000 })).filter((u) => u._id === source.id || actor.items.get(u._id).sort !== u.sort);
+  updates.find((u) => u._id === source.id)[CONTAINER] = container?.id ?? null;
+  // starts from the order on screen, then the list becomes Manual
+  if (isName(modeOf(actor, group))) await setMode(actor, group, "manual");
+  return actor.updateEmbeddedDocuments("Item", updates);
+}
+
+let dragged = null; // dragover can't read the drag data, only its type
 function enableItemDrag(sheet, root) {
   root.querySelectorAll(".items-list .item[data-item-id]").forEach((row) => {
     if (row.classList.contains("specialization-talent-item")) return;
@@ -237,18 +273,31 @@ function enableItemDrag(sheet, root) {
     row.draggable = true;
     row.addEventListener("dragstart", (ev) => {
       ev.dataTransfer.setData("text/swtf-item", `${sheet.actor.uuid}|${item.id}`);
+      dragged = item;
     });
+    row.addEventListener("dragend", () => { dragged = null; });
+    row.addEventListener("dragleave", () => clearZones(row));
     row.addEventListener("dragover", (ev) => {
-      if (ev.dataTransfer.types.includes("text/swtf-item")) ev.preventDefault();
+      if (!ev.dataTransfer.types.includes("text/swtf-item")) return;
+      ev.preventDefault();
+      clearZones(row);
+      const zone = dragged?.parent === sheet.actor && dragged !== item && dropZone(ev, row, dragged, item);
+      if (zone) row.classList.add(zone);
     });
     row.addEventListener("drop", async (ev) => {
+      clearZones(row);
       const raw = ev.dataTransfer.getData("text/swtf-item");
       if (!raw) return;
       const [uuid, id] = raw.split("|");
       if (uuid !== sheet.actor.uuid) return;
       ev.preventDefault(); ev.stopPropagation();
       const src = sheet.actor.items.get(id);
-      if (src) await sheet._onSortItem({ target: row }, src.toObject());
+      if (!src || src === item) return;
+      const zone = dropZone(ev, row, src, item);
+      if (!zone) return sheet._onSortItem({ target: row }, src.toObject());
+      if (zone !== "swtf-drop-into") return placeBeside(sheet.actor, src, item, zone === "swtf-drop-after");
+      if (!fitsIn(src, item)) return ui.notifications.warn(`${src.name} can't go inside its own contents.`);
+      await src.update({ [CONTAINER]: item.id });
     });
   });
 }
@@ -289,6 +338,7 @@ const searchText = new Map(); // actor id + list key -> text, survives re-render
 function applySearch(scope, sel, q) {
   q = q.trim().toLowerCase();
   scope.querySelectorAll(sel).forEach((r) => r.classList.toggle("swtf-hide-search", !!q && !r.textContent.toLowerCase().includes(q)));
+  if (q) revealContainers(scope);
   refreshGroupHeads(scope);
 }
 function addSearch(sheet, scope, target, sel, key) {

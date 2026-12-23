@@ -1,4 +1,5 @@
 import { refreshGroupHeads } from "./talent-filter.js";
+import { CONTAINER, containerOf, contentsOf } from "./nesting.js";
 
 const ID = "swffg-table-fixes";
 const TYPES = ["weapon", "armour", "gear"];
@@ -6,7 +7,10 @@ const PEOPLE = ["character", "nemesis", "rival", "minion"];
 const STOWED = `flags.${ID}.stowed`;
 
 // Stored as "stowed" so every existing item counts as carried without a migration.
-export const isCarried = (item) => !item?.getFlag?.(ID, "stowed");
+// Leaving a container behind leaves everything inside it behind too.
+const isStowed = (item) => !!item?.getFlag?.(ID, "stowed");
+const leftIn = (item) => { const c = containerOf(item); return c && !isCarried(c) ? c : null; };
+export const isCarried = (item) => !isStowed(item) && !leftIn(item);
 const grouped = (actor) => !!actor.getFlag(ID, "gearGroup");
 
 // Same maths as ActorFFG._calculateDerivedValues, so subtracting it undoes exactly what the system added.
@@ -38,8 +42,20 @@ export function registerCarried() {
   Hooks.on("preUpdateItem", (item, changes) => {
     const eq = foundry.utils.getProperty(changes, "system.equippable.equipped");
     const st = foundry.utils.getProperty(changes, STOWED);
-    if (eq === true && st === undefined && !isCarried(item)) foundry.utils.setProperty(changes, STOWED, false);
+    if (eq === true && st === undefined && !isCarried(item)) {
+      foundry.utils.setProperty(changes, STOWED, false);
+      if (leftIn(item)) foundry.utils.setProperty(changes, CONTAINER, null);
+    }
     if (st === true && eq === undefined && item.system?.equippable?.equipped) foundry.utils.setProperty(changes, "system.equippable.equipped", false);
+  });
+  // The same goes for what's inside a container left behind, and for gear put into one.
+  Hooks.on("updateItem", (item, changes, options, userId) => {
+    if (userId !== game.user.id || !item.actor) return;
+    if (!foundry.utils.hasProperty(changes, STOWED) && !foundry.utils.hasProperty(changes, CONTAINER)) return;
+    const updates = [item, ...contentsOf(item)]
+      .filter((i) => i.system?.equippable?.equipped && !isCarried(i))
+      .map((i) => ({ _id: i.id, "system.equippable.equipped": false }));
+    if (updates.length) item.actor.updateEmbeddedDocuments("Item", updates);
   });
 
   Hooks.on("renderActorSheet", (sheet, html) => {
@@ -83,12 +99,13 @@ function addToggle(sheet, row) {
   cell.className = "swtf-carry";
   const a = document.createElement("a");
   a.className = `swtf-carry-toggle${on ? " active" : ""}`;
-  a.title = on ? "Carried (click: leave behind)" : "Not carried: doesn't count toward encumbrance (click: carry)";
+  const left = leftIn(item);
+  a.title = left ? `Not carried: inside ${left.name}, which was left behind` : on ? "Carried (click: leave behind)" : "Not carried: doesn't count toward encumbrance (click: carry)";
   a.setAttribute("role", "button");
   a.setAttribute("aria-label", `${item.name}: ${on ? "carried" : "not carried"}`);
   a.setAttribute("aria-pressed", String(on));
   a.innerHTML = `<i class="fas fa-suitcase"></i>`;
-  if (sheet.isEditable) {
+  if (sheet.isEditable && !left) {
     a.addEventListener("click", async (ev) => {
       ev.preventDefault(); ev.stopPropagation();
       await item.update({ [STOWED]: isCarried(item) });
