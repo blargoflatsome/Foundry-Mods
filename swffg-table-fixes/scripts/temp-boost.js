@@ -73,6 +73,8 @@ export function patchCharacteristicPurchase(Sheet) {
 
 /** Adds a −/+ temporary boost control under each characteristic and a "Natural N" reminder while boosted. */
 export function registerTempBoost() {
+  // swffgUI-cc paints the name bar as part of the box background, at a fixed share of the box height
+  const paintedBar = game.modules.get("swffgUI-cc")?.active;
   Hooks.on("renderActorSheet", (sheet, html) => {
     const actor = sheet.actor;
     if (!actor || !TYPES.includes(actor.type)) return;
@@ -86,6 +88,7 @@ export function registerTempBoost() {
       const row = document.createElement("div");
       row.className = "swtf-temp";
       if (temp) box.classList.add("swtf-boosted");
+      if (paintedBar) box.classList.add("swtf-painted-bar");
       const sign = temp > 0 ? `+${temp}` : `${temp}`;
       row.innerHTML = `
         <button type="button" class="swtf-temp-btn" data-step="-1" aria-label="Lower temporary ${label}"><i class="fas fa-minus"></i></button>

@@ -39,6 +39,11 @@ li.talents-header .swtf-sort, li.items-header .swtf-sort { margin-right: 5px; }
 .swtf-boosted .swtf-temp-val { font-weight: bold; }
 .swtf-boosted .characteristic-value input { outline: 2px dashed currentColor; outline-offset: -4px; }
 .swtf-natural { font-size: .75em; font-style: italic; text-align: center; color: #fff; padding-bottom: 4px; }
+/* swffgUI-cc: the red bar covers 79%-97.5% of the box in every skin, however tall the box gets; put the name on it */
+.starwarsffg.sheet .characteristic-item.swtf-painted-bar { position: relative; padding-bottom: 29px; }
+/* solid backing in the art's green: the see-through gap between its strips runs behind the Temp text */
+.swtf-painted-bar .swtf-temp-val { background: #516448; line-height: 24px; }
+.starwarsffg.sheet .characteristic-item.swtf-painted-bar > .characteristic-label { position: absolute; top: 79%; left: 0; right: 0; width: auto; height: 18.5%; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
 
 /* Roll flavor text stands out as a heading on the chat card */
 .chat-message .dice-roll .dice-additional-flavor { font-family: "Bruno Ace", "Signika", sans-serif; font-size: 11px; font-weight: normal; letter-spacing: 1px; font-style: normal; color: rgb(110, 18, 16); text-align: center; padding: 7px 0 9px; margin-bottom: 9px; border-bottom: 1px solid currentColor; }
