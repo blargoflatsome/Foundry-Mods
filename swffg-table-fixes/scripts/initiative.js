@@ -2,8 +2,10 @@
 //  - the pool builder using every skill field the sheet roll uses
 //  - triumph/despair/light/dark passed to RollFFG
 //  - the dialog's Force field added to, not replacing, the skill's Force dice
+//  - rolled Force pips saved so they can be spent as Success from the chat card (initiative-pips.js)
 // Same approach as upstream StarWarsFFG commit 30132f2 (issue #2474).
 import { DicePoolFFG, RollFFG } from "/systems/starwarsffg/modules/dice-pool-ffg.js";
+import { pipFlags } from "./initiative-pips.js";
 
 const n = (v) => Number(v) || 0;
 
@@ -164,7 +166,8 @@ export function makeCombatClass(Base) {
           const total = r.ffg.success + r.ffg.advantage * 0.01;
           r._result = total;
           r._total = total;
-          updates.push({ _id: cid, initiative: r.total });
+          const pips = pipFlags(initiative, c, r);
+          updates.push({ _id: cid, initiative: r.total, flags: pips.combatant });
 
           let rollMode = messageOptions.rollMode || game.settings.get("core", "rollMode");
           if ((c.token?.hidden || c.hidden) && rollMode === "roll") rollMode = "gmroll";
@@ -175,7 +178,7 @@ export function makeCombatClass(Base) {
               // no viewed scene (or canvas disabled) and token-less combatants are both possible
               speaker: { scene: canvas.scene?.id ?? initiative.scene?.id ?? null, actor: c.actor?.id ?? null, token: c.token?.id ?? null, alias },
               flavor: `${alias} ${game.i18n.localize("SWFFG.InitiativeRoll")} (${game.i18n.localize(`SWFFG.SkillsName${baseFormulaType.replace(/[: ]/g, "")}`)})`,
-              flags: { "core.initiativeRoll": true },
+              flags: { "core.initiativeRoll": true, "swffg-table-fixes": pips.message },
             },
             messageOptions
           );
